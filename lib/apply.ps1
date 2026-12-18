@@ -102,6 +102,11 @@ $exe = ''
 $port = 0
 $group = ''
 $target = ''
+$operation = 'set'
+$fileLocation = ''
+$filePath = ''
+$skipChanged = $false
+$disableAuto = $false
 
 try {
   $handoff = Get-Content -LiteralPath $HandoffPath -Raw -Encoding UTF8 | ConvertFrom-Json
@@ -113,13 +118,18 @@ try {
   if ($null -ne $handoff.port) { $port = [int]$handoff.port }
   $group = [string]$handoff.group
   $target = [string]$handoff.target
+  if ($null -ne $handoff.operation -and [string]$handoff.operation) { $operation = [string]$handoff.operation }
+  if ($null -ne $handoff.fileLocation) { $fileLocation = [string]$handoff.fileLocation }
+  if ($null -ne $handoff.filePath) { $filePath = [string]$handoff.filePath }
+  if ($handoff.skipChanged -eq $true) { $skipChanged = $true }
+  if ($handoff.disableAuto -eq $true) { $disableAuto = $true }
   $delayMs = 1500
   if ($null -ne $handoff.delayMs) { $delayMs = [int]$handoff.delayMs }
 } catch {
   exit 1
 }
 
-Write-Log "helper started: main=$mainPid host=$hostPid port=$port group=$group target=$target exe=$exe"
+Write-Log "helper started: main=$mainPid host=$hostPid port=$port operation=$operation group=$group target=$target exe=$exe"
 
 # The renderer needs time to receive the 202 response and show the overlay.
 Start-Sleep -Milliseconds $delayMs
@@ -238,6 +248,18 @@ Start-Sleep -Milliseconds 600
 $applyOut = @()
 $exitCode = 1
 $applyScript = [string]$handoff.applyScript
+$applyArgs = @($applyScript)
+if ($operation -eq 'set-one') {
+  $applyArgs += @('--mode', 'set-one', '--target', $target, '--location', $fileLocation, '--path', $filePath, '--json')
+} elseif ($operation -eq 'auto-apply') {
+  $applyArgs += @('--mode', 'auto-apply', '--json')
+} elseif ($operation -eq 'auto-restore') {
+  $applyArgs += @('--mode', 'auto-restore', '--json')
+} else {
+  $applyArgs += @('--mode', 'set', '--group', $group, '--target', $target, '--json')
+  if ($skipChanged) { $applyArgs += '--skip-changed' }
+  if ($disableAuto) { $applyArgs += '--disable-auto' }
+}
 try {
   $node = $null
   $nodeCmd = Get-Command node.exe -ErrorAction SilentlyContinue
@@ -246,13 +268,13 @@ try {
     $node = 'C:\Program Files\nodejs\node.exe'
   }
   if ($node) {
-    Write-Log "running apply.mjs with $node"
-    $applyOut = & $node $applyScript --mode set --group $group --target $target --json 2>&1
+    Write-Log "running apply.mjs operation=$operation with $node"
+    $applyOut = & $node @applyArgs 2>&1
     $exitCode = $LASTEXITCODE
   } else {
     $env:ELECTRON_RUN_AS_NODE = '1'
-    Write-Log "running apply.mjs with Electron node mode: $exe"
-    $applyOut = & $exe $applyScript --mode set --group $group --target $target --json 2>&1
+    Write-Log "running apply.mjs operation=$operation with Electron node mode: $exe"
+    $applyOut = & $exe @applyArgs 2>&1
     $exitCode = $LASTEXITCODE
     Remove-Item -Path Env:ELECTRON_RUN_AS_NODE -ErrorAction SilentlyContinue
   }
@@ -266,6 +288,7 @@ Write-Log "apply.mjs exit=$exitCode output=$applyText"
 
 $resultObj = [ordered]@{
   at = (Get-Date).ToString('o')
+  operation = $operation
   group = $group
   target = $target
   exitCode = $exitCode
