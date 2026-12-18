@@ -1,0 +1,217 @@
+{
+  "files": [
+    {
+      "location": "asar",
+      "path": "dsh/node_modules/@deepseek-ai/dsh-web-app/presets/standard.patch.yml",
+      "previousSha256": "f2adcdaaba038c9f3b9668bea268e2215faa5a902f16ca26979bb696586a5476"
+    },
+    {
+      "location": "asar",
+      "path": "dsh/node_modules/@deepseek-ai/dsh-web-app/presets/ptc.patch.yml",
+      "previousSha256": "9aba53bdc59fc6d00c883344720d85aedafe6c654c09e12623bdf36180db2ea1"
+    },
+    {
+      "location": "asar",
+      "path": "dsh/node_modules/@deepseek-ai/dsh-web-app/presets/chat.patch.yml",
+      "previousSha256": "e4fd8e336520602f468ad80441a6a80b9e4f936f1f5371e411d85535aa8b67b6"
+    },
+    {
+      "location": "asar",
+      "path": "dsh/node_modules/@deepseek-ai/dsh-web-app/presets/cordis.patch.yml",
+      "previousSha256": "6af0221d877575f71f3c8976ed9d9b9266cffdefd87e54d91dd7f59897fd30a3"
+    },
+    {
+      "location": "asar",
+      "path": "dsh/node_modules/@deepseek-ai/dsh-web-app/presets/minimal.patch.yml",
+      "previousSha256": "e9b41c1ca56da68857055c3ece610db85636e1e414739ca80bfb2536d5388b38"
+    },
+    {
+      "location": "asar",
+      "path": "dsh/node_modules/@deepseek-ai/dsh-base/cordis.patch.yml",
+      "previousSha256": "041de32ebb0d43427f7cc5e76e4b6bcb627b84ac2e8c86d7d0f46605784cce25"
+    },
+    {
+      "location": "asar",
+      "path": "dsh/node_modules/@deepseek-ai/dsh-web-app/cordis.patch.yml",
+      "previousSha256": "b290f0d96d0985359a99abfe32623bbd104cc6806de8dd2bc0f4359f3af6f46b"
+    },
+    {
+      "location": "asar",
+      "path": "dsh/node_modules/@deepseek-ai/dsh-acp-app/cordis.patch.yml",
+      "previousSha256": "bcce6ea21befeb040aca367f07481d89b6c6f864e1a71c95f862e8edad9e561b"
+    },
+    {
+      "location": "asar",
+      "path": "dsh/node_modules/@deepseek-ai/dsh-harness-dev-context/lib/index.js",
+      "previousSha256": "bc070dc6029a1f21ff064bdf423e5d8fae769f112cab67567371f19e6ed66c17"
+    },
+    {
+      "location": "asar",
+      "path": "dsh/node_modules/@deepseek-ai/dsh-file-reference/lib/types/index.js",
+      "previousSha256": "e5cd6cc8bc7c95110eba4dd2dfe9683b3491a0e0a76ca965d67c46862c650cb2"
+    },
+    {
+      "location": "asar",
+      "path": "dsh/node_modules/@deepseek-ai/dsh-system-prompt/lib/index.js",
+      "previousSha256": "58045e67f57ffec196b0bd5c5c785d82e05de115593c2524637c42337639f4ed"
+    },
+    {
+      "location": "asar",
+      "path": "dsh/node_modules/@deepseek-ai/dsh-tool-fs/lib/index.js",
+      "previousSha256": "063faa74539847d06e155af7736720eb21f0f0141f5fc2c8f95b8604a3728d4e"
+    },
+    {
+      "location": "asar",
+      "path": "dsh/node_modules/@deepseek-ai/dsh-tool-fs-search/lib/index.js",
+      "previousSha256": "b51d9c992338adf00b0dbf1cc77b62b07380bd89ed2a595bff6e6165a7e13433"
+    },
+    {
+      "location": "asar",
+      "path": "dsh/node_modules/@deepseek-ai/dsh-tool-jobs/lib/index.js",
+      "previousSha256": "350515ba2c254b1d1173d16bdce633dcb66ae0d6cdf110a00e6af041cda045ab"
+    },
+    {
+      "location": "asar",
+      "path": "dsh/node_modules/@deepseek-ai/dsh-terminal-panel/lib/index.js",
+      "previousSha256": "f2bc1fea100be9b6e525b7b58a18eae3f635513e3aa3b3364726d165b4e15fb9"
+    },
+    {
+      "location": "asar",
+      "path": "dsh/node_modules/@deepseek-ai/dsh-tool-terminal/lib/index.js",
+      "previousSha256": "effffae40fa83387a5bc9ab74ff491282b766a059d9d4d8eb9f5cc4c01766b06"
+    },
+    {
+      "location": "asar",
+      "path": "dsh/node_modules/@deepseek-ai/dsh-tool-pwsh/lib/index.js",
+      "previousSha256": "aaa383763a5cb2a4a9b6688622f1daca2b508fc8d9ccc3a1c7559290a0ea1904"
+    },
+    {
+      "location": "asar",
+      "path": "dsh/node_modules/@deepseek-ai/dsh-tool-schedule/lib/index.js",
+      "previousSha256": "7771f25b3b530b88aadbfa0cc05d5d574fe343b0238d1010b04925af09ac579d"
+    },
+    {
+      "location": "asar",
+      "path": "dsh/node_modules/@deepseek-ai/dsh-tool-session-query/lib/index.js",
+      "previousSha256": "630a1363b9ed13cc9e03069b2ecd8e62f232640c5c7eceedae304868f4e48364"
+    },
+    {
+      "location": "asar",
+      "path": "dsh/node_modules/@deepseek-ai/dsh-tool-web/lib/index.js",
+      "previousSha256": "94704780d8457933670d6c535c24cf8a39a712d7a57a2ccea6263d485c588b96"
+    },
+    {
+      "location": "asar",
+      "path": "dsh/node_modules/@deepseek-ai/dsh-deliverable-file-references/lib/index.js",
+      "previousSha256": "194319b2666d45ecacc3cc18a22803a9f3e2947a14c303fcabc0f2ac1808114c"
+    },
+    {
+      "location": "asar",
+      "path": "dsh/node_modules/@deepseek-ai/dsh-file-reference/lib/index.js",
+      "previousSha256": "fa1a7714b9f18cedd028d97de81a3982618362ce26eb2f6985380d5d3b159c30"
+    },
+    {
+      "location": "asar",
+      "path": "dsh/node_modules/@deepseek-ai/dsh-timeline/lib/index.js",
+      "previousSha256": "2692c949d1723b15874fd0caee9c7b50303ba9e2d408e66c956f0ea3d2b93357"
+    },
+    {
+      "location": "asar",
+      "path": "dsh/node_modules/@deepseek-ai/dsh-tool-goal/lib/index.js",
+      "previousSha256": "36c47a8a092609f454fe9782ba75ae56bffb1df8ed097ca94004c3468fde9402"
+    },
+    {
+      "location": "asar",
+      "path": "dsh/node_modules/@deepseek-ai/dsh-tool-subagent/lib/index.js",
+      "previousSha256": "b697b032c988ba82da1ee924d0a9ce4cb1305b0b492ee3698e628d4614e7549a"
+    },
+    {
+      "location": "asar",
+      "path": "dsh/node_modules/@deepseek-ai/dsh-subagent/lib/index.js",
+      "previousSha256": "11e84e635b103f966756da72f4ea1ebd9f8e6be2328c4a00bf4ea1174a101a46"
+    },
+    {
+      "location": "asar",
+      "path": "dsh/node_modules/@deepseek-ai/dsh-subagent/lib/types/structured.js",
+      "previousSha256": "0f7d4d09347934eb15cca4e9d07f4abf929580aea1e59054175c03e617f303cc"
+    },
+    {
+      "location": "asar",
+      "path": "dsh/node_modules/@deepseek-ai/dsh-tool-workflow/lib/index.js",
+      "previousSha256": "28eb4e4034370e1599d94bfac7dc8af992cfa5bfa2aa28608f121000748620fe"
+    },
+    {
+      "location": "asar",
+      "path": "dsh/node_modules/@deepseek-ai/dsh-tool-registry-ptc/lib/index.js",
+      "previousSha256": "edcbbdcf2db189d0acfc4b23ed67acf646ed85747e1ad521d7ada2aa19f20416"
+    },
+    {
+      "location": "asar",
+      "path": "dsh/node_modules/@deepseek-ai/dsh-tool-registry-ptc/lib/types/ts-types.js",
+      "previousSha256": "dfa98e4014c30d1d7cb02c976d43d541192cbbeec231437785f761e38bebfedc"
+    },
+    {
+      "location": "asar",
+      "path": "dsh/node_modules/@deepseek-ai/dsh-cua/lib/guidance.js",
+      "previousSha256": "54419c50be8cce9448cf772b8887fd544e4869e146f1c4f5fa4222d51a7eecde"
+    },
+    {
+      "location": "asar",
+      "path": "dsh/node_modules/@deepseek-ai/dsh-cua/lib/index.js",
+      "previousSha256": "44b0d963393be01e015b28a87f01fd96105b16043feca2704744b19bfb26e65d"
+    },
+    {
+      "location": "asar",
+      "path": "dsh/node_modules/@deepseek-ai/dsh-cua-windows/lib/index.js",
+      "previousSha256": "dc212148abd335a210fb7d0b72841cb19ef816e487cba6bad20b93183be6c54c"
+    },
+    {
+      "location": "asar",
+      "path": "dsh/node_modules/@deepseek-ai/dsh-tool-skill/lib/index.js"
+    },
+    {
+      "location": "asar",
+      "path": "dsh/node_modules/@deepseek-ai/dsh-agent-loop/lib/index.js"
+    },
+    {
+      "location": "asar",
+      "path": "dsh/node_modules/@deepseek-ai/dsh-working-directory-context/lib/index.js"
+    },
+    {
+      "location": "asar",
+      "path": "dsh/node_modules/@deepseek-ai/dsh-sandbox-policy/lib/index.js"
+    },
+    {
+      "location": "asar",
+      "path": "dsh/node_modules/@deepseek-ai/dsh-user-approval/lib/index.js"
+    },
+    {
+      "location": "asar",
+      "path": "dsh/node_modules/@deepseek-ai/dsh-user-approval/lib/types/index.js"
+    },
+    {
+      "location": "asar",
+      "path": "dsh/node_modules/@deepseek-ai/dsh-tool-subagent-control/lib/index.js"
+    },
+    {
+      "location": "asar",
+      "path": "dsh/node_modules/@deepseek-ai/dsh-time-context/lib/index.js"
+    },
+    {
+      "location": "asar",
+      "path": "dsh/node_modules/@deepseek-ai/dsh-skill/lib/index.js"
+    },
+    {
+      "location": "asar",
+      "path": "dsh/node_modules/@deepseek-ai/dsh-skill-office/lib/index.js"
+    },
+    {
+      "location": "asar",
+      "path": "dsh/node_modules/@deepseek-ai/dsh-tool-agent-team/lib/index.js"
+    },
+    {
+      "location": "asar",
+      "path": "dsh/node_modules/@deepseek-ai/dsh-skill-office/assets/office/SKILL.md"
+    }
+  ]
+}

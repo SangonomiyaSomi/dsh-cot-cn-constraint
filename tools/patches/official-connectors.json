@@ -1,0 +1,239 @@
+{
+  "files": [
+    {
+      "location": "profile",
+      "path": "node_modules/@deepseek-ai/dsh-linear/lib/index.js",
+      "label": "Linear 连接器（官方）",
+      "category": "dynamic-context",
+      "patches": [
+        {
+          "label": "Linear GUIDANCE",
+          "old": "Tools named `mcp__linear__*` come from the Linear plugin. In user-facing replies, call it the Linear plugin (Linear 插件 in Chinese), not MCP. If no `mcp__linear__*` tool appears in your tool list, Linear is not connected yet; ask the user to connect it on the Linear plugin page in Plugins.",
+          "new": "名为 `mcp__linear__*` 的工具来自 Linear 插件。在面向用户的回复中，请称其为 Linear 插件（中文写作 Linear 插件），不要称其为 MCP。如果你的工具列表中没有出现 `mcp__linear__*` 工具，说明 Linear 尚未连接；请让用户在「插件」中的 Linear 插件页面将其连接。"
+        }
+      ]
+    },
+    {
+      "location": "profile",
+      "path": "node_modules/@deepseek-ai/dsh-notion/lib/index.js",
+      "label": "Notion 连接器（官方）",
+      "category": "dynamic-context",
+      "patches": [
+        {
+          "label": "Notion GUIDANCE",
+          "old": "Tools named `mcp__notion__*` come from the Notion plugin. In user-facing replies, call it the Notion plugin (Notion 插件 in Chinese), not MCP. If no `mcp__notion__*` tool appears in your tool list, Notion is not connected yet; ask the user to connect it on the Notion plugin page in Plugins.",
+          "new": "名为 `mcp__notion__*` 的工具来自 Notion 插件。在面向用户的回复中，请称其为 Notion 插件（中文写作 Notion 插件），不要称其为 MCP。如果你的工具列表中没有出现 `mcp__notion__*` 工具，说明 Notion 尚未连接；请让用户在「插件」中的 Notion 插件页面将其连接。"
+        }
+      ]
+    },
+    {
+      "location": "profile",
+      "path": "node_modules/@deepseek-ai/dsh-tencent-docs/lib/index.js",
+      "label": "腾讯文档连接器（官方）",
+      "category": "dynamic-context",
+      "patches": [
+        {
+          "label": "腾讯文档 GUIDANCE",
+          "old": "Tools named `mcp__tencent-docs__*` come from the Tencent Docs plugin. In user-facing replies, call it the Tencent Docs plugin (腾讯文档插件 in Chinese), not MCP. If no `mcp__tencent-docs__*` tool appears in your tool list, Tencent Docs is not connected yet; ask the user to connect it on the Tencent Docs plugin page in Plugins.",
+          "new": "名为 `mcp__tencent-docs__*` 的工具来自腾讯文档插件。在面向用户的回复中，请称其为腾讯文档插件（中文写作 腾讯文档插件），不要称其为 MCP。如果你的工具列表中没有出现 `mcp__tencent-docs__*` 工具，说明腾讯文档尚未连接；请让用户在「插件」中的腾讯文档插件页面将其连接。"
+        }
+      ]
+    },
+    {
+      "location": "profile",
+      "path": "node_modules/@deepseek-ai/dsh-feishu/lib/index.js",
+      "label": "飞书连接器（官方）",
+      "category": "skill-guide",
+      "patches": [
+        {
+          "label": "飞书技能资源描述",
+          "old": "Embedded lark-cli guides; open them with the skills read command given in the loaded skill.",
+          "new": "内嵌的 lark-cli 指南；请用已加载技能中给出的 skills read 命令打开它们。"
+        }
+      ]
+    },
+    {
+      "location": "profile",
+      "path": "node_modules/@deepseek-ai/dsh-feishu/skills/feishu/SKILL.md",
+      "label": "飞书连接器技能说明（官方）",
+      "category": "skill-guide",
+      "patches": [
+        {
+          "label": "description",
+          "old": "Feishu (飞书) and Lark through the bundled lark-cli: documents and wiki, Base, sheets, slides, Drive files, messages and group chats, calendar, video meetings and minutes, tasks, approvals, mail, contacts, OKR, attendance, events, and the CLI's app setup and sign-in. Load it before any Feishu or Lark task; it indexes the guides and how to open them.",
+          "new": "飞书（Feishu）与 Lark：通过内置的 lark-cli 使用文档和知识库、Base、表格、幻灯片、云盘文件、消息和群聊、日历、视频会议和妙记、任务、审批、邮件、通讯录、OKR、考勤、事件，以及该 CLI 的应用配置与登录。进行任何飞书或 Lark 任务前先加载本技能；它索引了各项指南以及打开它们的方式。"
+        },
+        {
+          "label": "标题",
+          "old": "# Feishu in DSH",
+          "new": "# DSH 中的飞书"
+        },
+        {
+          "label": "DSH 集成说明",
+          "old": "Call this integration the Feishu plugin (飞书插件 in Chinese) in user-facing replies. Run `lark-cli` in the Host Shell by the absolute path that the current runtime context gives for it, not by name; DSH installs the version this plugin pins. It uses the default lark-cli configuration and sign-in shared with the user's own terminal, so do not remove, switch, or sign out of apps or profiles unless the user asks.",
+          "new": "在面向用户的回复中，请把这项集成称为飞书插件（中文写作 飞书插件）。请在 Host Shell 中按当前 runtime context 给出的绝对路径运行 `lark-cli`，不要直接按名称运行；DSH 安装的是本插件固定的版本。它使用与用户自己终端共享的默认 lark-cli 配置和登录状态，因此除非用户要求，不要删除、切换或退出应用或 profile。"
+        },
+        {
+          "label": "缺失配置或登录的处理",
+          "old": "When a command reports a missing app configuration or sign-in, first ask the user to connect Feishu on the Feishu plugin page in Plugins. Open the lark-shared guide and run its setup and auth flow yourself only when the user asks to finish it in this conversation. Never ask for or print app secrets or tokens.",
+          "new": "当命令报告缺少应用配置或登录时，先请用户在「插件」中的飞书插件页面连接飞书。只有当用户要求在本次对话中完成时，才打开 lark-shared 指南并自行执行其中的配置和认证流程。绝不索取或输出应用密钥或令牌。"
+        },
+        {
+          "label": "沙箱与授权保存",
+          "old": "Commands that save sign-in state, such as `auth login --device-code` and `config init`, write outside the workspace and use up their one-time authorization even when the save is denied: on the first attempt, set the Shell tool's `sandbox_permissions` to the narrowest mode that can write outside the workspace, with a `justification`. Run other commands in the existing sandbox and set `sandbox_permissions` only when a credential, lock, log, or cache write is denied.",
+          "new": "保存登录状态的命令（例如 `auth login --device-code` 和 `config init`）会写入工作区之外，而且即使保存被拒绝也会消耗其一次性授权：首次尝试时，请将 Shell 工具的 `sandbox_permissions` 设为能写工作区之外的最窄模式，并填写 `justification`。其他命令在现有沙箱中运行，只有凭据、锁、日志或缓存写入被拒绝时才设置 `sandbox_permissions`。"
+        },
+        {
+          "label": "禁止重复安装",
+          "old": "Do not install another lark-cli or run `lark-cli update`.",
+          "new": "不要安装另一个 lark-cli，也不要运行 `lark-cli update`。"
+        },
+        {
+          "label": "指南标题",
+          "old": "## Guides",
+          "new": "## 指南"
+        },
+        {
+          "label": "lark-approval",
+          "old": "- `lark-approval`: Feishu Approval: list and handle approval tasks, look up instances, search the definitions you can start, and start native approval instances; to-dos that are not approvals belong to `lark-task`.",
+          "new": "- `lark-approval`: 飞书审批：列出并处理审批任务、查询审批实例、搜索可发起的审批定义并发起原生审批实例；不属于审批的待办归 `lark-task`。"
+        },
+        {
+          "label": "lark-apps",
+          "old": "- `lark-apps`: Miaoda (Spark) app development and hosting: create apps, develop locally or in the cloud, design mockups and prototypes, deploy and publish, and manage logs, metrics, environment variables, collaborators, roles, and automation triggers; use for `/app/app_xxx` and `/page/<token>` links and for apps served from `*.feishuapp.com`.",
+          "new": "- `lark-apps`: 妙搭（Spark）应用开发与托管：创建应用、本地或云端开发、设计 mockup 和原型、部署与发布，以及管理日志、指标、环境变量、协作者、角色和自动化触发器；适用于 `/app/app_xxx` 和 `/page/<token>` 链接，以及由 `*.feishuapp.com` 提供服务的应用。"
+        },
+        {
+          "label": "lark-attendance",
+          "old": "- `lark-attendance`: Feishu Attendance: read your own check-in records.",
+          "new": "- `lark-attendance`: 飞书考勤：读取自己的打卡记录。"
+        },
+        {
+          "label": "lark-base",
+          "old": "- `lark-base`: Feishu Base (bitable): tables, fields, records, views, statistics, formulas, forms, dashboards, BaseApp pages, workspaces, workflows, roles, and templates; use for `/base/` and `/app/` links.",
+          "new": "- `lark-base`: 飞书 Base（多维表格）：数据表、字段、记录、视图、统计、公式、表单、仪表盘、BaseApp 页面、工作空间、工作流、角色和模板；适用于 `/base/` 和 `/app/` 链接。"
+        },
+        {
+          "label": "lark-calendar",
+          "old": "- `lark-calendar`: Feishu Calendar: view, search, create, and update events, manage attendees, query free/busy and suggested times, and book meeting rooms; past video meetings belong to `lark-meeting` and to-dos to `lark-task`.",
+          "new": "- `lark-calendar`: 飞书日历：查看、搜索、创建和更新日程，管理参会人，查询空闲/忙碌状态和建议时间，预订会议室；过去的视频会议归 `lark-meeting`，待办归 `lark-task`。"
+        },
+        {
+          "label": "lark-contact",
+          "old": "- `lark-contact`: Feishu contacts: resolve a name or email to an `open_id`, look a user up by `open_id`, and search the bots and agents you can see; department trees need the native OpenAPI.",
+          "new": "- `lark-contact`: 飞书通讯录：将姓名或邮箱解析为 `open_id`，按 `open_id` 查询用户，搜索你可见的机器人和智能体；部门树需要使用原生 OpenAPI。"
+        },
+        {
+          "label": "lark-doc",
+          "old": "- `lark-doc`: Feishu Docs and Wiki documents: read, create, and edit documents, insert or download image attachments, and work with mind notes; route by document URL or token, including `doubao.com` `/docx/` and `/wiki/` links; `/page/<token>` links are Miaoda apps and belong to `lark-apps`.",
+          "new": "- `lark-doc`: 飞书文档与知识库文档：读取、创建和编辑文档，插入或下载图片附件，以及处理思维笔记；按文档 URL 或 token 路由，包括 `doubao.com` 的 `/docx/` 和 `/wiki/` 链接；`/page/<token>` 链接是妙搭应用，归 `lark-apps`。"
+        },
+        {
+          "label": "lark-drive",
+          "old": "- `lark-drive`: Feishu Drive: files and folders, upload and download, copy, move, delete, metadata, permissions, comments, subscriptions, titles, versions, security labels, and importing local Word, Markdown, Excel, CSV, PPTX, or `.base` files as Feishu documents.",
+          "new": "- `lark-drive`: 飞书云盘：文件和文件夹、上传和下载、复制、移动、删除、元数据、权限、评论、订阅、标题、版本、密级标签，以及将本地 Word、Markdown、Excel、CSV、PPTX 或 `.base` 文件导入为飞书文档。"
+        },
+        {
+          "label": "lark-event",
+          "old": "- `lark-event`: Feishu real-time events: subscribe to and consume message, approval, task, meeting, minutes, whiteboard, and Drive comment events as NDJSON, with bounded runs for agents that run as subprocesses.",
+          "new": "- `lark-event`: 飞书实时事件：以 NDJSON 订阅并消费消息、审批、任务、会议、妙记、白板和云盘评论事件，并支持面向作为子进程运行的智能体的有界运行。"
+        },
+        {
+          "label": "lark-im",
+          "old": "- `lark-im`: Feishu Messenger: send and reply to messages, search chat history, manage group chats and members, transfer images and files, reactions, urgent notices, pinned feeds, interactive cards, and card callbacks.",
+          "new": "- `lark-im`: 飞书消息：发送和回复消息、搜索聊天记录、管理群聊和群成员、传输图片和文件、表情回复、加急通知、置顶消息流、互动卡片和卡片回调。"
+        },
+        {
+          "label": "lark-mail",
+          "old": "- `lark-mail`: Feishu Mail: draft, send, reply to, forward, read, and search mail, and manage folders, labels, mail contacts, new-mail listeners, and inbox rules; mail intent only.",
+          "new": "- `lark-mail`: 飞书邮箱：起草、发送、回复、转发、读取和搜索邮件，以及管理文件夹、标签、邮件联系人、新邮件监听和收件箱规则；仅用于邮件意图。"
+        },
+        {
+          "label": "lark-markdown",
+          "old": "- `lark-markdown`: Feishu Markdown files: view, create, upload, edit, and diff native Markdown files in Feishu, including comparing the remote version with a local draft.",
+          "new": "- `lark-markdown`: 飞书 Markdown 文件：查看、创建、上传、编辑和比对飞书中的原生 Markdown 文件，包括将远端版本与本地草稿进行比较。"
+        },
+        {
+          "label": "lark-meeting",
+          "old": "- `lark-meeting`: Feishu video meetings: meeting records and artifacts such as minutes and transcripts, Minutes search, upload, download, and editing, bot participation, live meeting content, and in-meeting chat; scheduling, free/busy, and rooms belong to `lark-calendar`.",
+          "new": "- `lark-meeting`: 飞书视频会议：会议记录及妙记、转写等产物，妙记的搜索、上传、下载和编辑，机器人参会，实时会议内容和会中聊天；日程、空闲/忙碌和会议室归 `lark-calendar`。"
+        },
+        {
+          "label": "lark-note",
+          "old": "- `lark-note`: alias that defers to `lark-meeting`; open it only when the user or a configuration names it.",
+          "new": "- `lark-note`: 指向 `lark-meeting` 的别名；仅当用户或配置提到它时才打开。"
+        },
+        {
+          "label": "lark-okr",
+          "old": "- `lark-okr`: Feishu OKR: view and edit cycles, objectives, key results, alignments, metrics, and progress records.",
+          "new": "- `lark-okr`: 飞书 OKR：查看和编辑周期、目标、关键结果、对齐关系、指标和进度记录。"
+        },
+        {
+          "label": "lark-openapi-explorer",
+          "old": "- `lark-openapi-explorer`: Feishu native OpenAPI exploration: find and call OpenAPI endpoints the CLI does not wrap when no other guide or registered command fits.",
+          "new": "- `lark-openapi-explorer`: 飞书原生 OpenAPI 探索：当没有其他指南或已注册命令适用时，查找并调用 CLI 未封装的 OpenAPI 端点。"
+        },
+        {
+          "label": "lark-shared",
+          "old": "- `lark-shared`: lark-cli setup and auth: login, status, and logout, user versus bot identity, business-domain permissions, missing scopes, revoking authorization, and `_notice` JSON.",
+          "new": "- `lark-shared`: lark-cli 配置与认证：登录、状态和登出，用户身份与机器人身份，业务域权限，缺失的 scope，撤销授权，以及 `_notice` JSON。"
+        },
+        {
+          "label": "lark-sheets",
+          "old": "- `lark-sheets`: Feishu Sheets: create and edit spreadsheets, sheet and row or column structure, cell values, formulas, styles, charts, pivot tables, conditional formats, filters, and Excel or CSV import and export; Base belongs to `lark-base`, and searching Drive for a sheet to `lark-drive`.",
+          "new": "- `lark-sheets`: 飞书表格：创建和编辑电子表格、工作表和行列结构、单元格值、公式、样式、图表、透视表、条件格式、筛选，以及 Excel 或 CSV 导入导出；Base 归 `lark-base`，在云盘中搜索表格归 `lark-drive`。"
+        },
+        {
+          "label": "lark-skill-maker",
+          "old": "- `lark-skill-maker`: create custom lark-cli skills that wrap Feishu API operations or multi-step flows.",
+          "new": "- `lark-skill-maker`: 创建自定义 lark-cli 技能，用于封装飞书 API 操作或多步流程。"
+        },
+        {
+          "label": "lark-slides",
+          "old": "- `lark-slides`: Feishu Slides: create presentations, read slide content, and create, delete, read, or partially replace pages; whiteboards inside documents belong to `lark-whiteboard`.",
+          "new": "- `lark-slides`: 飞书幻灯片：创建演示文稿、读取幻灯片内容，以及创建、删除、读取或部分替换页面；文档中的白板归 `lark-whiteboard`。"
+        },
+        {
+          "label": "lark-task",
+          "old": "- `lark-task`: Feishu Tasks: create and update tasks and their status, subtasks, task lists, assignees, attachments, and task agents.",
+          "new": "- `lark-task`: 飞书任务：创建和更新任务及其状态、子任务、任务清单、负责人、附件和任务智能体。"
+        },
+        {
+          "label": "lark-whiteboard",
+          "old": "- `lark-whiteboard`: Feishu whiteboards inside documents: export a whiteboard as an image or as raw nodes and update its content in several formats.",
+          "new": "- `lark-whiteboard`: 飞书文档中的白板：将白板导出为图片或原始节点，并以多种格式更新其内容。"
+        },
+        {
+          "label": "lark-wiki",
+          "old": "- `lark-wiki`: Feishu Wiki: knowledge spaces, their members, the node hierarchy, and organizing documents and shortcuts; use for `/wiki/` links, while document content belongs to `lark-doc`.",
+          "new": "- `lark-wiki`: 飞书知识库：知识空间、空间成员、节点层级，以及整理文档和快捷方式；适用于 `/wiki/` 链接，而文档内容归 `lark-doc`。"
+        },
+        {
+          "label": "lark-workflow-meeting-summary",
+          "old": "- `lark-workflow-meeting-summary`: workflow that collects the meeting minutes of a date range into a structured report.",
+          "new": "- `lark-workflow-meeting-summary`: 将某个日期范围内的会议妙记收集为结构化报告的工作流。"
+        },
+        {
+          "label": "lark-workflow-standup-report",
+          "old": "- `lark-workflow-standup-report`: workflow that combines the calendar agenda and open tasks into a summary for a day or a week.",
+          "new": "- `lark-workflow-standup-report`: 将日历日程和未完成任务汇总为当天或当周总结的工作流。"
+        },
+        {
+          "label": "打开指南标题",
+          "old": "## Opening a guide",
+          "new": "## 打开指南"
+        },
+        {
+          "label": "打开指南说明",
+          "old": "These guides belong to lark-cli and are not skills: open one with `lark-cli skills read <name>` in the Host Shell, not with the skill tool.",
+          "new": "这些指南属于 lark-cli，不是技能：请在 Host Shell 中用 `lark-cli skills read <name>` 打开，不要使用 skill 工具。"
+        },
+        {
+          "label": "读取引用文件说明",
+          "old": "Read a file that a guide references, such as `references/...`, with `lark-cli skills read <name> <relative-path>`. Read a reference to another guide, such as `../lark-foo/...`, with the same command without the leading `../`: `lark-cli skills read lark-foo/...`.",
+          "new": "指南引用的文件（例如 `references/...`）用 `lark-cli skills read <name> <relative-path>` 读取。对另一个指南的引用（例如 `../lark-foo/...`）用同样的命令但去掉开头的 `../`：`lark-cli skills read lark-foo/...`。"
+        }
+      ]
+    }
+  ]
+}

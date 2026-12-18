@@ -1,0 +1,63 @@
+{
+  "name": "dsh-cot-cn-constraint",
+  "version": "1.0.0",
+  "private": false,
+  "type": "module",
+  "description": "提示词中文约束：把 DeepSeek Harness 的提示词、动态注入的上下文、技能说明、工具说明以及第三方插件说明替换为中文，提高模型思维链保持中文的概率（不能保证中途不会跳到英文）。 · Prompt manager for DeepSeek Harness: switch prompts, injected context, skill docs and tool docs to Chinese to make Chinese chain-of-thought more likely.",
+  "keywords": [
+    "dsh-plugin",
+    "dsh",
+    "deepseek-harness",
+    "chain-of-thought",
+    "cot",
+    "reasoning",
+    "chinese",
+    "prompt",
+    "提示词",
+    "思维链"
+  ],
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/SangonomiyaSomi/dsh-cot-cn-constraint.git"
+  },
+  "homepage": "https://github.com/SangonomiyaSomi/dsh-cot-cn-constraint#readme",
+  "bugs": {
+    "url": "https://github.com/SangonomiyaSomi/dsh-cot-cn-constraint/issues"
+  },
+  "main": "./index.js",
+  "exports": {
+    ".": "./index.js",
+    "./client": "./lib/client.js",
+    "./package.json": "./package.json"
+  },
+  "files": [
+    "index.js",
+    "lib",
+    "data",
+    "cordis.patch.yml",
+    "README.md",
+    "CHANGELOG.md",
+    "LICENSE"
+  ],
+  "scripts": {
+    "build": "node tools/build.mjs",
+    "check": "node --check index.js && node --check lib/host.js && node --check lib/client.js && node --check lib/apply.mjs",
+    "test": "node --test test/"
+  },
+  "engines": {
+    "dsh": ">=0.3.0-rc.3 <=0.3.0-rc.4",
+    "node": ">=22"
+  },
+  "dsh": {
+    "bundle": {
+      "patch": "./cordis.patch.yml"
+    },
+    "client": {
+      "platform": "web",
+      "inject": [
+        "@deepseek-ai/dsh-client-ui-slots"
+      ]
+    }
+  }
+}

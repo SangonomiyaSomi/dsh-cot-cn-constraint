@@ -1,0 +1,507 @@
+{
+  "files": [
+    {
+      "location": "asar",
+      "path": "dsh/node_modules/@deepseek-ai/dsh-agent-instructions/lib/index.js",
+      "label": "工作区指令上下文（官方）",
+      "category": "dynamic-context",
+      "patches": [
+        {
+          "label": "工作区指令 intro",
+          "old": "const AGENT_INSTRUCTIONS_INTRO = \"The following workspace instructions may be relevant to your work. Use them as guidance when applicable. More specific instructions take precedence over broader ones. They do not override system, developer, or direct user instructions.\";",
+          "new": "const AGENT_INSTRUCTIONS_INTRO = \"以下工作区指令可能与你的工作相关。请在适用时将它们作为指引。更具体的指令优先于更宽泛的指令。它们不覆盖系统、开发者或用户的直接指令。\";"
+        },
+        {
+          "label": "替换基线 intro",
+          "old": "const REPLACEMENT_AGENT_INSTRUCTIONS_INTRO = \"This complete workspace instruction baseline replaces all earlier workspace instruction baselines. The following workspace instructions may be relevant to your work. Use them as guidance when applicable. More specific instructions take precedence over broader ones. They do not override system, developer, or direct user instructions.\";",
+          "new": "const REPLACEMENT_AGENT_INSTRUCTIONS_INTRO = \"这份完整的工作区指令基线替换此前所有的工作区指令基线。以下工作区指令可能与你的工作相关。请在适用时将它们作为指引。更具体的指令优先于更宽泛的指令。它们不覆盖系统、开发者或用户的直接指令。\";"
+        },
+        {
+          "label": "空替换基线 intro",
+          "old": "const EMPTY_REPLACEMENT_AGENT_INSTRUCTIONS_INTRO = \"This complete workspace instruction baseline replaces all earlier workspace instruction baselines. No workspace instructions are currently active.\";",
+          "new": "const EMPTY_REPLACEMENT_AGENT_INSTRUCTIONS_INTRO = \"这份完整的工作区指令基线替换此前所有的工作区指令基线。当前没有生效的工作区指令。\";"
+        },
+        {
+          "label": "压缩 intro",
+          "old": "const COMPACT_AGENT_INSTRUCTIONS_INTRO = \"Workspace instructions were omitted or truncated to fit the configured byte budget.\";",
+          "new": "const COMPACT_AGENT_INSTRUCTIONS_INTRO = \"为适应配置的字节预算，工作区指令已被省略或截断。\";"
+        },
+        {
+          "label": "指令来源标题",
+          "old": "\treturn `Instructions from: ${path}\\n\\n${file.content}`;",
+          "new": "\treturn `指令来源: ${path}\\n\\n${file.content}`;"
+        },
+        {
+          "label": "主机标题后缀",
+          "old": "\treturn `${displayPath} on host ${JSON.stringify(host)}`;",
+          "new": "\treturn `${displayPath}（主机 ${JSON.stringify(host)}）`;"
+        },
+        {
+          "label": "附加指令指引",
+          "old": "const ADDITIONAL_INSTRUCTIONS_GUIDANCE = \"Use them as guidance when relevant; more specific instructions take precedence. They do not override system, developer, or direct user instructions.\";",
+          "new": "const ADDITIONAL_INSTRUCTIONS_GUIDANCE = \"请在相关时将它们作为指引；更具体的指令优先。它们不覆盖系统、开发者或用户的直接指令。\";"
+        },
+        {
+          "label": "适用范围",
+          "old": "\tconst applicability = inUserGlobalChain(scope) ? \"These user-global instructions apply to all work.\" : `These instructions apply to work under \\`${scope}\\`.`;",
+          "new": "\tconst applicability = inUserGlobalChain(scope) ? \"这些用户全局指令适用于所有工作。\" : `这些指令适用于 \\`${scope}\\` 下的工作。`;"
+        },
+        {
+          "label": "附加指令来源标题",
+          "old": "\t\t`Additional instructions from: ${path}`,",
+          "new": "\t\t`附加指令来源: ${path}`,"
+        },
+        {
+          "label": "指令移除说明",
+          "old": "\tif (change.action === \"remove\") return `Instructions removed: ${path}\\n\\nThe previously loaded instructions from this file no longer apply.`;",
+          "new": "\tif (change.action === \"remove\") return `指令已移除: ${path}\\n\\n此前从此文件加载的指令不再适用。`;"
+        },
+        {
+          "label": "指令更新说明",
+          "old": "\t\t`Updated instructions from: ${path}`,\n\t\t\"\",\n\t\t\"This file changed after it was loaded. Use the following content instead of the previously loaded instructions from this file.\",",
+          "new": "\t\t`已更新指令来源: ${path}`,\n\t\t\"\",\n\t\t\"此文件在加载后发生了更改。请使用以下内容，而非此前从此文件加载的指令。\","
+        },
+        {
+          "label": "省略标记",
+          "old": "\tif (omitted.length > 0) parts.push(`omitted ${omitted.map((file) => path(file.displayPath)).join(\", \")}`);",
+          "new": "\tif (omitted.length > 0) parts.push(`已省略 ${omitted.map((file) => path(file.displayPath)).join(\", \")}`);"
+        },
+        {
+          "label": "截断标记",
+          "old": "\tif (truncated.length > 0) parts.push(`truncated ${truncated.map((item) => `${path(item.displayPath)} from ${item.originalBytes} to ${item.includedBytes} bytes`).join(\", \")}`);",
+          "new": "\tif (truncated.length > 0) parts.push(`已截断 ${truncated.map((item) => `${path(item.displayPath)} 从 ${item.originalBytes} 字节截为 ${item.includedBytes} 字节`).join(\", \")}`);"
+        },
+        {
+          "label": "预算标记",
+          "old": "\treturn `Workspace instruction budget ${maxBytes} bytes: ${parts.join(\"; \")}`;",
+          "new": "\treturn `工作区指令预算 ${maxBytes} 字节: ${parts.join(\"; \")}`;"
+        }
+      ]
+    },
+    {
+      "location": "asar",
+      "path": "dsh/node_modules/@deepseek-ai/dsh-cli-account/lib/index.js",
+      "label": "CLI 绝对路径提示（官方）",
+      "category": "dynamic-context",
+      "patches": [
+        {
+          "label": "Windows CLI 提示",
+          "old": "\t\tconst lines = [`${product} CLI: run \\`${program}\\` by its absolute path with the call operator, & ${pwshLiteral(executable)}; the bare name may resolve to another installation or to none.`];",
+          "new": "\t\tconst lines = [`${product} CLI: 请使用调用运算符 & 按绝对路径运行 \\`${program}\\`，即 & ${pwshLiteral(executable)}；仅写名称可能解析到另一个安装，或解析不到任何安装。`];"
+        },
+        {
+          "label": "Windows 脚本 PATH 提示",
+          "old": "\t\tif (cli.scripts === true) lines.push(`Scripts in the ${product} skill call \\`${program}\\` by name; start only the commands that run them with $env:PATH = ${pwshLiteral(`${win32.dirname(executable)};`)} + $env:PATH, and never run \\`${program}\\` by name yourself.`);",
+          "new": "\t\tif (cli.scripts === true) lines.push(`${product} 技能中的脚本会按名称调用 \\`${program}\\`；只应为运行这些脚本的命令加上 $env:PATH = ${pwshLiteral(`${win32.dirname(executable)};`)} + $env:PATH 前缀，切勿你自己按名称运行 \\`${program}\\`。`);"
+        },
+        {
+          "label": "POSIX CLI 提示",
+          "old": "\tconst lines = [`${product} CLI: run \\`${program}\\` by its absolute path ${JSON.stringify(executable)}; the bare name may resolve to another installation or to none.`];",
+          "new": "\tconst lines = [`${product} CLI: 请使用绝对路径 ${JSON.stringify(executable)} 运行 \\`${program}\\`；仅写名称可能解析到另一个安装，或解析不到任何安装。`];"
+        },
+        {
+          "label": "POSIX 脚本 PATH 提示",
+          "old": "\tif (cli.scripts === true) lines.push(`Scripts in the ${product} skill call \\`${program}\\` by name; prefix only the commands that run them with PATH=${JSON.stringify(`${posix.dirname(executable)}:$PATH`)}, and never export PATH or run \\`${program}\\` by name yourself.`);",
+          "new": "\tif (cli.scripts === true) lines.push(`${product} 技能中的脚本会按名称调用 \\`${program}\\`；只应为运行这些脚本的命令加上 PATH=${JSON.stringify(`${posix.dirname(executable)}:$PATH`)} 前缀，切勿导出 PATH 或你自己按名称运行 \\`${program}\\`。`);"
+        }
+      ]
+    },
+    {
+      "location": "asar",
+      "path": "dsh/node_modules/@deepseek-ai/dsh-plan-mode/lib/index.js",
+      "label": "计划模式提示与工具（官方）",
+      "category": "dynamic-context",
+      "patches": [
+        {
+          "label": "批准选项标签",
+          "old": "const APPROVE_LABEL = \"Approve\";",
+          "new": "const APPROVE_LABEL = \"批准\";"
+        },
+        {
+          "label": "继续规划选项标签",
+          "old": "const KEEP_PLANNING_LABEL = \"Keep planning\";",
+          "new": "const KEEP_PLANNING_LABEL = \"继续规划\";"
+        },
+        {
+          "label": "退出计划模式工具描述",
+          "old": "const EXIT_DESCRIPTION = \"Use only in plan mode. Present your plan for the user's review and, on approval, leave plan mode. The user may approve (carry out the plan from your next step) or keep planning — their feedback comes back in the tool result; revise and present again.\";",
+          "new": "const EXIT_DESCRIPTION = \"仅在计划模式（plan mode）下使用。向用户展示你的计划以供审阅，获得批准后退出计划模式。用户可能批准（从你的下一步开始执行计划）或要求继续规划——他们的反馈会出现在工具结果中；请修改后再次展示。\";"
+        },
+        {
+          "label": "计划模式退役说明",
+          "old": "\t\t\tretirement: \"Plan mode is no longer available. Its instructions no longer apply.\",",
+          "new": "\t\t\tretirement: \"计划模式不再可用。其指令不再适用。\","
+        },
+        {
+          "label": "计划模式指令提示",
+          "old": "\t\t\t\treturn this.planState(context.agent.session).entered || pending?.active === true ? `The following instructions apply only while plan mode is active.\\n\\n${this.section}` : \"\";",
+          "new": "\t\t\t\treturn this.planState(context.agent.session).entered || pending?.active === true ? `以下指令仅在计划模式活动期间适用。\\n\\n${this.section}` : \"\";"
+        },
+        {
+          "label": "计划模式状态退役说明",
+          "old": "\t\t\tretirement: \"Plan mode is inactive.\",",
+          "new": "\t\t\tretirement: \"计划模式未启用。\","
+        },
+        {
+          "label": "计划模式状态文本",
+          "old": "\t\t\t\treturn active ? \"Plan mode is active. Follow the plan-mode instructions.\" : \"Plan mode is inactive. The plan-mode instructions no longer apply.\";",
+          "new": "\t\t\t\treturn active ? \"计划模式已启用。请遵循计划模式指令。\" : \"计划模式未启用。计划模式指令不再适用。\";"
+        },
+        {
+          "label": "/plan 命令描述",
+          "old": "\t\t\t\tdescription: \"Enter or leave plan mode\",",
+          "new": "\t\t\t\tdescription: \"进入或退出计划模式\","
+        },
+        {
+          "label": "/plan off 附件错误",
+          "old": "\t\t\t\t\t\ttext: \"Attachments cannot accompany /plan off.\"",
+          "new": "\t\t\t\t\t\ttext: \"附件不能与 /plan off 一同使用。\""
+        },
+        {
+          "label": "关闭成功文本",
+          "old": "\t\t\t\t\t\t\ttext: \"Plan mode off.\"",
+          "new": "\t\t\t\t\t\t\ttext: \"计划模式已关闭。\""
+        },
+        {
+          "label": "退出排队文本",
+          "old": "\t\t\t\t\t\tcase \"queued\": return {\n\t\t\t\t\t\t\tkind: \"success\",\n\t\t\t\t\t\t\ttext: \"Leaving plan mode (applies from the next step).\"\n\t\t\t\t\t\t};",
+          "new": "\t\t\t\t\t\tcase \"queued\": return {\n\t\t\t\t\t\t\tkind: \"success\",\n\t\t\t\t\t\t\ttext: \"正在退出计划模式（从下一步起生效）。\"\n\t\t\t\t\t\t};"
+        },
+        {
+          "label": "取消进入文本",
+          "old": "\t\t\t\t\t\t\ttext: \"Plan mode entry cancelled.\"",
+          "new": "\t\t\t\t\t\t\ttext: \"已取消进入计划模式。\""
+        },
+        {
+          "label": "无操作退出文本",
+          "old": "\t\t\t\t\t\tcase \"noop\": return this.loggedActive(agent.session) ? {\n\t\t\t\t\t\t\tkind: \"success\",\n\t\t\t\t\t\t\ttext: \"Leaving plan mode (applies from the next step).\"\n\t\t\t\t\t\t} : {\n\t\t\t\t\t\t\tkind: \"success\",\n\t\t\t\t\t\t\ttext: \"Plan mode is already inactive.\"\n\t\t\t\t\t\t};",
+          "new": "\t\t\t\t\t\tcase \"noop\": return this.loggedActive(agent.session) ? {\n\t\t\t\t\t\t\tkind: \"success\",\n\t\t\t\t\t\t\ttext: \"正在退出计划模式（从下一步起生效）。\"\n\t\t\t\t\t\t} : {\n\t\t\t\t\t\t\tkind: \"success\",\n\t\t\t\t\t\t\ttext: \"计划模式已经未启用。\"\n\t\t\t\t\t\t};"
+        },
+        {
+          "label": "开启文本",
+          "old": "\t\t\t\t\t\ttext: outcome === \"committed\" ? \"Plan mode on. Use /plan off to leave.\" : \"Entering plan mode (applies from the next step). Use /plan off to leave.\"",
+          "new": "\t\t\t\t\t\ttext: outcome === \"committed\" ? \"计划模式已开启。使用 /plan off 退出。\" : \"正在进入计划模式（从下一步起生效）。使用 /plan off 退出。\""
+        },
+        {
+          "label": "计划参数描述",
+          "old": "\t\t\t\tdescription: \"The complete plan, as markdown, starting with a # heading that names it.\"",
+          "new": "\t\t\t\tdescription: \"完整的计划，以 markdown 编写，并以一个命名该计划的 # 标题开头。\""
+        },
+        {
+          "label": "工具结果文本",
+          "old": "\t\t\t\t\ttext: approved ? \"Plan approved — plan mode exited; carry out the plan starting with your next step.\" : \"The user dismissed the plan review to reply in their own words; plan mode remains active.\"",
+          "new": "\t\t\t\t\ttext: approved ? \"计划已批准——已退出计划模式；请从你的下一步开始执行该计划。\" : \"用户关闭了计划审阅，以便用自己的话回复；计划模式仍然有效。\""
+        },
+        {
+          "label": "缺少调用智能体错误",
+          "old": "\t\t\t\tif (agent === void 0) throw new ToolContextUnavailableError(`${EXIT_PLAN_MODE} requires a calling agent`);",
+          "new": "\t\t\t\tif (agent === void 0) throw new ToolContextUnavailableError(`${EXIT_PLAN_MODE} 需要一个调用它的智能体`);"
+        },
+        {
+          "label": "非计划模式错误",
+          "old": "\t\t\t\tif (!this.loggedActive(agent.session)) throw new PlanModeError(`${EXIT_PLAN_MODE} is only available in plan mode`, \"PLAN_NOT_ACTIVE\");",
+          "new": "\t\t\t\tif (!this.loggedActive(agent.session)) throw new PlanModeError(`${EXIT_PLAN_MODE} 仅在计划模式下可用`, \"PLAN_NOT_ACTIVE\");"
+        },
+        {
+          "label": "计划格式错误",
+          "old": "\t\t\t\tif (!/^#\\s+\\S/.test(args.plan.trim())) throw new ToolArgsError([`${EXIT_PLAN_MODE} requires a non-empty markdown plan starting with a # heading`]);",
+          "new": "\t\t\t\tif (!/^#\\s+\\S/.test(args.plan.trim())) throw new ToolArgsError([`${EXIT_PLAN_MODE} 需要一个非空的 markdown 计划，并以 # 标题开头`]);"
+        },
+        {
+          "label": "缺少问答通道错误",
+          "old": "\t\t\t\tif (interaction === void 0) throw new ToolContextUnavailableError(\"no user-questions channel is available to review the plan; ask the user to switch the session mode instead\");",
+          "new": "\t\t\t\tif (interaction === void 0) throw new ToolContextUnavailableError(\"没有可用于审阅计划的 user-questions 通道；请让用户改为切换会话模式\");"
+        },
+        {
+          "label": "审阅问题标题",
+          "old": "\t\t\t\t\t\t\theader: \"Plan review\",",
+          "new": "\t\t\t\t\t\t\theader: \"计划审阅\","
+        },
+        {
+          "label": "审阅问题",
+          "old": "\t\t\t\t\t\t\tquestion: \"Approve this plan and leave plan mode?\",",
+          "new": "\t\t\t\t\t\t\tquestion: \"批准此计划并退出计划模式吗？\","
+        },
+        {
+          "label": "批准选项描述",
+          "old": "\t\t\t\t\t\t\t\tdescription: \"Leave plan mode; the plan is carried out from the next step.\"",
+          "new": "\t\t\t\t\t\t\t\tdescription: \"退出计划模式；计划将从下一步开始执行。\""
+        },
+        {
+          "label": "继续规划选项描述",
+          "old": "\t\t\t\t\t\t\t\tdescription: \"Stay in plan mode; feedback goes back to the model.\"",
+          "new": "\t\t\t\t\t\t\t\tdescription: \"留在计划模式；反馈会回传给模型。\""
+        },
+        {
+          "label": "服务重载错误",
+          "old": "\t\t\t\tif (disposed) throw new PlanModeError(\"the plan-mode service was reloaded while the plan was under review; present the plan again\", \"PLAN_REVIEW_INTERRUPTED\");",
+          "new": "\t\t\t\tif (disposed) throw new PlanModeError(\"计划审阅期间计划模式服务被重新加载；请再次展示该计划\", \"PLAN_REVIEW_INTERRUPTED\");"
+        },
+        {
+          "label": "继续规划反馈错误",
+          "old": "\t\t\t\t\tthrow new PlanModeError(feedback === \"\" ? \"The user chose to keep planning; revise the plan and present it again.\" : `The user chose to keep planning; their feedback: ${feedback}`, \"PLAN_REVISION_REQUESTED\");",
+          "new": "\t\t\t\t\tthrow new PlanModeError(feedback === \"\" ? \"用户选择继续规划；请修改计划后再次展示。\" : `用户选择继续规划；其反馈：${feedback}`, \"PLAN_REVISION_REQUESTED\");"
+        },
+        {
+          "label": "展示调用标题",
+          "old": "\t\t\t\ttitle: firstHeading(args.plan) ?? \"Plan\",",
+          "new": "\t\t\t\ttitle: firstHeading(args.plan) ?? \"计划\","
+        },
+        {
+          "label": "展示结果标题",
+          "old": "\t\t\t\ttitle: \"Plan review\",",
+          "new": "\t\t\t\ttitle: \"计划审阅\","
+        },
+        {
+          "label": "服务未就绪错误",
+          "old": "\t\tif (this.planProjectionHandle === void 0) throw new PlanModeError(\"plan mode is not ready; await plugin activation before running an agent\", \"PLAN_STATE_UNAVAILABLE\");",
+          "new": "\t\tif (this.planProjectionHandle === void 0) throw new PlanModeError(\"计划模式尚未就绪；请在运行智能体前等待插件激活\", \"PLAN_STATE_UNAVAILABLE\");"
+        },
+        {
+          "label": "模式切换通知",
+          "old": "\t\tconst text = target ? \"The user switched this session to plan mode.\" : \"The user switched this session back to the default mode.\";",
+          "new": "\t\tconst text = target ? \"用户已将会话切换到计划模式。\" : \"用户已将会话切回默认模式。\";"
+        }
+      ]
+    },
+    {
+      "location": "asar",
+      "path": "dsh/node_modules/@deepseek-ai/dsh-plan-mode/lib/types/index.js",
+      "label": "计划模式提示与工具（源码副本）",
+      "category": "dynamic-context",
+      "patches": [
+        {
+          "label": "批准选项标签",
+          "old": "const APPROVE_LABEL = 'Approve';",
+          "new": "const APPROVE_LABEL = '批准';"
+        },
+        {
+          "label": "继续规划选项标签",
+          "old": "const KEEP_PLANNING_LABEL = 'Keep planning';",
+          "new": "const KEEP_PLANNING_LABEL = '继续规划';"
+        },
+        {
+          "label": "退出计划模式工具描述",
+          "old": "const EXIT_DESCRIPTION = 'Use only in plan mode. Present your plan for the user\\'s review and, on approval, leave plan mode. '\n    + 'The user may approve (carry out the plan from your next step) or keep '\n    + 'planning — their feedback comes back in the tool result; revise and present again.';",
+          "new": "const EXIT_DESCRIPTION = '仅在计划模式（plan mode）下使用。向用户展示你的计划以供审阅，获得批准后退出计划模式。'\n    + '用户可能批准（从你的下一步开始执行计划）或要求'\n    + '继续规划——他们的反馈会出现在工具结果中；请修改后再次展示。';"
+        },
+        {
+          "label": "计划模式退役说明",
+          "old": "            retirement: 'Plan mode is no longer available. Its instructions no longer apply.',",
+          "new": "            retirement: '计划模式不再可用。其指令不再适用。',"
+        },
+        {
+          "label": "计划模式指令提示",
+          "old": "                    ? `The following instructions apply only while plan mode is active.\\n\\n${this.section}`",
+          "new": "                    ? `以下指令仅在计划模式活动期间适用。\\n\\n${this.section}`"
+        },
+        {
+          "label": "计划模式状态退役说明",
+          "old": "            retirement: 'Plan mode is inactive.',",
+          "new": "            retirement: '计划模式未启用。',"
+        },
+        {
+          "label": "计划模式状态文本",
+          "old": "                return active\n                    ? 'Plan mode is active. Follow the plan-mode instructions.'\n                    : 'Plan mode is inactive. The plan-mode instructions no longer apply.';",
+          "new": "                return active\n                    ? '计划模式已启用。请遵循计划模式指令。'\n                    : '计划模式未启用。计划模式指令不再适用。';"
+        },
+        {
+          "label": "/plan 命令描述",
+          "old": "                description: 'Enter or leave plan mode',",
+          "new": "                description: '进入或退出计划模式',"
+        },
+        {
+          "label": "/plan off 附件错误",
+          "old": "                        return { kind: 'error', text: 'Attachments cannot accompany /plan off.' };",
+          "new": "                        return { kind: 'error', text: '附件不能与 /plan off 一同使用。' };"
+        },
+        {
+          "label": "关闭成功文本",
+          "old": "                                return { kind: 'success', text: 'Plan mode off.' };",
+          "new": "                                return { kind: 'success', text: '计划模式已关闭。' };"
+        },
+        {
+          "label": "退出排队文本",
+          "old": "                                return { kind: 'success', text: 'Leaving plan mode (applies from the next step).' };",
+          "new": "                                return { kind: 'success', text: '正在退出计划模式（从下一步起生效）。' };"
+        },
+        {
+          "label": "取消进入文本",
+          "old": "                                return { kind: 'success', text: 'Plan mode entry cancelled.' };",
+          "new": "                                return { kind: 'success', text: '已取消进入计划模式。' };"
+        },
+        {
+          "label": "退出排队文本（无操作）",
+          "old": "                                    ? { kind: 'success', text: 'Leaving plan mode (applies from the next step).' }",
+          "new": "                                    ? { kind: 'success', text: '正在退出计划模式（从下一步起生效）。' }"
+        },
+        {
+          "label": "已未启用文本",
+          "old": "                                    : { kind: 'success', text: 'Plan mode is already inactive.' };",
+          "new": "                                    : { kind: 'success', text: '计划模式已经未启用。' };"
+        },
+        {
+          "label": "开启文本",
+          "old": "                        text: outcome === 'committed'\n                            ? 'Plan mode on. Use /plan off to leave.'\n                            : 'Entering plan mode (applies from the next step). Use /plan off to leave.',",
+          "new": "                        text: outcome === 'committed'\n                            ? '计划模式已开启。使用 /plan off 退出。'\n                            : '正在进入计划模式（从下一步起生效）。使用 /plan off 退出。',"
+        },
+        {
+          "label": "计划参数描述",
+          "old": "                plan: { type: 'string', required: true, description: 'The complete plan, as markdown, starting with a # heading that names it.' },",
+          "new": "                plan: { type: 'string', required: true, description: '完整的计划，以 markdown 编写，并以一个命名该计划的 # 标题开头。' },"
+        },
+        {
+          "label": "工具结果文本",
+          "old": "                        text: approved\n                            ? 'Plan approved — plan mode exited; carry out the plan starting with your next step.'\n                            : 'The user dismissed the plan review to reply in their own words; plan mode remains active.',",
+          "new": "                        text: approved\n                            ? '计划已批准——已退出计划模式；请从你的下一步开始执行该计划。'\n                            : '用户关闭了计划审阅，以便用自己的话回复；计划模式仍然有效。',"
+        },
+        {
+          "label": "缺少调用智能体错误",
+          "old": "                    throw new ToolContextUnavailableError(`${EXIT_PLAN_MODE} requires a calling agent`);",
+          "new": "                    throw new ToolContextUnavailableError(`${EXIT_PLAN_MODE} 需要一个调用它的智能体`);"
+        },
+        {
+          "label": "非计划模式错误",
+          "old": "                    throw new PlanModeError(`${EXIT_PLAN_MODE} is only available in plan mode`, 'PLAN_NOT_ACTIVE');",
+          "new": "                    throw new PlanModeError(`${EXIT_PLAN_MODE} 仅在计划模式下可用`, 'PLAN_NOT_ACTIVE');"
+        },
+        {
+          "label": "计划格式错误",
+          "old": "                    throw new ToolArgsError([`${EXIT_PLAN_MODE} requires a non-empty markdown plan starting with a # heading`]);",
+          "new": "                    throw new ToolArgsError([`${EXIT_PLAN_MODE} 需要一个非空的 markdown 计划，并以 # 标题开头`]);"
+        },
+        {
+          "label": "缺少问答通道错误",
+          "old": "                    throw new ToolContextUnavailableError('no user-questions channel is available to review the plan; ask the user to switch the session mode instead');",
+          "new": "                    throw new ToolContextUnavailableError('没有可用于审阅计划的 user-questions 通道；请让用户改为切换会话模式');"
+        },
+        {
+          "label": "审阅问题标题",
+          "old": "                                header: 'Plan review',",
+          "new": "                                header: '计划审阅',"
+        },
+        {
+          "label": "审阅问题",
+          "old": "                                question: 'Approve this plan and leave plan mode?',",
+          "new": "                                question: '批准此计划并退出计划模式吗？',"
+        },
+        {
+          "label": "批准选项描述",
+          "old": "                                    { label: APPROVE_LABEL, description: 'Leave plan mode; the plan is carried out from the next step.' },",
+          "new": "                                    { label: APPROVE_LABEL, description: '退出计划模式；计划将从下一步开始执行。' },"
+        },
+        {
+          "label": "继续规划选项描述",
+          "old": "                                    { label: KEEP_PLANNING_LABEL, description: 'Stay in plan mode; feedback goes back to the model.' },",
+          "new": "                                    { label: KEEP_PLANNING_LABEL, description: '留在计划模式；反馈会回传给模型。' },"
+        },
+        {
+          "label": "服务重载错误",
+          "old": "                    throw new PlanModeError('the plan-mode service was reloaded while the plan was under review; present the plan again', 'PLAN_REVIEW_INTERRUPTED');",
+          "new": "                    throw new PlanModeError('计划审阅期间计划模式服务被重新加载；请再次展示该计划', 'PLAN_REVIEW_INTERRUPTED');"
+        },
+        {
+          "label": "继续规划反馈错误",
+          "old": "                    throw new PlanModeError(feedback === ''\n                        ? 'The user chose to keep planning; revise the plan and present it again.'\n                        : `The user chose to keep planning; their feedback: ${feedback}`, 'PLAN_REVISION_REQUESTED');",
+          "new": "                    throw new PlanModeError(feedback === ''\n                        ? '用户选择继续规划；请修改计划后再次展示。'\n                        : `用户选择继续规划；其反馈：${feedback}`, 'PLAN_REVISION_REQUESTED');"
+        },
+        {
+          "label": "展示调用标题",
+          "old": "                title: firstHeading(args.plan) ?? 'Plan',",
+          "new": "                title: firstHeading(args.plan) ?? '计划',"
+        },
+        {
+          "label": "展示结果标题",
+          "old": "                title: 'Plan review',",
+          "new": "                title: '计划审阅',"
+        },
+        {
+          "label": "服务未就绪错误",
+          "old": "            throw new PlanModeError('plan mode is not ready; await plugin activation before running an agent', 'PLAN_STATE_UNAVAILABLE');",
+          "new": "            throw new PlanModeError('计划模式尚未就绪；请在运行智能体前等待插件激活', 'PLAN_STATE_UNAVAILABLE');"
+        },
+        {
+          "label": "模式切换通知",
+          "old": "        const text = target\n            ? 'The user switched this session to plan mode.'\n            : 'The user switched this session back to the default mode.';",
+          "new": "        const text = target\n            ? '用户已将会话切换到计划模式。'\n            : '用户已将会话切回默认模式。';"
+        }
+      ]
+    },
+    {
+      "location": "asar",
+      "path": "dsh/node_modules/@deepseek-ai/dsh-mcp-resources/lib/index.js",
+      "label": "MCP 资源工具（官方）",
+      "category": "tool-info",
+      "patches": [
+        {
+          "label": "结果服务器前缀",
+          "old": "\t\ttext: `MCP server: ${server}\\n${JSON.stringify(value, (key, item) => {",
+          "new": "\t\ttext: `MCP 服务器: ${server}\\n${JSON.stringify(value, (key, item) => {"
+        },
+        {
+          "label": "二进制资源说明",
+          "old": "\t\t\tif (key === \"blob\" && typeof item === \"string\") return `[binary resource: ${item.length} base64 characters; available to programmatic callers]`;",
+          "new": "\t\t\tif (key === \"blob\" && typeof item === \"string\") return `[二进制资源: ${item.length} 个 base64 字符; 可供编程调用方使用]`;"
+        },
+        {
+          "label": "server 参数描述",
+          "old": "\t\tdescription: \"Configured MCP server name.\"",
+          "new": "\t\tdescription: \"已配置的 MCP 服务器名称。\""
+        },
+        {
+          "label": "cursor 参数描述",
+          "old": "\t\tdescription: \"Continuation cursor returned by this server.\"",
+          "new": "\t\tdescription: \"此服务器返回的续传游标。\""
+        },
+        {
+          "label": "list_mcp_resources 描述",
+          "old": "\t\t\tdescription: \"List resources available from an MCP server.\",",
+          "new": "\t\t\tdescription: \"列出某个 MCP 服务器可用的资源。\","
+        },
+        {
+          "label": "list_mcp_resource_templates 描述",
+          "old": "\t\t\tdescription: \"List parameterized resource URI templates from an MCP server.\",",
+          "new": "\t\t\tdescription: \"列出某个 MCP 服务器的参数化资源 URI 模板。\","
+        },
+        {
+          "label": "read_mcp_resource 描述",
+          "old": "\t\t\tdescription: \"Read an MCP resource by URI from the named server. Use a listed URI or an expanded resource template.\",",
+          "new": "\t\t\tdescription: \"按 URI 从指定名称的服务器读取一个 MCP 资源。请使用已列出的 URI 或展开后的资源模板。\","
+        },
+        {
+          "label": "uri 参数描述",
+          "old": "\t\t\t\t\tdescription: \"Resource URI to read.\"",
+          "new": "\t\t\t\t\tdescription: \"要读取的资源 URI。\""
+        },
+        {
+          "label": "MCP 资源服务器 section",
+          "old": "\t\t\t\t\treturn names.length === 0 ? \"\" : `## MCP resource servers\n\nUse list_mcp_resources, list_mcp_resource_templates, or read_mcp_resource with one of these names as the server argument: ${JSON.stringify(names)}.`;",
+          "new": "\t\t\t\t\treturn names.length === 0 ? \"\" : `## MCP 资源服务器\n\n请使用 list_mcp_resources、list_mcp_resource_templates 或 read_mcp_resource，并将以下名称之一作为 server 参数传入：${JSON.stringify(names)}。`;"
+        },
+        {
+          "label": "section 退役说明",
+          "old": "\t\t\t\tretirement: \"The instructions for mcp-resource-servers no longer apply.\"",
+          "new": "\t\t\t\tretirement: \"mcp-resource-servers 的指令不再适用。\""
+        },
+        {
+          "label": "服务器不可用错误",
+          "old": "\t\tif (!provider) throw new ToolArgsError([`server: MCP resource server \"${server}\" is unavailable in this agent's scope`]);",
+          "new": "\t\tif (!provider) throw new ToolArgsError([`server: MCP 资源服务器 \"${server}\" 在当前智能体的作用域中不可用`]);"
+        }
+      ]
+    },
+    {
+      "location": "asar",
+      "path": "dsh/node_modules/@deepseek-ai/dsh-mcp-client/lib/types/server-context.js",
+      "label": "MCP 服务器指令替换提示（官方）",
+      "category": "dynamic-context",
+      "patches": [
+        {
+          "label": "替换/退役提示",
+          "old": "        const superseded = `The earlier instructions supplied by MCP server ${JSON.stringify(server)} no longer apply.`;",
+          "new": "        const superseded = `MCP 服务器 ${JSON.stringify(server)} 此前提供的指令不再适用。`;"
+        }
+      ]
+    }
+  ]
+}

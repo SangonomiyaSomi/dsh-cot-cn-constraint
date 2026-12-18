@@ -1,0 +1,199 @@
+// 构建 data/manifest.json 与 data/catalog.json。
+// 用法: node tools/build.mjs
+import fs from 'node:fs';
+import path from 'node:path';
+import crypto from 'node:crypto';
+import { fileURLToPath } from 'node:url';
+import { verifyPatchFile } from './verify-patch.mjs';
+
+const HERE = path.dirname(fileURLToPath(import.meta.url));
+const ROOT = path.resolve(HERE, '..');
+const DATA = path.join(ROOT, 'data');
+const PATCH_DIR = path.join(ROOT, 'tools', 'patches');
+const sha256 = (buf) => crypto.createHash('sha256').update(buf).digest('hex');
+const OFFICIAL = (p) => p.includes('/@deepseek-ai/');
+
+function inferGroup(location, p) {
+  if (location === 'profile' && !p.includes('node_modules/@deepseek-ai/')) return 'third-party';
+  return 'official';
+}
+function inferCategory(location, p, group) {
+  if (group === 'third-party') return 'plugin-info';
+  if (/\/presets\/|cordis\.patch\.yml$/.test(p)) return 'initial-system';
+  if (/SKILL\.md$/.test(p)) return 'skill-guide';
+  if (/\/dsh-tool-|\/dsh-tools\/|plugin-market\/lib\/types\/tools\.js|plugin-manager\/lib\/types\/tools\.js/.test(p)) return 'tool-info';
+  if (/\/dsh-system-prompt\/|\/dsh-agent-loop\/|\/dsh-base\//.test(p)) return 'initial-system';
+  if (/\/dsh-skill\/|\/dsh-skill-office\/|\/dsh-skill-filesystem\/|\/dsh-tool-skill\//.test(p)) return 'skill-guide';
+  if (/dsh-mcp-client\/lib\/types\/tool-loading|\/tools\.js$/.test(p)) return 'tool-info';
+  return 'dynamic-context';
+}
+const CATEGORIES = {
+  official: [['initial-system', '初始系统提示词'], ['dynamic-context', '动态上下文'], ['tool-info', '工具信息'], ['skill-guide', '技能说明']],
+  'third-party': [['plugin-info', '插件说明']],
+};
+const CATEGORY_LABELS = {
+  'initial-system': '初始系统提示词',
+  'dynamic-context': '动态上下文',
+  'tool-info': '工具信息',
+  'skill-guide': '技能说明',
+  'plugin-info': '插件说明',
+};
+
+function makeLineSegments(aStr, bStr) {
+  const a = aStr.replace(/\r\n/g, '\n').split('\n');
+  const b = bStr.replace(/\r\n/g, '\n').split('\n');
+  if (a.length !== b.length) {
+    let p = 0;
+    while (p < a.length && p < b.length && a[p] === b[p]) p++;
+    let s = 0;
+    while (s < a.length - p && s < b.length - p && a[a.length - 1 - s] === b[b.length - 1 - s]) s++;
+    const oldMid = a.slice(p, a.length - s).join('\n');
+    const newMid = b.slice(p, b.length - s).join('\n');
+    if (oldMid === newMid) return [];
+    return [{ label: `L${p + 1}-L${a.length - s}`, old: oldMid, new: newMid }];
+  }
+  const segs = [];
+  let i = 0;
+  while (i < a.length) {
+    if (a[i] === b[i]) { i++; continue; }
+    let j = i;
+    while (j < a.length && a[j] !== b[j]) j++;
+    segs.push({ label: `L${i + 1}-L${j}`, old: a.slice(i, j).join('\n'), new: b.slice(i, j).join('\n') });
+    i = j;
+  }
+  return segs;
+}
+
+function main() {
+  const baseDoc = JSON.parse(fs.readFileSync(path.join(DATA, 'base.json'), 'utf8'));
+  const baseItems = baseDoc.files;
+  const baseKey = new Set(baseItems.map((i) => i.location + '\0' + i.path));
+
+  // 1. 补丁
+  const patchFiles = fs.existsSync(PATCH_DIR) ? fs.readdirSync(PATCH_DIR).filter((n) => n.endsWith('.json')).sort() : [];
+  const items = new Map(); // key -> item
+  for (const b of baseItems) {
+    const key = b.location + '\0' + b.path;
+    const group = inferGroup(b.location, b.path);
+    items.set(key, {
+      location: b.location, path: b.path, group,
+      category: inferCategory(b.location, b.path, group),
+      label: b.label || b.path.split('/').slice(-2).join('/'),
+      base: true, previousSha256: b.previousSha256,
+    });
+  }
+  let patchedCount = 0;
+  for (const pf of patchFiles) {
+    const file = path.join(PATCH_DIR, pf);
+    const r = verifyPatchFile(file);
+    if (r.errors.length) {
+      console.error(`补丁校验失败 ${pf}:`);
+      for (const e of r.errors) console.error('  - ' + e);
+      process.exit(1);
+    }
+    const doc = JSON.parse(fs.readFileSync(file, 'utf8'));
+    for (const it of doc.files) {
+      const key = it.location + '\0' + it.path;
+      if (baseKey.has(key)) {
+        console.error(`补丁 ${pf} 试图修改基础覆盖文件（已由 v2 完整翻译）: ${it.path}`);
+        process.exit(1);
+      }
+      const group = it.group || inferGroup(it.location, it.path);
+      const category = it.category || inferCategory(it.location, it.path, group);
+      const srcPath = path.join(DATA, 'source', it.location, ...it.path.split('/'));
+      if (!fs.existsSync(srcPath)) {
+        console.error(`缺少源文件: ${srcPath}`);
+        process.exit(1);
+      }
+      const srcText = fs.readFileSync(srcPath, 'utf8');
+      let out = srcText;
+      for (let i = 0; i < it.patches.length; i++) {
+        const p = it.patches[i];
+        const c = out.split(p.old).length - 1;
+        const want = p.count === undefined ? 1 : p.count;
+        if (c !== want) {
+          console.error(`应用补丁失败 ${it.path} patch#${i + 1}: old 出现 ${c} 次（要求 ${want}）`);
+          process.exit(1);
+        }
+        const idx = out.indexOf(p.old);
+        out = out.slice(0, idx) + p.new + out.slice(idx + p.old.length);
+      }
+      const outPath = path.join(DATA, 'files', it.location, ...it.path.split('/'));
+      fs.mkdirSync(path.dirname(outPath), { recursive: true });
+      fs.writeFileSync(outPath, out, 'utf8');
+      patchedCount++;
+      items.set(key, {
+        location: it.location, path: it.path, group, category,
+        label: it.label || it.path.split('/').slice(-2).join('/'),
+        base: false,
+        previousSha256: it.previousSha256,
+        segments: it.patches.map((p, i) => ({ label: p.label || `chunk ${i + 1}`, old: p.old, new: p.new })),
+      });
+    }
+  }
+
+  // 2. manifest + catalog
+  const manifestFiles = [];
+  const catalog = new Map(); // group -> category -> files[]
+  for (const [key, it] of items) {
+    const srcPath = path.join(DATA, 'source', it.location, ...it.path.split('/'));
+    const zhPath = path.join(DATA, 'files', it.location, ...it.path.split('/'));
+    if (!fs.existsSync(srcPath)) { console.error(`缺少原版文件: ${srcPath}`); process.exit(1); }
+    if (!fs.existsSync(zhPath)) { console.error(`缺少译文文件: ${zhPath}`); process.exit(1); }
+    const srcBuf = fs.readFileSync(srcPath);
+    const zhBuf = fs.readFileSync(zhPath);
+    // 译文与原版完全相同的文件没有可切换内容，不进入清单，避免开关状态永远“部分开启”。
+    if (sha256(srcBuf) === sha256(zhBuf)) continue;
+    const mf = {
+      location: it.location, path: it.path, group: it.group, category: it.category,
+      label: it.label, sourceSha256: sha256(srcBuf), sha256: sha256(zhBuf),
+    };
+    if (it.previousSha256) mf.previousSha256 = it.previousSha256;
+    manifestFiles.push(mf);
+
+    const segments = it.segments || makeLineSegments(srcBuf.toString('utf8'), zhBuf.toString('utf8'));
+    if (!catalog.has(it.group)) catalog.set(it.group, new Map());
+    const cats = catalog.get(it.group);
+    if (!cats.has(it.category)) cats.set(it.category, []);
+    cats.get(it.category).push({
+      location: it.location, path: it.path, label: it.label, category: it.category,
+      sourceSize: srcBuf.length, zhSize: zhBuf.length,
+      segments: segments.filter((s) => s.old !== s.new),
+    });
+  }
+
+  const manifest = {
+    formatVersion: 2,
+    builtFor: '0.3.0-rc.4',
+    generatedAt: new Date().toISOString(),
+    groups: {
+      official: { label: '官方提示词' },
+      'third-party': { label: '第三方插件' },
+    },
+    files: manifestFiles,
+  };
+  fs.writeFileSync(path.join(DATA, 'manifest.json'), JSON.stringify(manifest, null, 2) + '\n', 'utf8');
+
+  const catalogGroups = [];
+  for (const group of ['official', 'third-party']) {
+    const catList = CATEGORIES[group].map(([id, label]) => ({
+      id, label,
+      files: catalog.get(group)?.get(id) || [],
+    }));
+    const any = catList.some((c) => c.files.length > 0);
+    // 允许补丁声明的其他分类（如 third-party 的 dynamic-context）
+    const cats = catalog.get(group);
+    if (cats) for (const [cid, files] of cats) if (!CATEGORIES[group].some(([x]) => x === cid)) catList.push({ id: cid, label: CATEGORY_LABELS[cid] || cid, files });
+    if (any || catList.some((c) => c.files.length > 0)) {
+      catalogGroups.push({ id: group, label: manifest.groups[group].label, categories: catList.filter((c) => c.files.length > 0 || CATEGORIES[group].some(([x]) => x === c.id)) });
+    }
+  }
+  const catalogDoc = { formatVersion: 1, generatedAt: manifest.generatedAt, groups: catalogGroups };
+  fs.writeFileSync(path.join(DATA, 'catalog.json'), JSON.stringify(catalogDoc, null, 2) + '\n', 'utf8');
+
+  const stats = { base: baseItems.length, patched: patchedCount, total: manifestFiles.length, catalogBytes: JSON.stringify(catalogDoc).length };
+  console.log('build ok:', JSON.stringify(stats));
+  for (const g of catalogGroups) for (const c of g.categories) console.log(`  ${g.label} / ${c.label}: ${c.files.length} 文件`);
+}
+
+main();

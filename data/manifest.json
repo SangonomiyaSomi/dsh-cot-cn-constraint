@@ -1,0 +1,889 @@
+{
+  "formatVersion": 2,
+  "builtFor": "0.3.0-rc.4",
+  "generatedAt": "2026-12-18T06:12:40.017Z",
+  "groups": {
+    "official": {
+      "label": "官方提示词"
+    },
+    "third-party": {
+      "label": "第三方插件"
+    }
+  },
+  "files": [
+    {
+      "location": "asar",
+      "path": "dsh/node_modules/@deepseek-ai/dsh-web-app/presets/standard.patch.yml",
+      "group": "official",
+      "category": "initial-system",
+      "label": "presets/standard.patch.yml",
+      "sourceSha256": "c218f397bd59dc25064388c06e0940d21d6bf303bb8e2575c23eda283fbb6a2a",
+      "sha256": "f2adcdaaba038c9f3b9668bea268e2215faa5a902f16ca26979bb696586a5476",
+      "previousSha256": "f2adcdaaba038c9f3b9668bea268e2215faa5a902f16ca26979bb696586a5476"
+    },
+    {
+      "location": "asar",
+      "path": "dsh/node_modules/@deepseek-ai/dsh-web-app/presets/ptc.patch.yml",
+      "group": "official",
+      "category": "initial-system",
+      "label": "presets/ptc.patch.yml",
+      "sourceSha256": "79beac32279a727eb87dff00d0711b0ab993bd2ce079a93c503144692b28f92a",
+      "sha256": "9aba53bdc59fc6d00c883344720d85aedafe6c654c09e12623bdf36180db2ea1",
+      "previousSha256": "9aba53bdc59fc6d00c883344720d85aedafe6c654c09e12623bdf36180db2ea1"
+    },
+    {
+      "location": "asar",
+      "path": "dsh/node_modules/@deepseek-ai/dsh-web-app/presets/cordis.patch.yml",
+      "group": "official",
+      "category": "initial-system",
+      "label": "presets/cordis.patch.yml",
+      "sourceSha256": "43cdb2f654f0cc19da79da62cd3940215114b3ca298321ca6b1ec33aedccd3ca",
+      "sha256": "6af0221d877575f71f3c8976ed9d9b9266cffdefd87e54d91dd7f59897fd30a3",
+      "previousSha256": "6af0221d877575f71f3c8976ed9d9b9266cffdefd87e54d91dd7f59897fd30a3"
+    },
+    {
+      "location": "asar",
+      "path": "dsh/node_modules/@deepseek-ai/dsh-web-app/presets/minimal.patch.yml",
+      "group": "official",
+      "category": "initial-system",
+      "label": "presets/minimal.patch.yml",
+      "sourceSha256": "fe16a3f788cda556b6c03029e4310a01e666ba749a26eca657911a1e3a71afc2",
+      "sha256": "e9b41c1ca56da68857055c3ece610db85636e1e414739ca80bfb2536d5388b38",
+      "previousSha256": "e9b41c1ca56da68857055c3ece610db85636e1e414739ca80bfb2536d5388b38"
+    },
+    {
+      "location": "asar",
+      "path": "dsh/node_modules/@deepseek-ai/dsh-base/cordis.patch.yml",
+      "group": "official",
+      "category": "initial-system",
+      "label": "dsh-base/cordis.patch.yml",
+      "sourceSha256": "846fdee7e4847b661d906fdd6fc08c0d267bdade2826da06679a91c91ad7e3fb",
+      "sha256": "041de32ebb0d43427f7cc5e76e4b6bcb627b84ac2e8c86d7d0f46605784cce25",
+      "previousSha256": "041de32ebb0d43427f7cc5e76e4b6bcb627b84ac2e8c86d7d0f46605784cce25"
+    },
+    {
+      "location": "asar",
+      "path": "dsh/node_modules/@deepseek-ai/dsh-web-app/cordis.patch.yml",
+      "group": "official",
+      "category": "initial-system",
+      "label": "dsh-web-app/cordis.patch.yml",
+      "sourceSha256": "b35257903a28d7a94f44539cf0a05b4b8b8163165e52b98fab295323cb704773",
+      "sha256": "b290f0d96d0985359a99abfe32623bbd104cc6806de8dd2bc0f4359f3af6f46b",
+      "previousSha256": "b290f0d96d0985359a99abfe32623bbd104cc6806de8dd2bc0f4359f3af6f46b"
+    },
+    {
+      "location": "asar",
+      "path": "dsh/node_modules/@deepseek-ai/dsh-acp-app/cordis.patch.yml",
+      "group": "official",
+      "category": "initial-system",
+      "label": "dsh-acp-app/cordis.patch.yml",
+      "sourceSha256": "b2191971be86e253c4a53b27aaa5951a36b31721abad4fbd2e06352f2898cfa0",
+      "sha256": "bcce6ea21befeb040aca367f07481d89b6c6f864e1a71c95f862e8edad9e561b",
+      "previousSha256": "bcce6ea21befeb040aca367f07481d89b6c6f864e1a71c95f862e8edad9e561b"
+    },
+    {
+      "location": "asar",
+      "path": "dsh/node_modules/@deepseek-ai/dsh-harness-dev-context/lib/index.js",
+      "group": "official",
+      "category": "dynamic-context",
+      "label": "lib/index.js",
+      "sourceSha256": "973ac26eb221f7798b8e0a17ca8ef3328059781da8786e484378d06cc8e55320",
+      "sha256": "bc070dc6029a1f21ff064bdf423e5d8fae769f112cab67567371f19e6ed66c17",
+      "previousSha256": "bc070dc6029a1f21ff064bdf423e5d8fae769f112cab67567371f19e6ed66c17"
+    },
+    {
+      "location": "asar",
+      "path": "dsh/node_modules/@deepseek-ai/dsh-file-reference/lib/types/index.js",
+      "group": "official",
+      "category": "dynamic-context",
+      "label": "types/index.js",
+      "sourceSha256": "e8089c73147b07d9e366534b016584679ecefc0a7cc77604564966208ffbc5dc",
+      "sha256": "e5cd6cc8bc7c95110eba4dd2dfe9683b3491a0e0a76ca965d67c46862c650cb2",
+      "previousSha256": "e5cd6cc8bc7c95110eba4dd2dfe9683b3491a0e0a76ca965d67c46862c650cb2"
+    },
+    {
+      "location": "asar",
+      "path": "dsh/node_modules/@deepseek-ai/dsh-system-prompt/lib/index.js",
+      "group": "official",
+      "category": "initial-system",
+      "label": "lib/index.js",
+      "sourceSha256": "8b77eb8261320dcdc956b2e0be7164892bd37a2ea9707df1bb3e731fdb01c16f",
+      "sha256": "2ec2fc67cefe747ddfb4adc9ad7e64928c72323e02f6a6aa636555d916c066db",
+      "previousSha256": "58045e67f57ffec196b0bd5c5c785d82e05de115593c2524637c42337639f4ed"
+    },
+    {
+      "location": "asar",
+      "path": "dsh/node_modules/@deepseek-ai/dsh-tool-fs/lib/index.js",
+      "group": "official",
+      "category": "tool-info",
+      "label": "lib/index.js",
+      "sourceSha256": "5a3c2acc67bd3df07f1ed5eb67b5ca1bfdb4cf9764ae094e65367310709b9b36",
+      "sha256": "063faa74539847d06e155af7736720eb21f0f0141f5fc2c8f95b8604a3728d4e",
+      "previousSha256": "063faa74539847d06e155af7736720eb21f0f0141f5fc2c8f95b8604a3728d4e"
+    },
+    {
+      "location": "asar",
+      "path": "dsh/node_modules/@deepseek-ai/dsh-tool-fs-search/lib/index.js",
+      "group": "official",
+      "category": "tool-info",
+      "label": "lib/index.js",
+      "sourceSha256": "9d7967b0c2ac5ff37ce0348d70ca881b1ab1195f6364ce45bf6a47faa6cc4574",
+      "sha256": "b51d9c992338adf00b0dbf1cc77b62b07380bd89ed2a595bff6e6165a7e13433",
+      "previousSha256": "b51d9c992338adf00b0dbf1cc77b62b07380bd89ed2a595bff6e6165a7e13433"
+    },
+    {
+      "location": "asar",
+      "path": "dsh/node_modules/@deepseek-ai/dsh-tool-jobs/lib/index.js",
+      "group": "official",
+      "category": "tool-info",
+      "label": "lib/index.js",
+      "sourceSha256": "15e8d3656ea3b50d8c0e30c2f98d0f7e5727dfb58d27c80df7a14119f040b67c",
+      "sha256": "350515ba2c254b1d1173d16bdce633dcb66ae0d6cdf110a00e6af041cda045ab",
+      "previousSha256": "350515ba2c254b1d1173d16bdce633dcb66ae0d6cdf110a00e6af041cda045ab"
+    },
+    {
+      "location": "asar",
+      "path": "dsh/node_modules/@deepseek-ai/dsh-terminal-panel/lib/index.js",
+      "group": "official",
+      "category": "dynamic-context",
+      "label": "lib/index.js",
+      "sourceSha256": "573e78a68526a851a65a041649ad0b393f84a4866a879780726e042db014a863",
+      "sha256": "f2bc1fea100be9b6e525b7b58a18eae3f635513e3aa3b3364726d165b4e15fb9",
+      "previousSha256": "f2bc1fea100be9b6e525b7b58a18eae3f635513e3aa3b3364726d165b4e15fb9"
+    },
+    {
+      "location": "asar",
+      "path": "dsh/node_modules/@deepseek-ai/dsh-tool-terminal/lib/index.js",
+      "group": "official",
+      "category": "tool-info",
+      "label": "lib/index.js",
+      "sourceSha256": "d970dc91bd02617f5d6e799d82ce21342b731ac1151db46b605f66da1f9497d1",
+      "sha256": "effffae40fa83387a5bc9ab74ff491282b766a059d9d4d8eb9f5cc4c01766b06",
+      "previousSha256": "effffae40fa83387a5bc9ab74ff491282b766a059d9d4d8eb9f5cc4c01766b06"
+    },
+    {
+      "location": "asar",
+      "path": "dsh/node_modules/@deepseek-ai/dsh-tool-pwsh/lib/index.js",
+      "group": "official",
+      "category": "tool-info",
+      "label": "lib/index.js",
+      "sourceSha256": "112895a8c7db4162a5adcc717e8200fd6d4b12caf1cf8fe3df3aaa40999de492",
+      "sha256": "aaa383763a5cb2a4a9b6688622f1daca2b508fc8d9ccc3a1c7559290a0ea1904",
+      "previousSha256": "aaa383763a5cb2a4a9b6688622f1daca2b508fc8d9ccc3a1c7559290a0ea1904"
+    },
+    {
+      "location": "asar",
+      "path": "dsh/node_modules/@deepseek-ai/dsh-tool-schedule/lib/index.js",
+      "group": "official",
+      "category": "tool-info",
+      "label": "lib/index.js",
+      "sourceSha256": "250dd597be2c9c0e4b948d3261e691030ef2dea4f2611f30bccd3d46c5282a77",
+      "sha256": "7771f25b3b530b88aadbfa0cc05d5d574fe343b0238d1010b04925af09ac579d",
+      "previousSha256": "7771f25b3b530b88aadbfa0cc05d5d574fe343b0238d1010b04925af09ac579d"
+    },
+    {
+      "location": "asar",
+      "path": "dsh/node_modules/@deepseek-ai/dsh-tool-session-query/lib/index.js",
+      "group": "official",
+      "category": "tool-info",
+      "label": "lib/index.js",
+      "sourceSha256": "d280198fab3d0359a3d4d40555d4e67d2de44428d8ba7efc55fc933ea9d38c6a",
+      "sha256": "630a1363b9ed13cc9e03069b2ecd8e62f232640c5c7eceedae304868f4e48364",
+      "previousSha256": "630a1363b9ed13cc9e03069b2ecd8e62f232640c5c7eceedae304868f4e48364"
+    },
+    {
+      "location": "asar",
+      "path": "dsh/node_modules/@deepseek-ai/dsh-tool-web/lib/index.js",
+      "group": "official",
+      "category": "tool-info",
+      "label": "lib/index.js",
+      "sourceSha256": "61dea0de88107ed3cd077fd6a8dea1c0dd5f760e492f966e99c6321ce1078127",
+      "sha256": "94704780d8457933670d6c535c24cf8a39a712d7a57a2ccea6263d485c588b96",
+      "previousSha256": "94704780d8457933670d6c535c24cf8a39a712d7a57a2ccea6263d485c588b96"
+    },
+    {
+      "location": "asar",
+      "path": "dsh/node_modules/@deepseek-ai/dsh-deliverable-file-references/lib/index.js",
+      "group": "official",
+      "category": "dynamic-context",
+      "label": "lib/index.js",
+      "sourceSha256": "632cae3980690bab7ed8dfaf3e553cc9412b3d0b8f16078f968cf2f34f04660f",
+      "sha256": "194319b2666d45ecacc3cc18a22803a9f3e2947a14c303fcabc0f2ac1808114c",
+      "previousSha256": "194319b2666d45ecacc3cc18a22803a9f3e2947a14c303fcabc0f2ac1808114c"
+    },
+    {
+      "location": "asar",
+      "path": "dsh/node_modules/@deepseek-ai/dsh-file-reference/lib/index.js",
+      "group": "official",
+      "category": "dynamic-context",
+      "label": "lib/index.js",
+      "sourceSha256": "e1a154a45a6158e8b30e75a349ca7a153fa3d798beeb51eab84d4f6199b84912",
+      "sha256": "fa1a7714b9f18cedd028d97de81a3982618362ce26eb2f6985380d5d3b159c30",
+      "previousSha256": "fa1a7714b9f18cedd028d97de81a3982618362ce26eb2f6985380d5d3b159c30"
+    },
+    {
+      "location": "asar",
+      "path": "dsh/node_modules/@deepseek-ai/dsh-timeline/lib/index.js",
+      "group": "official",
+      "category": "dynamic-context",
+      "label": "lib/index.js",
+      "sourceSha256": "6bada8dcda12d8cfdd9ca575899ad9a5ed0ed2e45429fa59613d003736b810ac",
+      "sha256": "ab3a4aea531bf627a635874cc637584e4fe7fe38c52f17b31525d58eb13b1567",
+      "previousSha256": "2692c949d1723b15874fd0caee9c7b50303ba9e2d408e66c956f0ea3d2b93357"
+    },
+    {
+      "location": "asar",
+      "path": "dsh/node_modules/@deepseek-ai/dsh-tool-goal/lib/index.js",
+      "group": "official",
+      "category": "tool-info",
+      "label": "lib/index.js",
+      "sourceSha256": "fe3615ab14e7f188a3d469cb33efedeaf393f61669306e4ef586d9554244f647",
+      "sha256": "36c47a8a092609f454fe9782ba75ae56bffb1df8ed097ca94004c3468fde9402",
+      "previousSha256": "36c47a8a092609f454fe9782ba75ae56bffb1df8ed097ca94004c3468fde9402"
+    },
+    {
+      "location": "asar",
+      "path": "dsh/node_modules/@deepseek-ai/dsh-tool-subagent/lib/index.js",
+      "group": "official",
+      "category": "tool-info",
+      "label": "lib/index.js",
+      "sourceSha256": "f6eb3b0be6da85a5b552e96649544f1fb3bf90917a93bfa47dc02ecbd3b1ac43",
+      "sha256": "b697b032c988ba82da1ee924d0a9ce4cb1305b0b492ee3698e628d4614e7549a",
+      "previousSha256": "b697b032c988ba82da1ee924d0a9ce4cb1305b0b492ee3698e628d4614e7549a"
+    },
+    {
+      "location": "asar",
+      "path": "dsh/node_modules/@deepseek-ai/dsh-cua/lib/guidance.js",
+      "group": "official",
+      "category": "dynamic-context",
+      "label": "lib/guidance.js",
+      "sourceSha256": "8f6598afe30b0aeeb4717869a2d06b54ffe1ea8f29d03ac3ded673aac3c4d8d6",
+      "sha256": "54419c50be8cce9448cf772b8887fd544e4869e146f1c4f5fa4222d51a7eecde",
+      "previousSha256": "54419c50be8cce9448cf772b8887fd544e4869e146f1c4f5fa4222d51a7eecde"
+    },
+    {
+      "location": "asar",
+      "path": "dsh/node_modules/@deepseek-ai/dsh-cua/lib/index.js",
+      "group": "official",
+      "category": "dynamic-context",
+      "label": "lib/index.js",
+      "sourceSha256": "710e9c3a5f432ba350997dd336bb5dda31bc746cd1ce9ac8395c6a1b1a8e4259",
+      "sha256": "9e3b82cc3b83b2e18caf271d31d2930c89934626f6c1d26cd7c5e9288b665f07",
+      "previousSha256": "44b0d963393be01e015b28a87f01fd96105b16043feca2704744b19bfb26e65d"
+    },
+    {
+      "location": "asar",
+      "path": "dsh/node_modules/@deepseek-ai/dsh-cua-windows/lib/index.js",
+      "group": "official",
+      "category": "dynamic-context",
+      "label": "lib/index.js",
+      "sourceSha256": "306335ae220f76c9be5faa0173e14e7f462e1822bbba0436856c8cf878d8da1a",
+      "sha256": "dc212148abd335a210fb7d0b72841cb19ef816e487cba6bad20b93183be6c54c",
+      "previousSha256": "dc212148abd335a210fb7d0b72841cb19ef816e487cba6bad20b93183be6c54c"
+    },
+    {
+      "location": "asar",
+      "path": "dsh/node_modules/@deepseek-ai/dsh-tool-skill/lib/index.js",
+      "group": "official",
+      "category": "tool-info",
+      "label": "lib/index.js",
+      "sourceSha256": "d02a38de65d5837d46355a10297bca080f0bd647e1de4c090c0a457a87730c41",
+      "sha256": "8d6567e39404150fd3e7ebc3734a65e5226b090bd13c47b82b0619b532dd6945"
+    },
+    {
+      "location": "asar",
+      "path": "dsh/node_modules/@deepseek-ai/dsh-agent-loop/lib/index.js",
+      "group": "official",
+      "category": "initial-system",
+      "label": "lib/index.js",
+      "sourceSha256": "0fd3fdba8bc06c1b88e364495b93ee19809f6ea55eb9d00ab52268b2dc3c14d0",
+      "sha256": "0e327c69e4d0a758b0d644ebc5498d033113e015a00467887a616cebe471e18f"
+    },
+    {
+      "location": "asar",
+      "path": "dsh/node_modules/@deepseek-ai/dsh-working-directory-context/lib/index.js",
+      "group": "official",
+      "category": "dynamic-context",
+      "label": "lib/index.js",
+      "sourceSha256": "3c1b395a3d1a95d3943029e0a04615bc53430990f6f37aee7aae79b3008a29be",
+      "sha256": "ca2856d58760469580df895d62cb37bb13dbf9c16fb5c85b784323cfed0b3cbb"
+    },
+    {
+      "location": "asar",
+      "path": "dsh/node_modules/@deepseek-ai/dsh-sandbox-policy/lib/index.js",
+      "group": "official",
+      "category": "dynamic-context",
+      "label": "lib/index.js",
+      "sourceSha256": "0dedd0d9392852c604a06d0c7aa195a39cf47a47f2f96e5243ab8ba175fedfc5",
+      "sha256": "e621b20243888243a89293c066eca14e1c84f648125b41f50f44b8690b73b30c"
+    },
+    {
+      "location": "asar",
+      "path": "dsh/node_modules/@deepseek-ai/dsh-user-approval/lib/index.js",
+      "group": "official",
+      "category": "dynamic-context",
+      "label": "lib/index.js",
+      "sourceSha256": "2d0cc727cd5758f5402158f5ea51908cf410775c14ac8710d225ce1f513a812d",
+      "sha256": "c438c89bc17a111af0902297a1cd2e97cd8a446ec0e2647d234fe986eb6af9e6"
+    },
+    {
+      "location": "asar",
+      "path": "dsh/node_modules/@deepseek-ai/dsh-user-approval/lib/types/index.js",
+      "group": "official",
+      "category": "dynamic-context",
+      "label": "types/index.js",
+      "sourceSha256": "32f9ddb4f9655b3940f82b3185a19f0a856d02a27cebcab4f0faea04c9de30d7",
+      "sha256": "d101ff2619e482dd527f516ec1ef0481930026aeaf2969a4f244fa8426df709b"
+    },
+    {
+      "location": "asar",
+      "path": "dsh/node_modules/@deepseek-ai/dsh-tool-subagent-control/lib/index.js",
+      "group": "official",
+      "category": "tool-info",
+      "label": "lib/index.js",
+      "sourceSha256": "0c7d0179e9bbd5573119328891522b296170fcd4a970996a92b20a0eed279802",
+      "sha256": "9837784d96c8b40ce63cbd964f8068ce4b1befb41b15cef29050b05398851a69"
+    },
+    {
+      "location": "asar",
+      "path": "dsh/node_modules/@deepseek-ai/dsh-time-context/lib/index.js",
+      "group": "official",
+      "category": "dynamic-context",
+      "label": "lib/index.js",
+      "sourceSha256": "f849e02ba96983b78473a6da2497bf9b7fdcf3f9d0d0a453506b4a6a57abd1cd",
+      "sha256": "68f011dd280ba0ef09c23e3519f8ecf2701d26e7e47db6725dea266d1f1b3675"
+    },
+    {
+      "location": "asar",
+      "path": "dsh/node_modules/@deepseek-ai/dsh-skill/lib/index.js",
+      "group": "official",
+      "category": "skill-guide",
+      "label": "lib/index.js",
+      "sourceSha256": "a7dc8c31224ab381044c06d3d8e151e982ad64fff86cc38b5eb3d0d47b4e4313",
+      "sha256": "b4ac5f769aaf965ab8a41e827d5ee1b172a8c73cecc65379a0a003f68439ac0f"
+    },
+    {
+      "location": "asar",
+      "path": "dsh/node_modules/@deepseek-ai/dsh-skill-office/lib/index.js",
+      "group": "official",
+      "category": "skill-guide",
+      "label": "lib/index.js",
+      "sourceSha256": "b1e4268a8b7fb45b6470cffd8636fc7d28a57c06a4a2d579eb078654eb2e9f15",
+      "sha256": "1e43f9e5f8eea60c6ee4e6241ba58dcf7169880e8c08b4fa03553b6d3d04d2c9"
+    },
+    {
+      "location": "asar",
+      "path": "dsh/node_modules/@deepseek-ai/dsh-tool-agent-team/lib/index.js",
+      "group": "official",
+      "category": "tool-info",
+      "label": "lib/index.js",
+      "sourceSha256": "dd0e0e4cd9eaf22f5a99ebec409ee12cf5859a654176f3806c3f1a90676c01fb",
+      "sha256": "6bd3a1ce7403e3f40e6ffd58ad784fc4bbd06217b7bbad564402fd0e1d2fbe36"
+    },
+    {
+      "location": "asar",
+      "path": "dsh/node_modules/@deepseek-ai/dsh-skill-office/assets/office/SKILL.md",
+      "group": "official",
+      "category": "skill-guide",
+      "label": "office/SKILL.md",
+      "sourceSha256": "dde9750e8f23e72655838c817c18aa120cf2895a14ad285b68c84941960340ed",
+      "sha256": "0fbacc47c7f9863f2377fde1603d5d8c8ab001a754b752643dfe28b86342a370"
+    },
+    {
+      "location": "asar",
+      "path": "dsh/node_modules/@deepseek-ai/dsh-tool-bash/lib/index.js",
+      "group": "official",
+      "category": "tool-info",
+      "label": "bash 工具（官方）",
+      "sourceSha256": "83fb3c38b2364b80b557efbf5aaf3a93cea7256a8c2a4747d83dc4839db8231b",
+      "sha256": "e048138bae87f2121d2a3b279865a1d7cac334680867cb480c0f47480f3cbbd2"
+    },
+    {
+      "location": "asar",
+      "path": "dsh/node_modules/@deepseek-ai/dsh-tool-bash-persistent/lib/index.js",
+      "group": "official",
+      "category": "tool-info",
+      "label": "bash 持久工具（官方）",
+      "sourceSha256": "52d8bc5a3b00caefa7ef6ad8e36e53a484f50408feea31752a347f8b98db3ef0",
+      "sha256": "194beea0aaaff57f6c4396901f3a1d78b43a1c869c59f43d17671137d4b073bb"
+    },
+    {
+      "location": "asar",
+      "path": "dsh/node_modules/@deepseek-ai/dsh-mcp-client/lib/index.js",
+      "group": "official",
+      "category": "dynamic-context",
+      "label": "MCP 客户端（官方）",
+      "sourceSha256": "2b75e7f32dd32674cc634eaadd62d51a2686c38eafc5cf9504089472cb39cd5b",
+      "sha256": "8a0d1b6ed2a8a98d6743f488f5ee4b6bf6bb59d3293b99129b96c4286d36e63b"
+    },
+    {
+      "location": "asar",
+      "path": "dsh/node_modules/@deepseek-ai/dsh-mcp-client/lib/types/tool-loading.js",
+      "group": "official",
+      "category": "tool-info",
+      "label": "MCP 按需工具加载（官方）",
+      "sourceSha256": "c98b4f5c93b23f339c1bd2e52f7b3b2381e695cce3454ad03023c8784b89a050",
+      "sha256": "f4bc9c44c953c69a4b57897c340e2a6387dbbd59b2780aaca2d20f7e46a0744c"
+    },
+    {
+      "location": "asar",
+      "path": "dsh/node_modules/@deepseek-ai/dsh-mcp-client/lib/types/tools.js",
+      "group": "official",
+      "category": "tool-info",
+      "label": "MCP 工具桥接（官方）",
+      "sourceSha256": "394af8f388b6300a06646ff754d0c8c62bc89b54cf83081402c520533064a051",
+      "sha256": "a66cab987e8ff9e111545a1c2369c4b6eddc970b6685ecbb8fa4fbc0116163c2"
+    },
+    {
+      "location": "asar",
+      "path": "dsh/node_modules/@deepseek-ai/dsh-subagent/lib/types/child-agent.js",
+      "group": "official",
+      "category": "dynamic-context",
+      "label": "子智能体上下文（官方）",
+      "sourceSha256": "2159242075b0ae868979129fccf4e53bef5aa94d06cd26d19d27a6bb8acf636e",
+      "sha256": "6395f8fb03f8eaabd241d2a8251888b24019983c2ae65bae94ad3b74cdd9550f"
+    },
+    {
+      "location": "profile",
+      "path": "node_modules/@deepseek-ai/dsh-tool-subagent/lib/index.js",
+      "group": "official",
+      "category": "dynamic-context",
+      "label": "子智能体工具（官方 profile）",
+      "sourceSha256": "f6eb3b0be6da85a5b552e96649544f1fb3bf90917a93bfa47dc02ecbd3b1ac43",
+      "sha256": "932d3e41ba2f1ad86c86b604d3be9c4f6cf1a545c70d5574c1f4f97a3e265ebf"
+    },
+    {
+      "location": "profile",
+      "path": "node_modules/@deepseek-ai/dsh-linear/lib/index.js",
+      "group": "official",
+      "category": "dynamic-context",
+      "label": "Linear 连接器（官方）",
+      "sourceSha256": "7ca6b7f57844ab9e75a8f4e3eb34d5ec63b2026fa3c9b6490a3ba698f2decdd7",
+      "sha256": "f91ad825c6a954e833674dd14d5f26396df5db2b233079e9a57f518c96074e00"
+    },
+    {
+      "location": "profile",
+      "path": "node_modules/@deepseek-ai/dsh-notion/lib/index.js",
+      "group": "official",
+      "category": "dynamic-context",
+      "label": "Notion 连接器（官方）",
+      "sourceSha256": "3cb002493202388c106395c043501244897f251c27c03d931f3f5080be7f4290",
+      "sha256": "1cc5b59d3d8cbeba48b11427fc0ee2e195c27cde69841fdba35ca13670d1ae26"
+    },
+    {
+      "location": "profile",
+      "path": "node_modules/@deepseek-ai/dsh-tencent-docs/lib/index.js",
+      "group": "official",
+      "category": "dynamic-context",
+      "label": "腾讯文档连接器（官方）",
+      "sourceSha256": "1024f4e74749fa504f7381417abee26db1e22904eec0343e39e7497bc7b366f6",
+      "sha256": "8184050fd5e35e3245f5a197d577451a6e699378d43342a34950e9fbc26398db"
+    },
+    {
+      "location": "profile",
+      "path": "node_modules/@deepseek-ai/dsh-feishu/lib/index.js",
+      "group": "official",
+      "category": "skill-guide",
+      "label": "飞书连接器（官方）",
+      "sourceSha256": "868ad59817f0025915f448894da71dc2d7a0935e5e3a5804e5974e72ec2a9e5d",
+      "sha256": "1629bc1640919b7c1b89ffaff34673710f3203c763006dca0dd03f63435e9518"
+    },
+    {
+      "location": "profile",
+      "path": "node_modules/@deepseek-ai/dsh-feishu/skills/feishu/SKILL.md",
+      "group": "official",
+      "category": "skill-guide",
+      "label": "飞书连接器技能说明（官方）",
+      "sourceSha256": "6ca71d64318307b9d45bcbc0ec2fb1c7ddd874909ac3f019380f1e796023b3d5",
+      "sha256": "a95884443225d6268afb24a8bf871909afb3c46e3ea0f7cb23543a93e59fb387"
+    },
+    {
+      "location": "asar",
+      "path": "dsh/node_modules/@deepseek-ai/dsh-agent-instructions/lib/index.js",
+      "group": "official",
+      "category": "dynamic-context",
+      "label": "工作区指令上下文（官方）",
+      "sourceSha256": "c625ce069a08949d4e9e14f47587815a27416df91c2ac8c4cf05a365fb67a89d",
+      "sha256": "36b351a503661b803424b021da35655ac96c1fab7610aa0e4a662f77086d7124"
+    },
+    {
+      "location": "asar",
+      "path": "dsh/node_modules/@deepseek-ai/dsh-cli-account/lib/index.js",
+      "group": "official",
+      "category": "dynamic-context",
+      "label": "CLI 绝对路径提示（官方）",
+      "sourceSha256": "c3037818967b1be00366b58cc0b1f7c1a341f1ccdbd4ab316aea2b5023e4d5df",
+      "sha256": "f0dc6c43ece868fa73932cc841ae02e96a5e98a879ab7b705c7d303b7e3cdb21"
+    },
+    {
+      "location": "asar",
+      "path": "dsh/node_modules/@deepseek-ai/dsh-plan-mode/lib/index.js",
+      "group": "official",
+      "category": "dynamic-context",
+      "label": "计划模式提示与工具（官方）",
+      "sourceSha256": "7f0dea949d7c2dcc121d0bc8d9c4e16ee0fee5682656e637977e7133d441b502",
+      "sha256": "07322d2f4c06a6edd70447204df32675abb4074c41fb855030d15b84ca621130"
+    },
+    {
+      "location": "asar",
+      "path": "dsh/node_modules/@deepseek-ai/dsh-plan-mode/lib/types/index.js",
+      "group": "official",
+      "category": "dynamic-context",
+      "label": "计划模式提示与工具（源码副本）",
+      "sourceSha256": "9de9e8f7f7d64e2e9bf2abfcdc4eb971e95e5fde388d4d145b57e2a20664875f",
+      "sha256": "b6096dbdca61aeb27e61d47cb1fcad3c44a007de48c2e7ef2d6d08e799d70016"
+    },
+    {
+      "location": "asar",
+      "path": "dsh/node_modules/@deepseek-ai/dsh-mcp-resources/lib/index.js",
+      "group": "official",
+      "category": "tool-info",
+      "label": "MCP 资源工具（官方）",
+      "sourceSha256": "a7fbad88c70efcbeacc74937264b5ad096f19a1e042e70e2c8dcf9b9143d1093",
+      "sha256": "3e293d9a6098d4f689f8cca6f4f3149dfaeca8368f6cf4d7197b43284d10ae37"
+    },
+    {
+      "location": "asar",
+      "path": "dsh/node_modules/@deepseek-ai/dsh-mcp-client/lib/types/server-context.js",
+      "group": "official",
+      "category": "dynamic-context",
+      "label": "MCP 服务器指令替换提示（官方）",
+      "sourceSha256": "a1a87ff0aa366692dea32a51c945feeae47c2744986683c88fa85b88a1983667",
+      "sha256": "c90ffde03d40c75a52942d8f00b673e67a608c027e165fdd361f85b52ec2150c"
+    },
+    {
+      "location": "asar",
+      "path": "dsh/node_modules/@deepseek-ai/dsh-sdk-preset/presets/standard.patch.yml",
+      "group": "official",
+      "category": "initial-system",
+      "label": "SDK 预设 standard（官方）",
+      "sourceSha256": "7f0f53435d8da39ac0f9809199f9d7f6c69fb1afb2f4ad52c0f842887b08393d",
+      "sha256": "3642ce43f2ceff5bf231c0ebca050c061f1509edfd632a1a2bb09aa63fec8174"
+    },
+    {
+      "location": "asar",
+      "path": "dsh/node_modules/@deepseek-ai/dsh-sdk-preset/presets/minimal.patch.yml",
+      "group": "official",
+      "category": "initial-system",
+      "label": "SDK 预设 minimal（官方）",
+      "sourceSha256": "b6c064ca2c009cec4b03a88b8f1e448bffe99262c294eefbd40568c38fc5c61f",
+      "sha256": "b0843de1defc6bd7f32c5906e4467bef98053c75281aa2c47ecefd671271ff94"
+    },
+    {
+      "location": "asar",
+      "path": "dsh/node_modules/@deepseek-ai/dsh-sdk-preset/presets/ptc.patch.yml",
+      "group": "official",
+      "category": "initial-system",
+      "label": "SDK 预设 ptc（官方）",
+      "sourceSha256": "84f3c78316cfbc321f8b2d430782499dad8d4c4097e286d1a00470b925eece32",
+      "sha256": "5f4442c9ce349f712ce6065eb5a05179e64790f73fd8f397aefa38a26b974254"
+    },
+    {
+      "location": "asar",
+      "path": "dsh/node_modules/@deepseek-ai/dsh-sdk-preset/presets/cordis.patch.yml",
+      "group": "official",
+      "category": "initial-system",
+      "label": "SDK 预设 cordis（官方）",
+      "sourceSha256": "0f0ed0e4eb38465315a668f0f2fd9ed53b2c5e8eb03106e7de03dcfcadf3a4cf",
+      "sha256": "34d7bcf48668747abd155eee4263b24a50b31af1a5c4d10df543d80cf4ec1c56"
+    },
+    {
+      "location": "asar",
+      "path": "dsh/node_modules/@deepseek-ai/dsh-sdk-app/cordis.patch.yml",
+      "group": "official",
+      "category": "initial-system",
+      "label": "SDK 应用系统提示（官方）",
+      "sourceSha256": "7cc78810cca3b0669bdb36f4ea631a80095df154f7bd400ceaad464a1897c50a",
+      "sha256": "9952d39da0b64aa45036d12448a34a869ec90a6be7af6fd86d42696f04da0c4f"
+    },
+    {
+      "location": "asar",
+      "path": "dsh/node_modules/@deepseek-ai/dsh-headless/cordis.patch.yml",
+      "group": "official",
+      "category": "initial-system",
+      "label": "headless 无头模式系统提示（官方）",
+      "sourceSha256": "fbe3d6ef8234b7acd7445b333cfc41725a24a220306438fdaccbd176648e54a1",
+      "sha256": "9450e7771216f23dd5b5a670c697473caeb236c02d504128b1fab78decd2a1c7"
+    },
+    {
+      "location": "asar",
+      "path": "dsh/node_modules/@deepseek-ai/dsh-sdk-minimal/cordis.patch.yml",
+      "group": "official",
+      "category": "initial-system",
+      "label": "SDK minimal 应用系统提示（官方）",
+      "sourceSha256": "1994d595096d4139c6d7aaf8e30254af3308e6a73412f9efda313c45dba6502d",
+      "sha256": "f580f18cc0a7ee4b6c8194e56cf9ad83ae73d5012aa8ae990b6d44fbd902ff3e"
+    },
+    {
+      "location": "asar",
+      "path": "dsh/node_modules/@deepseek-ai/dsh-agent-preset/skills/dsh-upgrade-plugin/SKILL.md",
+      "group": "official",
+      "category": "skill-guide",
+      "label": "dsh-upgrade-plugin 技能说明（官方）",
+      "sourceSha256": "54128e6a5ae12e860f75dfde17a6af900027e6938548b08692e31162cece50f0",
+      "sha256": "52581cd3b2a6d9ffe9e308ea7bd33c08628c08f8c5f2ae2256bbea84cb1ab15c"
+    },
+    {
+      "location": "asar",
+      "path": "dsh/node_modules/@deepseek-ai/dsh-agent-preset/skills/dsh-doc/SKILL.md",
+      "group": "official",
+      "category": "skill-guide",
+      "label": "dsh-doc 技能说明（官方）",
+      "sourceSha256": "6cc9f716bf378748a67154cf293c018eca7b338c55cdd963dd27d0dedd27f8fa",
+      "sha256": "39c0269743d75e98668319faaa4cb7e7b935b80fcdb5824ddd628d1fe3d92d36"
+    },
+    {
+      "location": "asar",
+      "path": "dsh/node_modules/@deepseek-ai/dsh-experimental-inspector/skills/inspector-trace/SKILL.md",
+      "group": "official",
+      "category": "skill-guide",
+      "label": "inspector-trace 技能说明（官方）",
+      "sourceSha256": "31b2d9e4bababa05fb638f34381f2303cf7be072fbe070e31e75dcbffccc085e",
+      "sha256": "600335718a9453c521c82abc676fcb4de2b5cb9bfc93c50ae07c67a0e69a4f44"
+    },
+    {
+      "location": "asar",
+      "path": "dsh/node_modules/@deepseek-ai/dsh-sandbox-windows-acl/assets/diagnose-windows-sandbox-acl/SKILL.md",
+      "group": "official",
+      "category": "skill-guide",
+      "label": "diagnose-windows-sandbox-acl 技能说明（官方）",
+      "sourceSha256": "9c616c78892daeaea864a9b2d6baaea91ff133cf83cde0b725c6caee2d4933cb",
+      "sha256": "2496ebe0529b85cf88c86b5beeea04e62bfd66bbb15b4976c3918e49204df6c0"
+    },
+    {
+      "location": "asar",
+      "path": "dsh/node_modules/@deepseek-ai/dsh-tool-ralph/lib/index.js",
+      "group": "official",
+      "category": "tool-info",
+      "label": "ralph 工具（官方）",
+      "sourceSha256": "ca6336760aa4785682cd6291959182373eab50e8b742c8a3c5eca5a8fb071693",
+      "sha256": "52ad9f981d7ee8130c2ff9eba60ac57d4e6f27eae54a522fc2438b7d22576b6f"
+    },
+    {
+      "location": "asar",
+      "path": "dsh/node_modules/@deepseek-ai/dsh-tool-session-control/lib/index.js",
+      "group": "official",
+      "category": "tool-info",
+      "label": "会话控制工具（官方）",
+      "sourceSha256": "e242e2f6a22b101b5dbf6acca93ba88629e65fd96a0d8bcae23fa28dfb293f34",
+      "sha256": "ba3f677365e305b10fc197b9bf688ce2fb6070cfa16d71d23acd703d1ebd4c2e"
+    },
+    {
+      "location": "asar",
+      "path": "dsh/node_modules/@deepseek-ai/dsh-tool-str-replace-editor/lib/index.js",
+      "group": "official",
+      "category": "tool-info",
+      "label": "str_replace_editor 工具（官方）",
+      "sourceSha256": "d400e702c4606d4d94986174409a351bec9b3061a4a6d6d4c9f0493bf0acb3f9",
+      "sha256": "78c2f45acd0d430fc521498c7708715f57f0665fc9d72a6051af1e0d49a7d30e"
+    },
+    {
+      "location": "asar",
+      "path": "dsh/node_modules/@deepseek-ai/dsh-tool-todo/lib/index.js",
+      "group": "official",
+      "category": "tool-info",
+      "label": "todo 工具（官方）",
+      "sourceSha256": "dfc9b0ef5c38ae4ffb3087f2f4306b606623cbe3c96253345aa953098dbe4b25",
+      "sha256": "152c5f378c8d2e54202f42ca9d531b27143b5cc8b8eb6cb6dba8768d9e820669"
+    },
+    {
+      "location": "asar",
+      "path": "dsh/node_modules/@deepseek-ai/dsh-tool-todo/lib/types/index.js",
+      "group": "official",
+      "category": "tool-info",
+      "label": "todo 类型定义（官方）",
+      "sourceSha256": "c8a20ba6b5d80ce6a217b29995f96c8bd1a1e6d30f45b6e25beb492c690e95b1",
+      "sha256": "42fb551d37b1801a5e2c6899e860e368a543b53a59afc592e71dcb5573754a10"
+    },
+    {
+      "location": "asar",
+      "path": "dsh/node_modules/@deepseek-ai/dsh-tool-todo/lib/types/reminder.js",
+      "group": "official",
+      "category": "tool-info",
+      "label": "todo 提醒（官方）",
+      "sourceSha256": "1b339bb0c2eb01167246ed427f0c6df07c33fedecde6ed54897b2acc6220e28c",
+      "sha256": "21a42c2642a0552d6789e3b4cd6d439874ff39837905c8ab0a71ecdca5221052"
+    },
+    {
+      "location": "asar",
+      "path": "dsh/node_modules/@deepseek-ai/dsh-tool-present/lib/index.js",
+      "group": "official",
+      "category": "tool-info",
+      "label": "present 工具（官方）",
+      "sourceSha256": "648179f6025d85f4d60a2e7fb511c35a5613999785815d1dac55c0b464b42c7f",
+      "sha256": "79800c9ed746de5a00ed5d21f580f5d73316b01d12d148da51a8452b11dc90f2"
+    },
+    {
+      "location": "asar",
+      "path": "dsh/node_modules/@deepseek-ai/dsh-tool-present/lib/types/index.js",
+      "group": "official",
+      "category": "tool-info",
+      "label": "present 类型定义（官方）",
+      "sourceSha256": "2014d39f92fc595d0c60f0785c6b7ef6b0cfa11005f1388463c0d8a951c16d93",
+      "sha256": "093e5bf0440723941ce784c26f3d81c45d98d495186ec13ae3c97ded3c787b16"
+    },
+    {
+      "location": "asar",
+      "path": "dsh/node_modules/@deepseek-ai/dsh-tool-exec-host/lib/index.js",
+      "group": "official",
+      "category": "tool-info",
+      "label": "exec-host 工具（官方）",
+      "sourceSha256": "127d155e769535f537b82c603d99709cd76d793eeaff96355605971ae8bd93fe",
+      "sha256": "9282bbec55b50fb4dd3c76900db982e937f16629a10e5cdd07211fb1010c2491"
+    },
+    {
+      "location": "asar",
+      "path": "dsh/node_modules/@deepseek-ai/dsh-tool-ask-user/lib/index.js",
+      "group": "official",
+      "category": "tool-info",
+      "label": "ask_user_question 工具（官方）",
+      "sourceSha256": "dd3b4d8415c883ffb393fb570ca2f9d09970e0d63b38b93863a4308df982431c",
+      "sha256": "8ad5d972ee6f039d9567855a5e69bd2513e1773fd945c9b612e44ab3b921df6f"
+    },
+    {
+      "location": "asar",
+      "path": "dsh/node_modules/@deepseek-ai/dsh-tool-pwsh-persistent/lib/index.js",
+      "group": "official",
+      "category": "tool-info",
+      "label": "pwsh 持久工具（官方）",
+      "sourceSha256": "8631cedf03b728d3676260746f30f76c13934bc2fd639610d2a67634d7fd1798",
+      "sha256": "b90a01f538e6370325120794f8f4ba466978d8b153fbd070fc02788c9dfcb7b0"
+    },
+    {
+      "location": "asar",
+      "path": "dsh/node_modules/@deepseek-ai/dsh-skill-filesystem/lib/index.js",
+      "group": "official",
+      "category": "skill-guide",
+      "label": "技能文件系统发现提示（官方）",
+      "sourceSha256": "b001247494978632a39f3e98e1d9f7c5e9635f5a0d6115d852bee4770f199e8a",
+      "sha256": "405f7044f0da9754bf385eec3bafdebeff02436276bff2245c5860ebc5019cd0"
+    },
+    {
+      "location": "asar",
+      "path": "dsh/node_modules/@deepseek-ai/dsh-plugin-market/lib/types/tools.js",
+      "group": "official",
+      "category": "tool-info",
+      "label": "插件市场工具（官方）",
+      "sourceSha256": "c57976c1e72b53024fd2066b9432d9a7d6bb7107209a2169ccc28e59e8fb06ee",
+      "sha256": "dc18c94f8e678100d64f07918314834457a1a75412c48c4e4d4683fbd2a8179f"
+    },
+    {
+      "location": "asar",
+      "path": "dsh/node_modules/@deepseek-ai/dsh-web-deepseek-api/lib/index.js",
+      "group": "official",
+      "category": "tool-info",
+      "label": "DeepSeek 联网搜索/抓取 API（官方）",
+      "sourceSha256": "fd5de14860fb9e17808f64d9a7de32e966df29b8ae4881d30355f93a3ceab53b",
+      "sha256": "f31f49bd21608e34b117bf36e77293e76d0142b31239deefccb1d1380f309e7e"
+    },
+    {
+      "location": "asar",
+      "path": "dsh/node_modules/@deepseek-ai/dsh-tool-workflow/lib/types/index.js",
+      "group": "official",
+      "category": "tool-info",
+      "label": "workflow 工作流工具（官方）",
+      "sourceSha256": "9145c312aac2f86e202677e8fad2f9ee9373252b9b8efdd14776d99bdbc1ed3b",
+      "sha256": "a98ae0abbaef58bafe2c015c04336f2489e44906041a9c1700aeeb8cbf4084e5"
+    },
+    {
+      "location": "asar",
+      "path": "dsh/node_modules/@deepseek-ai/dsh-tool-registry-ptc/lib/types/ptc.js",
+      "group": "official",
+      "category": "tool-info",
+      "label": "PTC 代码执行工具（官方）",
+      "sourceSha256": "f3854a3229d3b3a48c11815ca5dee2a1c21e0f2d1e78db1e87fd0557e881a577",
+      "sha256": "286fea5beac216f6a1620ed359353672d80a765c63e9c707dbc2740f8e393aad"
+    },
+    {
+      "location": "asar",
+      "path": "dsh/node_modules/@deepseek-ai/dsh-tool-registry-ptc/lib/types/index.js",
+      "group": "official",
+      "category": "dynamic-context",
+      "label": "PTC 工具注册表提示（官方）",
+      "sourceSha256": "c77762ab3a0a5d0242ddac634a1fc14bf137ecad604a60471b78fde7ebc6cdb8",
+      "sha256": "546188f9b5cef2a83775eddbcbf0ae8933743ebb9026104117a7c8fd50dea93c"
+    },
+    {
+      "location": "asar",
+      "path": "dsh/node_modules/@deepseek-ai/dsh-tool-workspace-dependencies/lib/index.js",
+      "group": "official",
+      "category": "tool-info",
+      "label": "工作区依赖工具（官方）",
+      "sourceSha256": "3df37b90f1cd48b6894422297e7a029277a5baf37bf25b0f4c56da35224fd879",
+      "sha256": "e1cc43f1aabc04c2ac6bc3ed1025a1588252aad58e19dc78021167ef177fd139"
+    },
+    {
+      "location": "asar",
+      "path": "dsh/node_modules/@deepseek-ai/dsh-tool-document/lib/index.js",
+      "group": "official",
+      "category": "tool-info",
+      "label": "Office 文档工具（官方）",
+      "sourceSha256": "291f04a3904f528a39dc0acb13b323cd4c5b129f1f6dce6d249065d188108fbf",
+      "sha256": "342127cc14e97766f595a840aba25f54ad5f4bd3d31a4868fc97ec987d5874c2"
+    },
+    {
+      "location": "asar",
+      "path": "dsh/node_modules/@deepseek-ai/dsh-tool-cordis/lib/index.js",
+      "group": "official",
+      "category": "tool-info",
+      "label": "Cordis 检查工具（官方）",
+      "sourceSha256": "6993501c9c8921246c9fd9bbb54e1954637fc7d95ed70382598bb41db2499152",
+      "sha256": "890d7d03b607c5d564bc9030250d248bda94f90163279e82b190a86e96f2ad89"
+    },
+    {
+      "location": "asar",
+      "path": "dsh/node_modules/@deepseek-ai/dsh-experimental-tool-worktree/lib/index.js",
+      "group": "official",
+      "category": "tool-info",
+      "label": "Git worktree 工具（官方）",
+      "sourceSha256": "6ead8d687f13da359bad0a3aeab9f8a1d6bed097e5c06bf14ad64cf987f85f55",
+      "sha256": "13d54495b31c7c494bdd454b679aaacd333edf7b9d13d7d053644ca371b4418c"
+    },
+    {
+      "location": "profile",
+      "path": "node_modules/billion-context/dist/chunks/bili-GMQIBOHH.js",
+      "group": "third-party",
+      "category": "dynamic-context",
+      "label": "billion-context 提示词（第三方）",
+      "sourceSha256": "8e3f75600cc231e03bd40b83a3d28f39974f400f75d7c6c1a6ab3248e93ea028",
+      "sha256": "f11c90d5f72917c85378df90ccd764c10c84d9552b7f24d4d5fb2c2724ab7e96"
+    },
+    {
+      "location": "profile",
+      "path": "node_modules/billion-context/dist/chunks/bili-KKNVCWT4.js",
+      "group": "third-party",
+      "category": "dynamic-context",
+      "label": "billion-context 提示词（第三方）",
+      "sourceSha256": "dc185ae0db77487587b36664ae37951ac5fea07d1938dc6cd9bde55e6ce12740",
+      "sha256": "7347a44e05d23baccc05dc86e582862014831f1afb9be06ebd4758fdd3a5c748"
+    },
+    {
+      "location": "profile",
+      "path": "node_modules/dsh-pet/lib/node-BUxc_9IN.js",
+      "group": "third-party",
+      "category": "dynamic-context",
+      "label": "dsh-pet 工具说明（第三方）",
+      "sourceSha256": "caeb0424da4fd1f0517afddf5bf4080f270ac3c4235b6ad15085481f2ea9933b",
+      "sha256": "e92c6ca8c14441c4d2c412de224aa87bbacf372d76f354fa942a549af5497263"
+    },
+    {
+      "location": "profile",
+      "path": "node_modules/dsh-pet/lib/node-BxVPbfYS.js",
+      "group": "third-party",
+      "category": "dynamic-context",
+      "label": "dsh-pet 工具说明（第三方）",
+      "sourceSha256": "027f6f7b41c403c7259ad2776219ff34a88e57aa36ee6e2774fa1243ab06a531",
+      "sha256": "073e2d0c119630bd625b9827847efb88fd58791ddf3bd07bb24c9f2f1aba5139"
+    },
+    {
+      "location": "profile",
+      "path": "node_modules/dsh-win-pwsh7/index.js",
+      "group": "third-party",
+      "category": "plugin-info",
+      "label": "dsh-win-pwsh7 插件工具说明（第三方）",
+      "sourceSha256": "e4e6fd1213e55c1cdb4c916983670c0183f194a61cd987af56f39fe6a388f5eb",
+      "sha256": "0cec8868d8d7efbd93d264685f3061bce7ae3d2cacd790bffd060cc581c78bc6",
+      "previousSha256": "eed389cc3f01c95c115ae7c58a0a6b5328c8b145536279cbc0b95804863e2cd4"
+    }
+  ]
+}

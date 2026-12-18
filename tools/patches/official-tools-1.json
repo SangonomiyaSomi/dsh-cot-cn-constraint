@@ -1,0 +1,1230 @@
+{
+  "files": [
+    {
+      "location": "asar",
+      "path": "dsh/node_modules/@deepseek-ai/dsh-tool-ralph/lib/index.js",
+      "label": "ralph 工具（官方）",
+      "category": "tool-info",
+      "patches": [
+        {
+          "label": "ralph 元数据描述",
+          "old": "\tdescription: \"Iterate toward one objective with a fresh child and bounded structured handoff per round.\",",
+          "new": "\tdescription: \"每轮使用全新的子代理和有界的结构化交接，朝一个不变的目标迭代推进。\","
+        },
+        {
+          "label": "ralph 元数据阶段详情",
+          "old": "\t\tdetail: \"One clean child context per Ralph round.\"",
+          "new": "\t\tdetail: \"每个 Ralph 轮次使用一个干净的子上下文。\""
+        },
+        {
+          "label": "ralph 首轮交接占位",
+          "old": "  const prior = previous === undefined ? '(none — this is the first round)' : JSON.stringify(previous)",
+          "new": "  const prior = previous === undefined ? '(无——这是第一轮)' : JSON.stringify(previous)"
+        },
+        {
+          "label": "ralph 子代理提示：角色",
+          "old": "    'You are one fresh worker in a foreground Ralph loop. You receive no parent conversation and no prior child session. Do not call the ralph tool: this round already is its worker.',",
+          "new": "    '你是前台 Ralph 循环中的一名全新工作代理。你不会收到父对话，也没有先前的子会话。不要调用 ralph 工具：本轮本身就是它的工作代理。',"
+        },
+        {
+          "label": "ralph 子代理提示：目标前缀",
+          "old": "    'Immutable objective:\\n' + args.objective,",
+          "new": "    '不可更改的目标：\\n' + args.objective,"
+        },
+        {
+          "label": "ralph 子代理提示：轮次",
+          "old": "    'Ralph round: ' + round + ' of ' + args.maxRounds + '.',",
+          "new": "    'Ralph 轮次：' + round + ' / ' + args.maxRounds + '。',"
+        },
+        {
+          "label": "ralph 子代理提示：工作区与交接说明",
+          "old": "    'The shared workspace and its current working tree are the long-term memory and source of truth. Inspect them before acting, preserve existing work, perform concrete in-scope work, and verify what you change. Treat the previous report only as a bounded handoff; confirm it against the workspace.',",
+          "new": "    '共享工作区及其当前工作树是长期记忆和事实来源。行动前先检查它们，保留已有工作，执行范围内具体的工作，并验证你做的更改。仅将上一份报告视为有界交接；请对照工作区确认它。',"
+        },
+        {
+          "label": "ralph 子代理提示：交接前缀",
+          "old": "    'Previous structured handoff:\\n' + prior,",
+          "new": "    '上一轮结构化交接：\\n' + prior,"
+        },
+        {
+          "label": "ralph 子代理提示：报告要求",
+          "old": "    'Return one report with exact normalized strings. Use status continue with at least one nextSteps entry while useful work remains; complete only with concrete evidence and no nextSteps; blocked only when no meaningful progress is possible without human input or an external-state change. blocker must be empty unless blocked.',",
+          "new": "    '返回一份使用精确规范字符串的报告。当仍有有用的工作时，使用 status continue 并至少包含一项 nextSteps；只有在有具体证据且没有 nextSteps 时才使用 complete；只有在没有人类输入或外部状态变更就无法取得有意义的进展时才使用 blocked。除非处于 blocked，否则 blocker 必须为空。',"
+        },
+        {
+          "label": "ralph 轮次标签",
+          "old": "    label: 'Ralph round ' + round,",
+          "new": "    label: 'Ralph 轮次 ' + round,"
+        },
+        {
+          "label": "ralph 校验：无报告",
+          "old": "    throw new Error('Ralph child returned no structured round report')",
+          "new": "    throw new Error('Ralph 子代理未返回结构化轮次报告')"
+        },
+        {
+          "label": "ralph 校验：summary",
+          "old": "    throw new Error('Ralph round report summary must be non-empty and normalized')",
+          "new": "    throw new Error('Ralph 轮次报告的 summary 必须非空且经过规范化')"
+        },
+        {
+          "label": "ralph 校验：evidence 与 nextSteps",
+          "old": "    throw new Error('Ralph round report evidence and nextSteps must contain only non-empty normalized strings')",
+          "new": "    throw new Error('Ralph 轮次报告的 evidence 和 nextSteps 只能包含非空且规范化的字符串')"
+        },
+        {
+          "label": "ralph 校验：blocker 类型",
+          "old": "    throw new Error('Ralph round report blocker must be a normalized string')",
+          "new": "    throw new Error('Ralph 轮次报告的 blocker 必须是规范化的字符串')"
+        },
+        {
+          "label": "ralph 校验：continue 条件",
+          "old": "        throw new Error('a continuing Ralph report needs nextSteps and an empty blocker')",
+          "new": "        throw new Error('continue 状态的 Ralph 报告需要 nextSteps 和空的 blocker')"
+        },
+        {
+          "label": "ralph 校验：complete 条件",
+          "old": "        throw new Error('a complete Ralph report needs evidence, no nextSteps, and an empty blocker')",
+          "new": "        throw new Error('complete 状态的 Ralph 报告需要 evidence、空的 nextSteps 和空的 blocker')"
+        },
+        {
+          "label": "ralph 校验：blocked 条件",
+          "old": "        throw new Error('a blocked Ralph report needs a concrete blocker')",
+          "new": "        throw new Error('blocked 状态的 Ralph 报告需要具体的 blocker')"
+        },
+        {
+          "label": "ralph 校验：无效状态",
+          "old": "      throw new Error('Ralph round report status is invalid')",
+          "new": "      throw new Error('Ralph 轮次报告的 status 无效')"
+        },
+        {
+          "label": "ralph 校验：超出交接上限",
+          "old": "    throw new Error('Ralph round report exceeds maxHandoffChars (' + serialized.length + ' > ' + args.maxHandoffChars + ')')",
+          "new": "    throw new Error('Ralph 轮次报告超出 maxHandoffChars（' + serialized.length + ' > ' + args.maxHandoffChars + '）')"
+        },
+        {
+          "label": "ralph 工具描述",
+          "old": "const DESCRIPTION = \"Run a foreground fresh-agent Ralph loop toward one immutable objective. Use only when the direct human explicitly asks for Ralph or fresh-agent iteration. Each round opens a new child with no parent conversation or prior child session; the shared workspace is long-term memory, and only a bounded structured report crosses rounds. The call returns when a worker reports completion or a concrete blocker, or at the round limit. Ordinary long-running same-session work belongs to goal tools.\";",
+          "new": "const DESCRIPTION = \"运行朝一个不可更改目标推进的前台全新代理 Ralph 循环。仅当直接人类用户明确要求 Ralph 或全新代理迭代时使用。每轮都会开启一个没有父对话或先前子会话的新子代理；共享工作区是长期记忆，轮次之间只传递有界的结构化报告。当工作代理报告完成或具体阻塞，或达到轮数上限时，调用返回。普通的同会话长期运行工作应属于 goal 工具。\";"
+        },
+        {
+          "label": "ralph maxRounds 参数校验",
+          "old": "\tif (!Number.isSafeInteger(value) || value < 1) throw new ToolArgsError([\"Ralph maxRounds must be a positive safe integer\"]);",
+          "new": "\tif (!Number.isSafeInteger(value) || value < 1) throw new ToolArgsError([\"Ralph 的 maxRounds 必须是正安全整数\"]);"
+        },
+        {
+          "label": "ralph maxRounds 超出上限",
+          "old": "\tif (value > ceiling) throw new ToolArgsError([`Ralph maxRounds ${value} exceeds the deployment ceiling ${ceiling}`]);",
+          "new": "\tif (value > ceiling) throw new ToolArgsError([`Ralph 的 maxRounds ${value} 超过部署上限 ${ceiling}`]);"
+        },
+        {
+          "label": "ralph provider 未注册",
+          "old": "\tif (provider === void 0) throw new RalphError(`Ralph subagent provider \"${name}\" is not registered`, \"RALPH_PROVIDER_UNAVAILABLE\");",
+          "new": "\tif (provider === void 0) throw new RalphError(`Ralph 子代理提供方 \"${name}\" 未注册`, \"RALPH_PROVIDER_UNAVAILABLE\");"
+        },
+        {
+          "label": "ralph provider 不支持结构化输出",
+          "old": "\tif (!provider.capabilities.outputSchema) throw new RalphError(`Ralph subagent provider \"${name}\" does not support structured output`, \"RALPH_PROVIDER_UNSUPPORTED\");",
+          "new": "\tif (!provider.capabilities.outputSchema) throw new RalphError(`Ralph 子代理提供方 \"${name}\" 不支持结构化输出`, \"RALPH_PROVIDER_UNSUPPORTED\");"
+        },
+        {
+          "label": "ralph provider 继承父上下文",
+          "old": "\tif (provider.inheritsParentContext) throw new RalphError(`Ralph subagent provider \"${name}\" inherits parent context; Ralph requires a fresh provider`, \"RALPH_PROVIDER_UNSUPPORTED\");",
+          "new": "\tif (provider.inheritsParentContext) throw new RalphError(`Ralph 子代理提供方 \"${name}\" 继承了父上下文；Ralph 需要全新的提供方`, \"RALPH_PROVIDER_UNSUPPORTED\");"
+        },
+        {
+          "label": "ralph 工作流：格式错误的轮次报告",
+          "old": "\tif (!isRecord(value) || Object.keys(value).sort().join(\",\") !== \"blocker,evidence,nextSteps,status,summary\" || value[\"status\"] !== expectedStatus || !normalizedText(value[\"summary\"]) || !normalizedList(value[\"evidence\"]) || !normalizedList(value[\"nextSteps\"]) || typeof value[\"blocker\"] !== \"string\" || value[\"blocker\"] !== value[\"blocker\"].trim()) throw new RalphError(\"Ralph workflow returned a malformed round report\", \"RALPH_INVALID_RESULT\");",
+          "new": "\tif (!isRecord(value) || Object.keys(value).sort().join(\",\") !== \"blocker,evidence,nextSteps,status,summary\" || value[\"status\"] !== expectedStatus || !normalizedText(value[\"summary\"]) || !normalizedList(value[\"evidence\"]) || !normalizedList(value[\"nextSteps\"]) || typeof value[\"blocker\"] !== \"string\" || value[\"blocker\"] !== value[\"blocker\"].trim()) throw new RalphError(\"Ralph 工作流返回了格式错误的轮次报告\", \"RALPH_INVALID_RESULT\");"
+        },
+        {
+          "label": "ralph 工作流：无效的 continue 报告",
+          "old": "\tif (expectedStatus === \"continue\" && (report.nextSteps.length === 0 || report.blocker !== \"\")) throw new RalphError(\"Ralph workflow returned an invalid continuing report\", \"RALPH_INVALID_RESULT\");",
+          "new": "\tif (expectedStatus === \"continue\" && (report.nextSteps.length === 0 || report.blocker !== \"\")) throw new RalphError(\"Ralph 工作流返回了无效的 continue 报告\", \"RALPH_INVALID_RESULT\");"
+        },
+        {
+          "label": "ralph 工作流：无效的 completion 报告",
+          "old": "\tif (expectedStatus === \"complete\" && (report.evidence.length === 0 || report.nextSteps.length !== 0 || report.blocker !== \"\")) throw new RalphError(\"Ralph workflow returned an invalid completion report\", \"RALPH_INVALID_RESULT\");",
+          "new": "\tif (expectedStatus === \"complete\" && (report.evidence.length === 0 || report.nextSteps.length !== 0 || report.blocker !== \"\")) throw new RalphError(\"Ralph 工作流返回了无效的 completion 报告\", \"RALPH_INVALID_RESULT\");"
+        },
+        {
+          "label": "ralph 工作流：无效的 blocked 报告",
+          "old": "\tif (expectedStatus === \"blocked\" && !normalizedText(report.blocker)) throw new RalphError(\"Ralph workflow returned an invalid blocked report\", \"RALPH_INVALID_RESULT\");",
+          "new": "\tif (expectedStatus === \"blocked\" && !normalizedText(report.blocker)) throw new RalphError(\"Ralph 工作流返回了无效的 blocked 报告\", \"RALPH_INVALID_RESULT\");"
+        },
+        {
+          "label": "ralph 工作流：交接过大",
+          "old": "\tif (chars > maxChars) throw new RalphError(`Ralph workflow returned an oversized handoff (${chars} > ${maxChars})`, \"RALPH_INVALID_RESULT\");",
+          "new": "\tif (chars > maxChars) throw new RalphError(`Ralph 工作流返回的交接过大（${chars} > ${maxChars}）`, \"RALPH_INVALID_RESULT\");"
+        },
+        {
+          "label": "ralph 工作流：终止结果格式错误（入口）",
+          "old": "\tif (!isRecord(value) || typeof value[\"roundsStarted\"] !== \"number\" || !Number.isSafeInteger(value[\"roundsStarted\"]) || value[\"roundsStarted\"] < 1 || value[\"roundsStarted\"] > maxRounds) throw new RalphError(\"Ralph workflow returned a malformed terminal result\", \"RALPH_INVALID_RESULT\");",
+          "new": "\tif (!isRecord(value) || typeof value[\"roundsStarted\"] !== \"number\" || !Number.isSafeInteger(value[\"roundsStarted\"]) || value[\"roundsStarted\"] < 1 || value[\"roundsStarted\"] > maxRounds) throw new RalphError(\"Ralph 工作流返回了格式错误的终止结果\", \"RALPH_INVALID_RESULT\");"
+        },
+        {
+          "label": "ralph 工作流：终止结果格式错误（complete）",
+          "old": "\t\t\tif (Object.keys(value).sort().join(\",\") !== \"report,roundsStarted,status\") throw new RalphError(\"Ralph workflow returned a malformed terminal result\", \"RALPH_INVALID_RESULT\");\n\t\t\treturn {\n\t\t\t\tstatus: \"complete\",",
+          "new": "\t\t\tif (Object.keys(value).sort().join(\",\") !== \"report,roundsStarted,status\") throw new RalphError(\"Ralph 工作流返回了格式错误的终止结果\", \"RALPH_INVALID_RESULT\");\n\t\t\treturn {\n\t\t\t\tstatus: \"complete\","
+        },
+        {
+          "label": "ralph 工作流：终止结果格式错误（blocked）",
+          "old": "\t\t\tif (Object.keys(value).sort().join(\",\") !== \"report,roundsStarted,status\") throw new RalphError(\"Ralph workflow returned a malformed terminal result\", \"RALPH_INVALID_RESULT\");\n\t\t\treturn {\n\t\t\t\tstatus: \"blocked\",",
+          "new": "\t\t\tif (Object.keys(value).sort().join(\",\") !== \"report,roundsStarted,status\") throw new RalphError(\"Ralph 工作流返回了格式错误的终止结果\", \"RALPH_INVALID_RESULT\");\n\t\t\treturn {\n\t\t\t\tstatus: \"blocked\","
+        },
+        {
+          "label": "ralph 工作流：终止结果格式错误（budget-limited）",
+          "old": "\t\t\tif (Object.keys(value).sort().join(\",\") !== \"report,roundsStarted,status\") throw new RalphError(\"Ralph workflow returned a malformed terminal result\", \"RALPH_INVALID_RESULT\");\n\t\t\tif (roundsStarted !== maxRounds) throw new RalphError(\"Ralph workflow returned budget-limited before the round limit\", \"RALPH_INVALID_RESULT\");",
+          "new": "\t\t\tif (Object.keys(value).sort().join(\",\") !== \"report,roundsStarted,status\") throw new RalphError(\"Ralph 工作流返回了格式错误的终止结果\", \"RALPH_INVALID_RESULT\");\n\t\t\tif (roundsStarted !== maxRounds) throw new RalphError(\"Ralph 工作流在达到轮数上限前返回了 budget-limited\", \"RALPH_INVALID_RESULT\");"
+        },
+        {
+          "label": "ralph 工作流：终止结果格式错误（round-failed）",
+          "old": "\t\t\tif (Object.keys(value).sort().join(\",\") !== \"lastReport,roundsStarted,status\") throw new RalphError(\"Ralph workflow returned a malformed terminal result\", \"RALPH_INVALID_RESULT\");",
+          "new": "\t\t\tif (Object.keys(value).sort().join(\",\") !== \"lastReport,roundsStarted,status\") throw new RalphError(\"Ralph 工作流返回了格式错误的终止结果\", \"RALPH_INVALID_RESULT\");"
+        },
+        {
+          "label": "ralph 工作流：无效的首轮失败",
+          "old": "\t\t\t\tif (value[\"lastReport\"] !== null) throw new RalphError(\"Ralph workflow returned an invalid first-round failure\", \"RALPH_INVALID_RESULT\");",
+          "new": "\t\t\t\tif (value[\"lastReport\"] !== null) throw new RalphError(\"Ralph 工作流返回了无效的首轮失败\", \"RALPH_INVALID_RESULT\");"
+        },
+        {
+          "label": "ralph 工作流：缺少上次交接",
+          "old": "\t\t\tif (value[\"lastReport\"] === null) throw new RalphError(\"Ralph workflow returned a round failure without its last handoff\", \"RALPH_INVALID_RESULT\");",
+          "new": "\t\t\tif (value[\"lastReport\"] === null) throw new RalphError(\"Ralph 工作流返回了缺少其上次交接的轮次失败\", \"RALPH_INVALID_RESULT\");"
+        },
+        {
+          "label": "ralph 工作流：未知终止状态",
+          "old": "\t\tdefault: throw new RalphError(\"Ralph workflow returned an unknown terminal status\", \"RALPH_INVALID_RESULT\");",
+          "new": "\t\tdefault: throw new RalphError(\"Ralph 工作流返回了未知的终止状态\", \"RALPH_INVALID_RESULT\");"
+        },
+        {
+          "label": "ralph 工作流：已取消",
+          "old": "\t\tcase \"cancelled\": return `Ralph workflow was cancelled${result.error === void 0 ? \"\" : ` (${result.error})`}`;",
+          "new": "\t\tcase \"cancelled\": return `Ralph 工作流已取消${result.error === void 0 ? \"\" : ` (${result.error})`}`;"
+        },
+        {
+          "label": "ralph 工作流：失败",
+          "old": "\t\tcase \"error\": return `Ralph workflow failed: ${result.error ?? \"unknown error\"}`;",
+          "new": "\t\tcase \"error\": return `Ralph 工作流失败：${result.error ?? \"未知错误\"}`;"
+        },
+        {
+          "label": "ralph 工作流：异常结束",
+          "old": "\t\tdefault: return `Ralph workflow ended abnormally (${String(result.stopReason)})`;",
+          "new": "\t\tdefault: return `Ralph 工作流异常结束（${String(result.stopReason)}）`;"
+        },
+        {
+          "label": "ralph 截断标记",
+          "old": "const TRUNCATION_NOTICE = \"\\n… [truncated]\";",
+          "new": "const TRUNCATION_NOTICE = \"\\n… [已截断]\";"
+        },
+        {
+          "label": "ralph 轮数表示",
+          "old": "\tconst rounds = `${result.roundsStarted} round${result.roundsStarted === 1 ? \"\" : \"s\"}`;",
+          "new": "\tconst rounds = `${result.roundsStarted} 轮`;"
+        },
+        {
+          "label": "ralph 结果显示：complete",
+          "old": "\t\t\ttext = `Ralph worker reported completion after ${rounds}.\\nFinal report:\\n${JSON.stringify(result.report, null, 2)}`;",
+          "new": "\t\t\ttext = `Ralph 工作代理在 ${rounds} 后报告完成。\\n最终报告：\\n${JSON.stringify(result.report, null, 2)}`;"
+        },
+        {
+          "label": "ralph 结果显示：blocked",
+          "old": "\t\t\ttext = `Ralph worker reported a blocker after ${rounds}.\\nFinal report:\\n${JSON.stringify(result.report, null, 2)}`;",
+          "new": "\t\t\ttext = `Ralph 工作代理在 ${rounds} 后报告了一个阻塞项。\\n最终报告：\\n${JSON.stringify(result.report, null, 2)}`;"
+        },
+        {
+          "label": "ralph 结果显示：budget-limited",
+          "old": "\t\t\ttext = `Ralph reached its ${rounds} limit; the worker reported work remaining.\\nFinal report:\\n${JSON.stringify(result.report, null, 2)}`;",
+          "new": "\t\t\ttext = `Ralph 已达到 ${rounds} 的上限；工作代理报告仍有剩余工作。\\n最终报告：\\n${JSON.stringify(result.report, null, 2)}`;"
+        },
+        {
+          "label": "ralph 轮次失败标题",
+          "old": "\tconst header = `Ralph round ${result.roundsStarted} child failed before producing a structured report.`;",
+          "new": "\tconst header = `Ralph 第 ${result.roundsStarted} 轮的子代理在生成结构化报告前失败。`;"
+        },
+        {
+          "label": "ralph 轮次失败：交接文本",
+          "old": "\treturn boundResult(result.lastReport === void 0 ? `${header}\\nNo previous handoff was available.` : `${header}\\nLast successful handoff:\\n${JSON.stringify(result.lastReport, null, 2)}`, maxChars);",
+          "new": "\treturn boundResult(result.lastReport === void 0 ? `${header}\\n没有可用的先前交接。` : `${header}\\n上次成功的交接：\\n${JSON.stringify(result.lastReport, null, 2)}`, maxChars);"
+        },
+        {
+          "label": "ralph systemPrompt section",
+          "old": "\t\ttext: \"Use the ralph tool ONLY when the direct human explicitly asks for a Ralph loop or fresh-agent iterative execution. Each Ralph round starts a fresh child with no conversation seed and uses the shared workspace as durable memory. Completion and blockers are worker reports, not independent evaluation. Use same-session goal tools for ordinary long-running objectives, and plain subagents or workflows for bounded delegation and fan-out.\",",
+          "new": "\t\ttext: \"仅当直接人类用户明确要求 Ralph 循环或全新代理迭代执行时，才使用 ralph 工具。每个 Ralph 轮次都会启动一个没有对话种子的新子代理，并将共享工作区作为持久记忆。完成与阻塞都是工作代理的报告，而非独立评估。普通的长期运行目标请使用同会话的 goal 工具；有界的委派和扇出请使用普通子代理或工作流。\","
+        },
+        {
+          "label": "ralph systemPrompt retirement",
+          "old": "\t\tretirement: \"The ralph tool is no longer available. Its guidance no longer applies.\"",
+          "new": "\t\tretirement: \"ralph 工具已不可用。其指引不再适用。\""
+        },
+        {
+          "label": "ralph 参数 objective 描述",
+          "old": "\t\t\t\tdescription: \"The immutable completion objective for every fresh Ralph round.\"",
+          "new": "\t\t\t\tdescription: \"每个全新 Ralph 轮次不可更改的完成目标。\""
+        },
+        {
+          "label": "ralph 参数 maxRounds 描述",
+          "old": "\t\t\t\tdescription: \"Optional positive safe-integer round cap, bounded by the deployment ceiling.\"",
+          "new": "\t\t\t\tdescription: \"可选的正安全整数轮数上限，受部署上限约束。\""
+        },
+        {
+          "label": "ralph 错误：需要调用代理",
+          "old": "\t\t\tif (parent === void 0) throw new ToolContextUnavailableError(\"Ralph tool requires a calling agent (exec.agent was undefined)\");",
+          "new": "\t\t\tif (parent === void 0) throw new ToolContextUnavailableError(\"Ralph 工具需要调用它的智能体（exec.agent 为 undefined）\");"
+        },
+        {
+          "label": "ralph 错误：目标为空",
+          "old": "\t\t\tif (objective.length === 0) throw new ToolArgsError([\"Ralph objective must be a non-empty string\"]);",
+          "new": "\t\t\tif (objective.length === 0) throw new ToolArgsError([\"Ralph 的 objective 必须是非空字符串\"]);"
+        }
+      ]
+    },
+    {
+      "location": "asar",
+      "path": "dsh/node_modules/@deepseek-ai/dsh-tool-session-control/lib/index.js",
+      "label": "会话控制工具（官方）",
+      "category": "tool-info",
+      "patches": [
+        {
+          "label": "session_send_message 已归档错误",
+          "old": "\t\tthrow new SessionMessageError(`session \"${id}\" is archived; unarchive it before sending a message`, \"SESSION_MESSAGE_ARCHIVED\");",
+          "new": "\t\tthrow new SessionMessageError(`会话 \"${id}\" 已归档；请先取消归档再发送消息`, \"SESSION_MESSAGE_ARCHIVED\");"
+        },
+        {
+          "label": "session_send_message 工具描述",
+          "old": "\t\tdescription: \"Send a message to an independent session. Use this tool only when the user explicitly asks you to send a message to another session.\",",
+          "new": "\t\tdescription: \"向独立会话发送消息。仅当用户明确要求你向另一个会话发送消息时，才使用此工具。\","
+        },
+        {
+          "label": "session_send_message 参数 session_id 描述",
+          "old": "\t\t\t\tdescription: \"The target session ID.\"",
+          "new": "\t\t\t\tdescription: \"目标会话 ID。\""
+        },
+        {
+          "label": "session_send_message 参数 message 描述",
+          "old": "\t\t\t\tdescription: \"Nonblank message to deliver.\"",
+          "new": "\t\t\t\tdescription: \"要投递的非空消息。\""
+        },
+        {
+          "label": "session_send_message 需要调用代理",
+          "old": "\t\t\tif (caller === void 0) throw new ToolContextUnavailableError(\"session_send_message requires a calling agent\");",
+          "new": "\t\t\tif (caller === void 0) throw new ToolContextUnavailableError(\"session_send_message 需要调用它的智能体\");"
+        },
+        {
+          "label": "session_send_message 空白消息错误",
+          "old": "\t\t\tif (args.message.trim().length === 0) throw new ToolArgsError([\"message must contain non-whitespace text\"]);",
+          "new": "\t\t\tif (args.message.trim().length === 0) throw new ToolArgsError([\"message 必须包含非空白文本\"]);"
+        },
+        {
+          "label": "session_send_message 需要另一个会话",
+          "old": "\t\t\tif (id === caller.id) throw new SessionMessageError(\"session_send_message requires another session\", \"SESSION_MESSAGE_SELF\");",
+          "new": "\t\t\tif (id === caller.id) throw new SessionMessageError(\"session_send_message 需要另一个会话\", \"SESSION_MESSAGE_SELF\");"
+        },
+        {
+          "label": "session_send_message 会话不可用",
+          "old": "\t\t\t\tthrow new SessionMessageError(`session \"${id}\" is not available to session_send_message`, \"SESSION_MESSAGE_SUBAGENT_OWNED\", { cause: found.error });",
+          "new": "\t\t\t\tthrow new SessionMessageError(`会话 \"${id}\" 无法供 session_send_message 使用`, \"SESSION_MESSAGE_SUBAGENT_OWNED\", { cause: found.error });"
+        },
+        {
+          "label": "session_send_message 消息前缀",
+          "old": "\t\t\t\t\ttext: `Session ${caller.id} sent a message: `",
+          "new": "\t\t\t\t\ttext: `会话 ${caller.id} 发送了一条消息：`"
+        }
+      ]
+    },
+    {
+      "location": "asar",
+      "path": "dsh/node_modules/@deepseek-ai/dsh-tool-str-replace-editor/lib/index.js",
+      "label": "str_replace_editor 工具（官方）",
+      "category": "tool-info",
+      "patches": [
+        {
+          "label": "str_replace_editor 截断说明",
+          "old": "const TRUNCATED_MESSAGE = \"<response clipped><NOTE>To save on context only part of this file has been shown to you. You should retry this tool after you have searched inside the file with `grep -n` in order to find the line numbers of what you are looking for.</NOTE>\";",
+          "new": "const TRUNCATED_MESSAGE = \"<response clipped><NOTE>为节省上下文，这里只向你显示了该文件的一部分。你应当先用 `grep -n` 在文件内搜索，找到所需内容的行号，再重试此工具。</NOTE>\";"
+        },
+        {
+          "label": "str_replace_editor 工具描述",
+          "old": "const DEFAULT_DESCRIPTION = `\nCustom editing tool for viewing, creating and editing files\n* State is persistent across command calls and discussions with the user\n* If \\`path\\` is a file, \\`view\\` displays the result of applying \\`cat -n\\`. If \\`path\\` is a directory, \\`view\\` lists non-hidden files and directories up to 2 levels deep\n* The \\`create\\` command cannot be used if the specified \\`path\\` already exists as a file\n* If a \\`command\\` generates a long output, it will be truncated and marked with \\`<response clipped>\\`\n* A null placeholder for a parameter unused by the selected command is treated as omitted. Required parameters still need values; omit \\`str_replace.new_str\\` rather than setting it to null when deleting a match\n\nNotes for using the \\`str_replace\\` command:\n* The \\`old_str\\` parameter should match EXACTLY one or more consecutive lines from the original file. Be mindful of whitespaces!\n* If the \\`old_str\\` parameter is not unique in the file, the replacement will not be performed. Make sure to include enough context in \\`old_str\\` to make it unique\n* The \\`new_str\\` parameter should contain the edited lines that should replace the \\`old_str\\`\n`.trim();",
+          "new": "const DEFAULT_DESCRIPTION = `\n用于查看、创建和编辑文件的自定义编辑工具\n* 状态在多次命令调用以及与用户的讨论之间保持持久\n* 如果 \\`path\\` 是文件，\\`view\\` 显示应用 \\`cat -n\\` 的结果。如果 \\`path\\` 是目录，\\`view\\` 会列出最多 2 层深的非隐藏文件和目录\n* 如果指定的 \\`path\\` 已作为文件存在，则不能使用 \\`create\\` 命令\n* 如果某个 \\`command\\` 产生很长的输出，它会被截断并标记为 \\`<response clipped>\\`\n* 所选命令未使用的参数如果为 null 占位符，将被视为省略。必需参数仍需提供值；删除匹配项时请省略 \\`str_replace.new_str\\`，而不是将其设为 null\n\n使用 \\`str_replace\\` 命令的注意事项：\n* \\`old_str\\` 参数应精确匹配原始文件中的一行或多行连续内容。注意空白字符！\n* 如果 \\`old_str\\` 参数在文件中不唯一，则不会执行替换。请确保在 \\`old_str\\` 中包含足够的上下文以使其唯一\n* \\`new_str\\` 参数应包含替换 \\`old_str\\` 的编辑后行\n`.trim();"
+        },
+        {
+          "label": "str_replace_editor 路径为空错误",
+          "old": "\tif (path.trim().length === 0) throw new ToolArgsError([\"path must be a non-empty string\"]);",
+          "new": "\tif (path.trim().length === 0) throw new ToolArgsError([\"path 必须是非空字符串\"]);"
+        },
+        {
+          "label": "str_replace_editor 非绝对路径错误",
+          "old": "\tif (!isAbsolute(path)) throw new ToolArgsError([`The path ${path} is not an absolute path, it should start with \\`/\\`. Maybe you meant /${path}?`]);",
+          "new": "\tif (!isAbsolute(path)) throw new ToolArgsError([`路径 ${path} 不是绝对路径，它应以 \\`/\\` 开头。也许你想写的是 /${path}？`]);"
+        },
+        {
+          "label": "str_replace_editor 路径不存在错误",
+          "old": "\t\tthrow new FsError(`The path ${target.displayPath} does not exist. Please provide a valid path.`, \"FS_NOT_FOUND\");",
+          "new": "\t\tthrow new FsError(`路径 ${target.displayPath} 不存在。请提供有效的路径。`, \"FS_NOT_FOUND\");"
+        },
+        {
+          "label": "str_replace_editor 目录命令错误",
+          "old": "\tif (info.type === \"directory\" && command !== \"view\") throw new FsError(`The path ${target.displayPath} is a directory and only the \\`view\\` command can be used on directories`, \"FS_NOT_REGULAR_FILE\");",
+          "new": "\tif (info.type === \"directory\" && command !== \"view\") throw new FsError(`路径 ${target.displayPath} 是目录，对目录只能使用 \\`view\\` 命令`, \"FS_NOT_REGULAR_FILE\");"
+        },
+        {
+          "label": "str_replace_editor 缺少必需参数",
+          "old": "\tif (value === void 0) throw new ToolArgsError([`Parameter \\`${parameter}\\` is required for command: ${command}`]);",
+          "new": "\tif (value === void 0) throw new ToolArgsError([`命令 ${command} 需要参数 \\`${parameter}\\``]);"
+        },
+        {
+          "label": "str_replace_editor 必需参数为空",
+          "old": "\tif (!allowEmpty && value.length === 0) throw new ToolArgsError([`Parameter \\`${parameter}\\` is empty for command: ${command}`]);",
+          "new": "\tif (!allowEmpty && value.length === 0) throw new ToolArgsError([`命令 ${command} 的参数 \\`${parameter}\\` 为空`]);"
+        },
+        {
+          "label": "str_replace_editor 文件内容标题",
+          "old": "\tlet prompt = `Here's the content of ${path} with line numbers (which has a total of ${allLines.length} lines)`;",
+          "new": "\tlet prompt = `以下是 ${path} 的内容及行号（共 ${allLines.length} 行）`;"
+        },
+        {
+          "label": "str_replace_editor 无效 view_range",
+          "old": "\t\tif (viewRange.length !== 2 || requestedInitialLine === void 0 || requestedFinalLine === void 0 || !viewRange.every(Number.isInteger)) throw new ToolArgsError([\"Invalid `view_range`. It should be a list of two integers.\"]);",
+          "new": "\t\tif (viewRange.length !== 2 || requestedInitialLine === void 0 || requestedFinalLine === void 0 || !viewRange.every(Number.isInteger)) throw new ToolArgsError([\"无效的 `view_range`。它应是包含两个整数的列表。\"]);"
+        },
+        {
+          "label": "str_replace_editor view_range 首元素越界",
+          "old": "\t\tif (initialLine < 1 || initialLine > allLines.length) throw new ToolArgsError([`Invalid \\`view_range\\`: [${viewRange.join(\", \")}]. Its first element \\`${initialLine}\\` should be within the range of lines of the file: [1, ${allLines.length}]`]);",
+          "new": "\t\tif (initialLine < 1 || initialLine > allLines.length) throw new ToolArgsError([`无效的 \\`view_range\\`：[${viewRange.join(\", \")}]。其第一个元素 \\`${initialLine}\\` 应在文件的行范围内：[1, ${allLines.length}]`]);"
+        },
+        {
+          "label": "str_replace_editor view_range 第二元素过大",
+          "old": "\t\tif (finalLine > allLines.length) throw new ToolArgsError([`Invalid \\`view_range\\`: [${viewRange.join(\", \")}]. Its second element \\`${finalLine}\\` should be smaller than the number of lines in the file: \\`${allLines.length}\\``]);",
+          "new": "\t\tif (finalLine > allLines.length) throw new ToolArgsError([`无效的 \\`view_range\\`：[${viewRange.join(\", \")}]。其第二个元素 \\`${finalLine}\\` 应小于文件中的行数：\\`${allLines.length}\\``]);"
+        },
+        {
+          "label": "str_replace_editor view_range 第二元素过小",
+          "old": "\t\tif (finalLine !== -1 && finalLine < initialLine) throw new ToolArgsError([`Invalid \\`view_range\\`: [${viewRange.join(\", \")}]. Its second element \\`${finalLine}\\` should be larger or equal than its first \\`${initialLine}\\``]);",
+          "new": "\t\tif (finalLine !== -1 && finalLine < initialLine) throw new ToolArgsError([`无效的 \\`view_range\\`：[${viewRange.join(\", \")}]。其第二个元素 \\`${finalLine}\\` 应大于或等于其第一个元素 \\`${initialLine}\\``]);"
+        },
+        {
+          "label": "str_replace_editor view_range 显示后缀",
+          "old": "\t\tprompt += ` with view_range=[${initialLine}, ${finalLine}]`;",
+          "new": "\t\tprompt += `，view_range=[${initialLine}, ${finalLine}]`;"
+        },
+        {
+          "label": "str_replace_editor 目录列表标题",
+          "old": "\treturn `Here're the files and directories up to 2 levels deep in ${target.displayPath}, excluding hidden items, node_modules, and Python cache directories:\\n${listing}\\n`;",
+          "new": "\treturn `以下是 ${target.displayPath} 中最多 2 层深的文件和目录，不含隐藏项、node_modules 和 Python 缓存目录：\\n${listing}\\n`;"
+        },
+        {
+          "label": "str_replace_editor 目录不允许 view_range",
+          "old": "\t\tif (viewRange !== void 0) throw new ToolArgsError([\"The `view_range` parameter is not allowed when `path` points to a directory.\"]);",
+          "new": "\t\tif (viewRange !== void 0) throw new ToolArgsError([\"当 `path` 指向目录时不允许使用 `view_range` 参数。\"]);"
+        },
+        {
+          "label": "str_replace_editor 无法查看",
+          "old": "\tif (info.type !== \"file\") throw new FsError(`cannot view \"${target.displayPath}\": not a regular file or directory`, \"FS_NOT_REGULAR_FILE\");",
+          "new": "\tif (info.type !== \"file\") throw new FsError(`无法查看 \"${target.displayPath}\"：不是普通文件或目录`, \"FS_NOT_REGULAR_FILE\");"
+        },
+        {
+          "label": "str_replace_editor 文件已存在",
+          "old": "\tconst alreadyExists = (cause) => new FsError(`File already exists at: ${target.displayPath}. Cannot overwrite files using command \\`create\\`.`, \"FS_ALREADY_EXISTS\", cause === void 0 ? void 0 : { cause });",
+          "new": "\tconst alreadyExists = (cause) => new FsError(`文件已存在于：${target.displayPath}。无法使用 \\`create\\` 命令覆盖文件。`, \"FS_ALREADY_EXISTS\", cause === void 0 ? void 0 : { cause });"
+        },
+        {
+          "label": "str_replace_editor 创建成功",
+          "old": "\treturn `New file created successfully at: ${target.displayPath}`;",
+          "new": "\treturn `已成功在以下路径创建新文件：${target.displayPath}`;"
+        },
+        {
+          "label": "str_replace_editor new_str 为 null",
+          "old": "\tif (newStr === null) throw new ToolArgsError([\"Parameter `new_str` must be omitted or contain a string for command: str_replace\"]);",
+          "new": "\tif (newStr === null) throw new ToolArgsError([\"对于 str_replace 命令，参数 `new_str` 必须省略或包含字符串\"]);"
+        },
+        {
+          "label": "str_replace_editor 无法编辑",
+          "old": "\tif (info.type !== \"file\") throw new FsError(`cannot edit \"${target.displayPath}\": not a regular file`, \"FS_NOT_REGULAR_FILE\");",
+          "new": "\tif (info.type !== \"file\") throw new FsError(`无法编辑 \"${target.displayPath}\"：不是普通文件`, \"FS_NOT_REGULAR_FILE\");"
+        },
+        {
+          "label": "str_replace_editor old_str 未找到",
+          "old": "\tif (offset === void 0) throw new FsError(`No replacement was performed, old_str \\`${oldValue}\\` did not appear verbatim in ${target.displayPath}.`, \"FS_EDIT_NOT_FOUND\");",
+          "new": "\tif (offset === void 0) throw new FsError(`未执行替换，old_str \\`${oldValue}\\` 未逐字出现在 ${target.displayPath} 中。`, \"FS_EDIT_NOT_FOUND\");"
+        },
+        {
+          "label": "str_replace_editor old_str 不唯一",
+          "old": "\tif (offsets.length > 1) throw new FsError(`No replacement was performed. Multiple occurrences of old_str \\`${oldValue}\\` in lines [${lineNumbersAt(before, offsets).join(\", \")}]. Please ensure it is unique`, \"FS_AMBIGUOUS_EDIT\");",
+          "new": "\tif (offsets.length > 1) throw new FsError(`未执行替换。old_str \\`${oldValue}\\` 在行 [${lineNumbersAt(before, offsets).join(\", \")}] 中多次出现。请确保其唯一`, \"FS_AMBIGUOUS_EDIT\");"
+        },
+        {
+          "label": "str_replace_editor 替换成功",
+          "old": "\treturn `The file ${target.displayPath} has been edited successfully.`;\n}\nasync function insertInFile(ctx, policy, path, insertLine, newStr, exec) {",
+          "new": "\treturn `文件 ${target.displayPath} 已成功编辑。`;\n}\nasync function insertInFile(ctx, policy, path, insertLine, newStr, exec) {"
+        },
+        {
+          "label": "str_replace_editor insert_line 必需",
+          "old": "\tif (insertLine === void 0) throw new ToolArgsError([\"Parameter `insert_line` is required for command: insert\"]);",
+          "new": "\tif (insertLine === void 0) throw new ToolArgsError([\"insert 命令需要参数 `insert_line`\"]);"
+        },
+        {
+          "label": "str_replace_editor 无法插入",
+          "old": "\tif (info.type !== \"file\") throw new FsError(`cannot insert into \"${target.displayPath}\": not a regular file`, \"FS_NOT_REGULAR_FILE\");",
+          "new": "\tif (info.type !== \"file\") throw new FsError(`无法插入到 \"${target.displayPath}\"：不是普通文件`, \"FS_NOT_REGULAR_FILE\");"
+        },
+        {
+          "label": "str_replace_editor insert_line 无效",
+          "old": "\tif (!Number.isInteger(insertLine) || insertLine < 0 || insertLine > lines.length) throw new ToolArgsError([`Invalid \\`insert_line\\` parameter: ${insertLine}. It should be within the range of lines of the file: [0, ${lines.length}]`]);",
+          "new": "\tif (!Number.isInteger(insertLine) || insertLine < 0 || insertLine > lines.length) throw new ToolArgsError([`无效的 \\`insert_line\\` 参数：${insertLine}。它应在文件的行范围内：[0, ${lines.length}]`]);"
+        },
+        {
+          "label": "str_replace_editor 插入成功",
+          "old": "\treturn `The file ${target.displayPath} has been edited successfully.`;\n}\nfunction presentEditorCall(args) {",
+          "new": "\treturn `文件 ${target.displayPath} 已成功编辑。`;\n}\nfunction presentEditorCall(args) {"
+        },
+        {
+          "label": "str_replace_editor 参数 command 描述",
+          "old": "\t\t\t\tdescription: \"The commands to run. Allowed options are: `view`, `create`, `str_replace`, `insert`.\"",
+          "new": "\t\t\t\tdescription: \"要运行的命令。允许的选项有：`view`、`create`、`str_replace`、`insert`。\""
+        },
+        {
+          "label": "str_replace_editor 参数 path 描述",
+          "old": "\t\t\t\tdescription: \"Absolute path to file or directory, e.g. `/repo/file.py` or `/repo`.\"",
+          "new": "\t\t\t\tdescription: \"文件或目录的绝对路径，例如 `/repo/file.py` 或 `/repo`。\""
+        },
+        {
+          "label": "str_replace_editor 参数 file_text 描述",
+          "old": "\t\t\t\tdescription: \"Required string parameter of `create` command, with the content of the file to be created. A null placeholder is treated as omitted by commands that do not use this parameter.\"",
+          "new": "\t\t\t\tdescription: \"`create` 命令必需的字符串参数，包含要创建的文件的內容。不使用此参数的命令会将 null 占位符视为省略。\""
+        },
+        {
+          "label": "str_replace_editor 参数 insert_line 描述",
+          "old": "\t\t\t\tdescription: \"Required integer parameter of `insert` command. The `new_str` will be inserted AFTER the line `insert_line` of `path`. A null placeholder is treated as omitted by commands that do not use this parameter.\"",
+          "new": "\t\t\t\tdescription: \"`insert` 命令必需的整数参数。`new_str` 将插入到 `path` 的 `insert_line` 行之后。不使用此参数的命令会将 null 占位符视为省略。\""
+        },
+        {
+          "label": "str_replace_editor 参数 new_str 描述",
+          "old": "\t\t\t\tdescription: \"Optional string parameter of `str_replace` command containing the new string (if omitted, no string will be added). Required string parameter of `insert` command containing the string to insert. A null placeholder is accepted only by commands that do not use this parameter.\"",
+          "new": "\t\t\t\tdescription: \"`str_replace` 命令的可选字符串参数，包含新字符串（如果省略，则不添加任何字符串）。`insert` 命令必需的字符串参数，包含要插入的字符串。只有不使用此参数的命令才接受 null 占位符。\""
+        },
+        {
+          "label": "str_replace_editor 参数 old_str 描述",
+          "old": "\t\t\t\tdescription: \"Required string parameter of `str_replace` command containing the string in `path` to replace. A null placeholder is treated as omitted by commands that do not use this parameter.\"",
+          "new": "\t\t\t\tdescription: \"`str_replace` 命令必需的字符串参数，包含 `path` 中要被替换的字符串。不使用此参数的命令会将 null 占位符视为省略。\""
+        },
+        {
+          "label": "str_replace_editor 参数 view_range 描述",
+          "old": "\t\t\t\tdescription: \"Optional parameter of `view` command when `path` points to a file. If omitted or null, the full file is shown. If provided, the file will be shown in the indicated line number range, e.g. [11, 12] will show lines 11 and 12. Indexing at 1 to start. Setting `[start_line, -1]` shows all lines from `start_line` to the end of the file.\"",
+          "new": "\t\t\t\tdescription: \"`view` 命令在 `path` 指向文件时的可选参数。如果省略或为 null，则显示整个文件。如果提供，文件将按指示的行号范围显示，例如 [11, 12] 会显示第 11 行和第 12 行。行号从 1 开始。设置 `[start_line, -1]` 会显示从 `start_line` 到文件末尾的所有行。\""
+        }
+      ]
+    },
+    {
+      "location": "asar",
+      "path": "dsh/node_modules/@deepseek-ai/dsh-tool-todo/lib/index.js",
+      "label": "todo 工具（官方）",
+      "category": "tool-info",
+      "patches": [
+        {
+          "label": "todo 提醒引导",
+          "old": "\t\"An open task list has remained unchanged while the work continued. Reconcile it with actual progress before proceeding when the list is still useful. Invoke `todo_write` with `todos` set to the entire replacement array: move finished work to `completed` as soon as it finishes, mark work currently underway `in_progress`, and leave later work `pending`. Rebuild the array when its items no longer match the task. If tracking adds no value, clear the recorded list with `todos: []`. Keep this maintenance note out of the response to the user.\",",
+          "new": "\t\"有一份未完成的任务列表在工作继续进行期间保持不变。如果该列表仍然有用，请在继续之前对照实际进展核对它。调用 `todo_write`，并将 `todos` 设为完整的替换数组：已完成的工作一完成就移到 `completed`，当前正在进行的工作标记为 `in_progress`，后续工作保留为 `pending`。当列表项不再匹配任务时，重建该数组。如果跟踪没有价值，请用 `todos: []` 清空已记录的列表。不要将这条维护提示写入给用户的回复中。\","
+        },
+        {
+          "label": "todo 当前列表标题",
+          "old": "\t\"Current todo list:\"",
+          "new": "\t\"当前待办列表：\""
+        },
+        {
+          "label": "todo 提醒截断说明",
+          "old": "const TRUNCATION_NOTICE = \"[todo items outside this excerpt omitted; rebuild or clear the list instead of guessing their contents]\";",
+          "new": "const TRUNCATION_NOTICE = \"[此摘要之外的待办事项已省略；请重建或清空列表，不要猜测它们的内容]\";"
+        },
+        {
+          "label": "todo 描述：开头",
+          "old": "const DESCRIPTION_HEAD = \"Record and update a task list to plan multi-step work and show progress; skip it for trivial single-step tasks. Add one todo per concrete step before you start. \";",
+          "new": "const DESCRIPTION_HEAD = \"记录并更新任务列表，用于规划多步骤工作并展示进度；琐碎的单步骤任务请跳过。开始前为每个具体步骤添加一项待办。\";"
+        },
+        {
+          "label": "todo 描述：并行策略",
+          "old": "const DESCRIPTION_PARALLEL = \"While work remains, keep the todos being worked on `in_progress`, several only when work runs in parallel. \";",
+          "new": "const DESCRIPTION_PARALLEL = \"只要还有后续工作，就让正在处理的待办保持 `in_progress`；只有在工作并行进行时才允许多个待办处于该状态。\";"
+        },
+        {
+          "label": "todo 描述：单任务策略",
+          "old": "const DESCRIPTION_SINGLE = \"While work remains, keep exactly one todo `in_progress`. \";",
+          "new": "const DESCRIPTION_SINGLE = \"只要还有后续工作，就只让一个待办保持 `in_progress`。\";"
+        },
+        {
+          "label": "todo 描述：收尾",
+          "old": "const DESCRIPTION_TAIL = \"Mark each todo `completed` as soon as it is done.\";",
+          "new": "const DESCRIPTION_TAIL = \"每个待办一完成就立即标记为 `completed`。\";"
+        },
+        {
+          "label": "todo 校验：content 为空",
+          "old": "\t\tif (content.length === 0) throw new ToolArgsError([`todos[${index}].content must be a non-empty string`]);",
+          "new": "\t\tif (content.length === 0) throw new ToolArgsError([`todos[${index}].content 必须是非空字符串`]);"
+        },
+        {
+          "label": "todo 校验：content 重复",
+          "old": "\t\tif (seen.has(content)) throw new ToolArgsError([`todos[${index}].content duplicates ${JSON.stringify(content)}`]);",
+          "new": "\t\tif (seen.has(content)) throw new ToolArgsError([`todos[${index}].content 与 ${JSON.stringify(content)} 重复`]);"
+        },
+        {
+          "label": "todo 校验：并行进行中数量",
+          "old": "\tif (!allowParallel && active > 1) throw new ToolArgsError([`at most one task may be in_progress (got ${active})`]);",
+          "new": "\tif (!allowParallel && active > 1) throw new ToolArgsError([`最多只能有一个任务处于 in_progress 状态（实际为 ${active} 个）`]);"
+        },
+        {
+          "label": "todo 参数 todos 描述",
+          "old": "\t\t\tdescription: \"The COMPLETE task list, replacing any previous list.\",",
+          "new": "\t\t\tdescription: \"完整的任务列表，会替换之前的任何列表。\","
+        },
+        {
+          "label": "todo 参数 content 描述",
+          "old": "\t\t\t\t\t\tdescription: \"What the task is — a short imperative line.\"",
+          "new": "\t\t\t\t\t\tdescription: \"任务内容——一句简短的祈使句。\""
+        },
+        {
+          "label": "todo 参数 status 描述",
+          "old": "\t\t\t\t\t\tdescription: \"pending (not started) | in_progress (now) | completed (done).\"",
+          "new": "\t\t\t\t\t\tdescription: \"pending（尚未开始）| in_progress（进行中）| completed（已完成）。\""
+        },
+        {
+          "label": "todo 结果文本",
+          "old": "\t\t\t\ttext: `Updated todo list: ${value.counts.pending} pending, ${value.counts.inProgress} in progress, ${value.counts.completed} completed.`",
+          "new": "\t\t\t\ttext: `已更新待办列表：${value.counts.pending} 个 pending，${value.counts.inProgress} 个 in_progress，${value.counts.completed} 个 completed。`"
+        },
+        {
+          "label": "todo 需要会话错误",
+          "old": "\t\t\tif (!exec.agent) throw new ToolContextUnavailableError(\"todo_write requires an owning agent session\");",
+          "new": "\t\t\tif (!exec.agent) throw new ToolContextUnavailableError(\"todo_write 需要一个归属它的智能体会话\");"
+        }
+      ]
+    },
+    {
+      "location": "asar",
+      "path": "dsh/node_modules/@deepseek-ai/dsh-tool-todo/lib/types/index.js",
+      "label": "todo 类型定义（官方）",
+      "category": "tool-info",
+      "patches": [
+        {
+          "label": "todo 描述：开头第一部分",
+          "old": "const DESCRIPTION_HEAD = 'Record and update a task list to plan multi-step work and show progress; skip it for trivial '",
+          "new": "const DESCRIPTION_HEAD = '记录并更新任务列表，用于规划多步骤工作并展示进度；琐碎的单步骤 '"
+        },
+        {
+          "label": "todo 描述：开头第二部分",
+          "old": "    + 'single-step tasks. Add one todo per concrete step before you start. ';",
+          "new": "    + '任务请跳过。开始前为每个具体步骤添加一项待办。';"
+        },
+        {
+          "label": "todo 描述：并行策略",
+          "old": "const DESCRIPTION_PARALLEL = 'While work remains, keep the todos being worked on `in_progress`, several only when work runs in parallel. ';",
+          "new": "const DESCRIPTION_PARALLEL = '只要还有后续工作，就让正在处理的待办保持 `in_progress`；只有在工作并行进行时才允许多个待办处于该状态。';"
+        },
+        {
+          "label": "todo 描述：单任务策略",
+          "old": "const DESCRIPTION_SINGLE = 'While work remains, keep exactly one todo `in_progress`. ';",
+          "new": "const DESCRIPTION_SINGLE = '只要还有后续工作，就只让一个待办保持 `in_progress`。';"
+        },
+        {
+          "label": "todo 描述：收尾",
+          "old": "const DESCRIPTION_TAIL = 'Mark each todo `completed` as soon as it is done.';",
+          "new": "const DESCRIPTION_TAIL = '每个待办一完成就立即标记为 `completed`。';"
+        },
+        {
+          "label": "todo 校验：content 为空",
+          "old": "            throw new ToolArgsError([`todos[${index}].content must be a non-empty string`]);",
+          "new": "            throw new ToolArgsError([`todos[${index}].content 必须是非空字符串`]);"
+        },
+        {
+          "label": "todo 校验：content 重复",
+          "old": "            throw new ToolArgsError([`todos[${index}].content duplicates ${JSON.stringify(content)}`]);",
+          "new": "            throw new ToolArgsError([`todos[${index}].content 与 ${JSON.stringify(content)} 重复`]);"
+        },
+        {
+          "label": "todo 校验：并行进行中数量",
+          "old": "        throw new ToolArgsError([`at most one task may be in_progress (got ${active})`]);",
+          "new": "        throw new ToolArgsError([`最多只能有一个任务处于 in_progress 状态（实际为 ${active} 个）`]);"
+        },
+        {
+          "label": "todo 参数 todos 描述",
+          "old": "                description: 'The COMPLETE task list, replacing any previous list.',",
+          "new": "                description: '完整的任务列表，会替换之前的任何列表。',"
+        },
+        {
+          "label": "todo 参数 content 描述",
+          "old": "                        content: { type: 'string', required: true, description: 'What the task is — a short imperative line.' },",
+          "new": "                        content: { type: 'string', required: true, description: '任务内容——一句简短的祈使句。' },"
+        },
+        {
+          "label": "todo 参数 status 描述",
+          "old": "                            description: 'pending (not started) | in_progress (now) | completed (done).',",
+          "new": "                            description: 'pending（尚未开始）| in_progress（进行中）| completed（已完成）。',"
+        },
+        {
+          "label": "todo 结果文本",
+          "old": "                    text: `Updated todo list: ${value.counts.pending} pending, ${value.counts.inProgress} in progress, ${value.counts.completed} completed.`,",
+          "new": "                    text: `已更新待办列表：${value.counts.pending} 个 pending，${value.counts.inProgress} 个 in_progress，${value.counts.completed} 个 completed。`,"
+        },
+        {
+          "label": "todo 需要会话错误",
+          "old": "                throw new ToolContextUnavailableError('todo_write requires an owning agent session');",
+          "new": "                throw new ToolContextUnavailableError('todo_write 需要一个归属它的智能体会话');"
+        }
+      ]
+    },
+    {
+      "location": "asar",
+      "path": "dsh/node_modules/@deepseek-ai/dsh-tool-todo/lib/types/reminder.js",
+      "label": "todo 提醒（官方）",
+      "category": "tool-info",
+      "patches": [
+        {
+          "label": "todo 提醒引导文本",
+          "old": "const REMINDER_GUIDANCE = 'An open task list has remained unchanged while the work continued. Reconcile it with actual '\n    + 'progress before proceeding when the list is still useful. Invoke `'\n    + TODO_WRITE_TOOL_NAME\n    + '` with `todos` set '\n    + 'to the entire replacement array: move finished work to `completed` as soon as it finishes, '\n    + 'mark work currently underway `in_progress`, and leave later work `pending`. Rebuild the array '\n    + 'when its items no longer match the task. If tracking adds no value, clear the recorded list '\n    + 'with `todos: []`. Keep this maintenance note out of the response to the user.';",
+          "new": "const REMINDER_GUIDANCE = '有一份未完成的任务列表在工作继续进行期间保持不变。如果该列表仍然有用，'\n    + '请在继续之前将它与实际进展核对。调用 `'\n    + TODO_WRITE_TOOL_NAME\n    + '`，并把 `todos` 设为'\n    + '完整的替换数组：已完成的工作一完成就移到 `completed`，'\n    + '当前正在进行的工作标记为 `in_progress`，后续工作保留为 `pending`。'\n    + '当列表项不再匹配任务时，重建该数组。如果跟踪没有价值，'\n    + '请用 `todos: []` 清空已记录的列表。不要将这条维护提示写入给用户的回复中。';"
+        },
+        {
+          "label": "todo 当前列表标题",
+          "old": "    'Current todo list:',",
+          "new": "    '当前待办列表：',"
+        },
+        {
+          "label": "todo 提醒截断说明",
+          "old": "const TRUNCATION_NOTICE = '[todo items outside this excerpt omitted; rebuild or clear the list instead of guessing their contents]';",
+          "new": "const TRUNCATION_NOTICE = '[此摘要之外的待办事项已省略；请重建或清空列表，不要猜测它们的内容]';"
+        }
+      ]
+    },
+    {
+      "location": "asar",
+      "path": "dsh/node_modules/@deepseek-ai/dsh-tool-present/lib/index.js",
+      "label": "present 工具（官方）",
+      "category": "tool-info",
+      "patches": [
+        {
+          "label": "present 工具描述",
+          "old": "\t\tdescription: \"Declare existing files as final deliverables for the user. Hosts may show presented files only after your turn ends, so call it once the files are final. If the user needs to review files earlier, such as before a tool call that waits for their answer, link them in your message instead. Use it when the user needs a separate file, especially Office documents, spreadsheets, and slide decks; prefer your final response when that suffices. The user opens the current files; their contents are not copied.\",",
+          "new": "\t\tdescription: \"声明现有文件为给用户的最终交付物。宿主可能只会在你的回合结束后显示已呈现的文件，因此请在文件定稿后调用一次。如果用户需要更早审阅文件（例如在某个等待其回答的工具调用之前），请改为在你的消息中提供链接。当用户需要单独的文件时使用它，尤其是 Office 文档、电子表格和幻灯片；如果最终回复本身已经足够，则优先使用最终回复。用户打开的是当前文件；这些文件的内容不会被复制。\","
+        },
+        {
+          "label": "present 参数 files 描述",
+          "old": "\t\t\tdescription: \"Usually the 1-2 most important deliverables; at most 4 per call.\",",
+          "new": "\t\t\tdescription: \"通常是 1-2 个最重要的交付物；每次调用最多 4 个。\","
+        },
+        {
+          "label": "present 参数 path 描述",
+          "old": "\t\t\t\t\t\tdescription: \"Path of an existing regular file. Relative paths use the Session working directory.\"",
+          "new": "\t\t\t\t\t\tdescription: \"现有常规文件的路径。相对路径基于会话工作目录解析。\""
+        },
+        {
+          "label": "present 参数 description 描述",
+          "old": "\t\t\t\t\t\tdescription: \"Brief description for the user.\"",
+          "new": "\t\t\t\t\t\tdescription: \"给用户的简短描述。\""
+        },
+        {
+          "label": "present 结果文本",
+          "old": "\t\t\t\ttext: value.files.map((file) => `Presented ${file.path}`).join(\"\\n\")",
+          "new": "\t\t\t\ttext: value.files.map((file) => `已呈现 ${file.path}`).join(\"\\n\")"
+        },
+        {
+          "label": "present 需要会话错误",
+          "old": "\t\t\tif (exec.agent === void 0) throw new ToolContextUnavailableError(\"present requires an agent Session\");",
+          "new": "\t\t\tif (exec.agent === void 0) throw new ToolContextUnavailableError(\"present 需要一个智能体会话\");"
+        },
+        {
+          "label": "present 需要打开回合错误",
+          "old": "\t\t\tif (boundary.openTurnStartSeq === null) throw new ToolContextUnavailableError(\"present requires an open turn\");",
+          "new": "\t\t\tif (boundary.openTurnStartSeq === null) throw new ToolContextUnavailableError(\"present 需要一个进行中的回合\");"
+        },
+        {
+          "label": "present 文件数量错误",
+          "old": "\t\t\tif (args.files.length === 0 || args.files.length > config.maxFiles) throw new ToolArgsError([`present accepts 1 to ${config.maxFiles} files`]);",
+          "new": "\t\t\tif (args.files.length === 0 || args.files.length > config.maxFiles) throw new ToolArgsError([`present 接受 1 到 ${config.maxFiles} 个文件`]);"
+        },
+        {
+          "label": "present 空路径错误",
+          "old": "\t\t\t\tif (file.path.trim().length === 0) throw new ToolArgsError([\"present requires a non-empty file path\"]);",
+          "new": "\t\t\t\tif (file.path.trim().length === 0) throw new ToolArgsError([\"present 需要非空的文件路径\"]);"
+        },
+        {
+          "label": "present 非常规文件错误（lstat）",
+          "old": "\t\t\t\tif (entry !== void 0 && entry.type !== \"file\") throw new FsError(`Cannot present ${file.path}: not a regular file`, \"FS_NOT_REGULAR_FILE\");\n\t\t\t\tconst target = await ctx.fs.resolve(file.path, options);",
+          "new": "\t\t\t\tif (entry !== void 0 && entry.type !== \"file\") throw new FsError(`无法呈现 ${file.path}：不是常规文件`, \"FS_NOT_REGULAR_FILE\");\n\t\t\t\tconst target = await ctx.fs.resolve(file.path, options);"
+        },
+        {
+          "label": "present 文件不存在错误",
+          "old": "\t\t\t\tif (info === void 0) throw new FsError(`Cannot present ${file.path}: file not found. Check the path, create the file if needed, and retry.`, \"FS_NOT_FOUND\");",
+          "new": "\t\t\t\tif (info === void 0) throw new FsError(`无法呈现 ${file.path}：未找到文件。请检查路径，必要时创建该文件，然后重试。`, \"FS_NOT_FOUND\");"
+        },
+        {
+          "label": "present 非常规文件错误（stat）",
+          "old": "\t\t\t\tif (info.type !== \"file\") throw new FsError(`Cannot present ${file.path}: not a regular file`, \"FS_NOT_REGULAR_FILE\");\n\t\t\t\tfiles.push({",
+          "new": "\t\t\t\tif (info.type !== \"file\") throw new FsError(`无法呈现 ${file.path}：不是常规文件`, \"FS_NOT_REGULAR_FILE\");\n\t\t\t\tfiles.push({"
+        }
+      ]
+    },
+    {
+      "location": "asar",
+      "path": "dsh/node_modules/@deepseek-ai/dsh-tool-present/lib/types/index.js",
+      "label": "present 类型定义（官方）",
+      "category": "tool-info",
+      "patches": [
+        {
+          "label": "present 描述第一部分",
+          "old": "        description: 'Declare existing files as final deliverables for the user. '",
+          "new": "        description: '声明现有文件为给用户的最终交付物。'"
+        },
+        {
+          "label": "present 描述第二部分",
+          "old": "            + 'Hosts may show presented files only after your turn ends, so call it once the files are final. '",
+          "new": "            + '宿主可能只会在你的回合结束后显示已呈现的文件，因此请在文件定稿后调用一次。'"
+        },
+        {
+          "label": "present 描述第三部分",
+          "old": "            + 'If the user needs to review files earlier, such as before a tool call that waits for their answer, link them in your message instead. '",
+          "new": "            + '如果用户需要更早审阅文件（例如在某个等待其回答的工具调用之前），请改为在你的消息中提供链接。'"
+        },
+        {
+          "label": "present 描述第四部分",
+          "old": "            + 'Use it when the user needs a separate file, especially Office documents, spreadsheets, and slide decks; '",
+          "new": "            + '当用户需要单独的文件时使用它，尤其是 Office 文档、电子表格和幻灯片；'"
+        },
+        {
+          "label": "present 描述第五部分",
+          "old": "            + 'prefer your final response when that suffices. The user opens the current files; their contents are not copied.',",
+          "new": "            + '如果最终回复本身已经足够，则优先使用最终回复。用户打开的是当前文件；这些文件的内容不会被复制。',"
+        },
+        {
+          "label": "present 参数 files 描述",
+          "old": "                description: 'Usually the 1-2 most important deliverables; at most 4 per call.',",
+          "new": "                description: '通常是 1-2 个最重要的交付物；每次调用最多 4 个。',"
+        },
+        {
+          "label": "present 参数描述",
+          "old": "                        path: { type: 'string', required: true, description: 'Path of an existing regular file. Relative paths use the Session working directory.' },",
+          "new": "                        path: { type: 'string', required: true, description: '现有常规文件的路径。相对路径基于会话工作目录解析。' },"
+        },
+        {
+          "label": "present 参数 description 描述",
+          "old": "                        description: { type: 'string', description: 'Brief description for the user.' },",
+          "new": "                        description: { type: 'string', description: '给用户的简短描述。' },"
+        },
+        {
+          "label": "present 结果文本",
+          "old": "            render: (_args, value) => [{ type: 'text', text: value.files.map(file => `Presented ${file.path}`).join('\\n') }],",
+          "new": "            render: (_args, value) => [{ type: 'text', text: value.files.map(file => `已呈现 ${file.path}`).join('\\n') }],"
+        },
+        {
+          "label": "present 需要会话错误",
+          "old": "                throw new ToolContextUnavailableError('present requires an agent Session');",
+          "new": "                throw new ToolContextUnavailableError('present 需要一个智能体会话');"
+        },
+        {
+          "label": "present 需要打开回合错误",
+          "old": "                throw new ToolContextUnavailableError('present requires an open turn');",
+          "new": "                throw new ToolContextUnavailableError('present 需要一个进行中的回合');"
+        },
+        {
+          "label": "present 文件数量错误",
+          "old": "                throw new ToolArgsError([`present accepts 1 to ${config.maxFiles} files`]);",
+          "new": "                throw new ToolArgsError([`present 接受 1 到 ${config.maxFiles} 个文件`]);"
+        },
+        {
+          "label": "present 空路径错误",
+          "old": "                    throw new ToolArgsError(['present requires a non-empty file path']);",
+          "new": "                    throw new ToolArgsError(['present 需要非空的文件路径']);"
+        },
+        {
+          "label": "present 非常规文件错误（lstat）",
+          "old": "                    throw new FsError(`Cannot present ${file.path}: not a regular file`, 'FS_NOT_REGULAR_FILE');\n                const target = await ctx.fs.resolve(file.path, options);",
+          "new": "                    throw new FsError(`无法呈现 ${file.path}：不是常规文件`, 'FS_NOT_REGULAR_FILE');\n                const target = await ctx.fs.resolve(file.path, options);"
+        },
+        {
+          "label": "present 文件不存在错误",
+          "old": "                    throw new FsError(`Cannot present ${file.path}: file not found. Check the path, create the file if needed, and retry.`, 'FS_NOT_FOUND');",
+          "new": "                    throw new FsError(`无法呈现 ${file.path}：未找到文件。请检查路径，必要时创建该文件，然后重试。`, 'FS_NOT_FOUND');"
+        },
+        {
+          "label": "present 非常规文件错误（stat）",
+          "old": "                    throw new FsError(`Cannot present ${file.path}: not a regular file`, 'FS_NOT_REGULAR_FILE');\n                files.push({ ...file, path: ctx.fs.processPath(target) });",
+          "new": "                    throw new FsError(`无法呈现 ${file.path}：不是常规文件`, 'FS_NOT_REGULAR_FILE');\n                files.push({ ...file, path: ctx.fs.processPath(target) });"
+        }
+      ]
+    },
+    {
+      "location": "asar",
+      "path": "dsh/node_modules/@deepseek-ai/dsh-tool-exec-host/lib/index.js",
+      "label": "exec-host 工具（官方）",
+      "category": "tool-info",
+      "patches": [
+        {
+          "label": "exec-host 本机显示名",
+          "old": "const LOCAL_DISPLAY_NAME = \"Local machine\";",
+          "new": "const LOCAL_DISPLAY_NAME = \"本地机器\";"
+        },
+        {
+          "label": "exec-host 未知主机错误（resolve）",
+          "old": "\t\tthrow new ToolArgsError([`unknown host ${JSON.stringify(alias)}; available hosts: ${this.names()}`]);",
+          "new": "\t\tthrow new ToolArgsError([`未知主机 ${JSON.stringify(alias)}；可用主机：${this.names()}`]);"
+        },
+        {
+          "label": "exec-host change_host 描述",
+          "old": "\t\t\t\"Select the host that your following tool calls run on; tool names and parameters stay the same.\",\n\t\t\t\"Tools that do not support the selected host fail; select the local host to use them again.\",\n\t\t\t`Called from a ${RUN_CODE_NAME} program, the selection applies from the next ${RUN_CODE_NAME} call, and the program keeps running on its current host.`\n\t\t].join(\" \"),",
+          "new": "\t\t\t\"选择后续工具调用所运行的主机；工具名称和参数保持不变。\",\n\t\t\t\"不支持所选主机的工具会失败；请选择本地主机以重新使用它们。\",\n\t\t\t`在 ${RUN_CODE_NAME} 程序中调用时，选择从下一次 ${RUN_CODE_NAME} 调用开始生效，程序本身继续在当前主机上运行。`\n\t\t].join(\" \"),"
+        },
+        {
+          "label": "exec-host change_host 参数 host",
+          "old": "\t\t\t\tdescription: \"Host to run the following tool calls on. Use list_host to find host names.\"",
+          "new": "\t\t\t\tdescription: \"后续工具调用所运行的主机。可使用 list_host 查找主机名称。\""
+        },
+        {
+          "label": "exec-host change_host 参数 cwd",
+          "old": "\t\t\t\tdescription: \"Directory on the host that relative paths resolve against; relative to the host's last directory. Defaults to the last directory used on that host, else the host's default directory. Not accepted for the local host.\"",
+          "new": "\t\t\t\tdescription: \"主机上用于解析相对路径的目录；相对于该主机上次使用的目录。默认使用该主机上次使用的目录，否则使用主机的默认目录。本地主机不接受此参数。\""
+        },
+        {
+          "label": "exec-host change_host 结果位置文本",
+          "old": "\t\t\t\tconst where = `${JSON.stringify(value.host)} (${value.displayName}) in ${value.cwd === null ? \"the working directory\" : JSON.stringify(value.cwd)}`;",
+          "new": "\t\t\t\tconst where = `${JSON.stringify(value.host)}（${value.displayName}），位于 ${value.cwd === null ? \"工作目录\" : JSON.stringify(value.cwd)}`;"
+        },
+        {
+          "label": "exec-host change_host 结果文本",
+          "old": "\t\t\t\t\ttext: value.deferred ? `Tool calls run on ${where} from the next ${RUN_CODE_NAME} call; this program keeps running on its current host.` : `Tool calls now run on ${where}.`",
+          "new": "\t\t\t\t\ttext: value.deferred ? `从下一次 ${RUN_CODE_NAME} 调用开始，工具调用将运行在 ${where}；此程序继续在其当前主机上运行。` : `工具调用现在运行在 ${where}。`"
+        },
+        {
+          "label": "exec-host change_host 需要会话错误",
+          "old": "\t\t\tif (agent === void 0) throw new ToolContextUnavailableError(\"change_host requires an owning agent session\");",
+          "new": "\t\t\tif (agent === void 0) throw new ToolContextUnavailableError(\"change_host 需要一个归属它的智能体会话\");"
+        },
+        {
+          "label": "exec-host 本地主机不接受 cwd",
+          "old": "\t\t\t\tif (args.cwd !== void 0) throw new ToolArgsError([\"cwd is not accepted for the local host; it keeps the working directory\"]);",
+          "new": "\t\t\t\tif (args.cwd !== void 0) throw new ToolArgsError([\"本地主机不接受 cwd 参数；本地主机保留工作目录\"]);"
+        },
+        {
+          "label": "exec-host 目录无效错误",
+          "old": "\t\t\tif (directory.kind !== \"directory\") throw new ToolArgsError([`${JSON.stringify(directory.path)} ${directory.kind === \"missing\" ? \"does not exist\" : \"is not a directory\"} on host ${JSON.stringify(target.alias)}`]);",
+          "new": "\t\t\tif (directory.kind !== \"directory\") throw new ToolArgsError([`${JSON.stringify(directory.path)} 在主机 ${JSON.stringify(target.alias)} 上${directory.kind === \"missing\" ? \"不存在\" : \"不是目录\"}`]);"
+        },
+        {
+          "label": "exec-host list_host 描述",
+          "old": "\t\tdescription: \"List the configured hosts and their display names.\",",
+          "new": "\t\tdescription: \"列出已配置的主机及其显示名称。\","
+        },
+        {
+          "label": "exec-host list_host 结果标题",
+          "old": "\t\t\t\ttext: [\"Available hosts:\", ...hosts.map(({ host, displayName }) => `${JSON.stringify(host)} (${JSON.stringify(displayName)})`)].join(\"\\n\")",
+          "new": "\t\t\t\ttext: [\"可用主机：\", ...hosts.map(({ host, displayName }) => `${JSON.stringify(host)} (${JSON.stringify(displayName)})`)].join(\"\\n\")"
+        },
+        {
+          "label": "exec-host worktree 切换限制错误",
+          "old": "\t\tsuper(\"This Session has used the worktree plugin and cannot switch hosts. Start a new Session to use `change_host`.\", \"HOST_SWITCH_AFTER_WORKTREE\");",
+          "new": "\t\tsuper(\"此会话已使用过 worktree 插件，无法切换主机。请启动新会话以使用 `change_host`。\", \"HOST_SWITCH_AFTER_WORKTREE\");"
+        },
+        {
+          "label": "exec-host 目录必须为绝对路径",
+          "old": "\t\tif (!isAbsolute(target.cwd)) throw new ToolExecHostSelectionError(`directory ${JSON.stringify(target.cwd)} of host ${JSON.stringify(target.host)} must be absolute`);",
+          "new": "\t\tif (!isAbsolute(target.cwd)) throw new ToolExecHostSelectionError(`主机 ${JSON.stringify(target.host)} 的目录 ${JSON.stringify(target.cwd)} 必须是绝对路径`);"
+        },
+        {
+          "label": "exec-host 未知主机错误（selection）",
+          "old": "\t\tif (found === void 0) throw new ToolExecHostSelectionError(`unknown host ${JSON.stringify(target.host)}; available hosts: ${this.aliases.names()}`);",
+          "new": "\t\tif (found === void 0) throw new ToolExecHostSelectionError(`未知主机 ${JSON.stringify(target.host)}；可用主机：${this.aliases.names()}`);"
+        },
+        {
+          "label": "exec-host 本地主机需传 undefined",
+          "old": "\t\tif (found.host === void 0) throw new ToolExecHostSelectionError(`host ${JSON.stringify(target.host)} is the local machine, which keeps the Session working directory; select undefined instead`);",
+          "new": "\t\tif (found.host === void 0) throw new ToolExecHostSelectionError(`主机 ${JSON.stringify(target.host)} 是本地机器，它保留会话工作目录；请改为选择 undefined`);"
+        },
+        {
+          "label": "exec-host 目录无效错误（selection）",
+          "old": "\t\tif (directory.kind !== \"directory\") throw new ToolExecHostSelectionError(`${JSON.stringify(directory.path)} ${directory.kind === \"missing\" ? \"does not exist\" : \"is not a directory\"} on host ${JSON.stringify(target.host)}`);",
+          "new": "\t\tif (directory.kind !== \"directory\") throw new ToolExecHostSelectionError(`${JSON.stringify(directory.path)} 在主机 ${JSON.stringify(target.host)} 上${directory.kind === \"missing\" ? \"不存在\" : \"不是目录\"}`);"
+        },
+        {
+          "label": "exec-host 参数已声明冲突错误",
+          "old": "\t\tif (declared) throw new ToolCompositionError(`tool \"${definition.name}\" already declares the parameter \"${parameter}\" that names its execution host; change the tool-exec-host parameter`);",
+          "new": "\t\tif (declared) throw new ToolCompositionError(`工具 \"${definition.name}\" 已经声明了用于指定执行主机的参数 \"${parameter}\"；请更改 tool-exec-host 的参数名`);"
+        },
+        {
+          "label": "exec-host 参数模式主机参数描述",
+          "old": "\t\t\tdescription: `Host to run this call on. Omit it, or pass ${JSON.stringify(this.aliases.localAlias)}, to run on the local machine.`",
+          "new": "\t\t\tdescription: `运行此调用的主机。省略此参数，或传入 ${JSON.stringify(this.aliases.localAlias)}，以在本地机器上运行。`"
+        },
+        {
+          "label": "exec-host 参数应为字符串错误",
+          "old": "\t\tif (typeof value !== \"string\") throw new ToolArgsError([`${parameter}: expected a string`]);",
+          "new": "\t\tif (typeof value !== \"string\") throw new ToolArgsError([`${parameter}：需要字符串`]);"
+        },
+        {
+          "label": "exec-host 前缀模式工具描述",
+          "old": "\t\t\t\tget: () => `Runs on host ${JSON.stringify(host)}. ${definition.description}`,",
+          "new": "\t\t\t\tget: () => `运行在主机 ${JSON.stringify(host)} 上。${definition.description}`,"
+        },
+        {
+          "label": "exec-host 系统提示：本地主机",
+          "old": "\t\t\t\t\tif (selected === void 0) return `Tool calls run on the local machine, host ${JSON.stringify(aliases.localAlias)}.`;",
+          "new": "\t\t\t\t\tif (selected === void 0) return `工具调用在本地机器上运行，主机为 ${JSON.stringify(aliases.localAlias)}。`;"
+        },
+        {
+          "label": "exec-host 系统提示：所选主机",
+          "old": "\t\t\t\t\t\t`Tool calls run on host ${JSON.stringify(alias)} (${displayName}) in directory ${JSON.stringify(selected.cwd)}; relative paths resolve against that directory.`,",
+          "new": "\t\t\t\t\t\t`工具调用在主机 ${JSON.stringify(alias)}（${displayName}）的目录 ${JSON.stringify(selected.cwd)} 中运行；相对路径基于该目录解析。`,"
+        },
+        {
+          "label": "exec-host 系统提示：工作目录主机",
+          "old": "\t\t\t\t\t\t`The working directory applies to host ${JSON.stringify(aliases.localAlias)}.`,",
+          "new": "\t\t\t\t\t\t`工作目录适用于主机 ${JSON.stringify(aliases.localAlias)}。`,"
+        },
+        {
+          "label": "exec-host 系统提示：不支持主机",
+          "old": "\t\t\t\t\t\t\"Tools that do not support this host fail.\"",
+          "new": "\t\t\t\t\t\t\"不支持此主机的工具会失败。\""
+        }
+      ]
+    },
+    {
+      "location": "asar",
+      "path": "dsh/node_modules/@deepseek-ai/dsh-tool-ask-user/lib/index.js",
+      "label": "ask_user_question 工具（官方）",
+      "category": "tool-info",
+      "patches": [
+        {
+          "label": "ask-user 超时校验错误",
+          "old": "\tif (timeout !== -1 && (!Number.isInteger(timeout) || timeout < 1 || timeout > 2147483)) throw new ToolArgsError([\"timeout must be -1 or a positive integer up to 2147483 seconds\"]);",
+          "new": "\tif (timeout !== -1 && (!Number.isInteger(timeout) || timeout < 1 || timeout > 2147483)) throw new ToolArgsError([\"timeout 必须是 -1 或最大 2147483 的正整数秒\"]);"
+        },
+        {
+          "label": "ask-user 问题 id 唯一错误",
+          "old": "\t\tif (ids.has(question.id)) throw new ToolArgsError([`question id ${JSON.stringify(question.id)} must be unique within this call`]);",
+          "new": "\t\tif (ids.has(question.id)) throw new ToolArgsError([`问题 id ${JSON.stringify(question.id)} 在同一次调用中必须唯一`]);"
+        },
+        {
+          "label": "ask-user 定时模式工具描述",
+          "old": "const description$1 = `Ask brief, direct, self-contained questions about missing information, preferences, or decisions. Use user-facing terms; assume no knowledge of background work or internal names. Use distinct stable question IDs. An answer item with empty selected and no custom means the user skipped that question: continue without it, do not ask it again, and do not treat the skip as permission. A pending result instead means no answer batch arrived before the timeout and the user can still answer.`;",
+          "new": "const description$1 = `就缺失的信息、偏好或决策提出简短、直接、自包含的问题。使用面向用户的措辞；假设对方不了解背景工作或内部名称。使用互不相同且稳定的问题 ID。若某个回答项的 selected 为空且没有 custom，表示用户跳过了该问题：不带该回答继续，不要再次询问，也不要把跳过视为许可。若结果处于 pending，则表示在超时前没有收到回答批次，用户仍可作答。`;"
+        },
+        {
+          "label": "ask-user 等待超时通知",
+          "old": "const pendingNotice = \"No answer batch arrived before the timeout. This is pending, not a skipped answer. Continue useful independent work. The user can still answer; their reply will be a user message identified as answer_to_pending_question with this callId and the original questions. Do not treat this as permission.\";",
+          "new": "const pendingNotice = \"超时前未收到回答批次。这是 pending 状态，而不是被跳过的回答。请继续进行有用的独立工作。用户仍可作答；其回复将是一条标识为 answer_to_pending_question 的用户消息，并带有此 callId 和原始问题。不要将其视为许可。\";"
+        },
+        {
+          "label": "ask-user 定时参数 questions 描述",
+          "old": "\t\t\t\tdescription: \"Questions to ask the user.\",",
+          "new": "\t\t\t\tdescription: \"要向用户提出的问题。\","
+        },
+        {
+          "label": "ask-user 定时参数 id 描述",
+          "old": "\t\t\t\t\t\t\tdescription: \"Stable id for this question; echoed in the answer.\"",
+          "new": "\t\t\t\t\t\t\tdescription: \"此问题的稳定 id；会在回答中原样返回。\""
+        },
+        {
+          "label": "ask-user 定时参数 question 描述",
+          "old": "\t\t\t\t\t\t\tdescription: \"The specific question to ask the user.\"",
+          "new": "\t\t\t\t\t\t\tdescription: \"要向用户提出的具体问题。\""
+        },
+        {
+          "label": "ask-user 定时参数 header 描述",
+          "old": "\t\t\t\t\t\t\tdescription: \"Optional short heading for the question, such as \\\"Confirm\\\" or \\\"Choose Mode\\\".\"",
+          "new": "\t\t\t\t\t\t\tdescription: \"问题的可选简短标题，例如 \\\"确认\\\" 或 \\\"选择模式\\\".\""
+        },
+        {
+          "label": "ask-user 定时参数 options 描述",
+          "old": "\t\t\t\t\t\t\tdescription: \"Optional choices to show the user. If you recommend one, put it first and append \\\"(Recommended)\\\" to that label.\",",
+          "new": "\t\t\t\t\t\t\tdescription: \"显示给用户的可选选项。如果你推荐其中一个，请把它放在第一位，并在该标签后追加 \\\"(推荐)\\\"。\","
+        },
+        {
+          "label": "ask-user 定时参数 label 描述",
+          "old": "\t\t\t\t\t\t\t\t\t\tdescription: \"Short user-facing option label.\"",
+          "new": "\t\t\t\t\t\t\t\t\t\tdescription: \"面向用户的简短选项标签。\""
+        },
+        {
+          "label": "ask-user 定时参数 option description",
+          "old": "\t\t\t\t\t\t\t\t\t\tdescription: \"One sentence explaining the tradeoff or impact.\"",
+          "new": "\t\t\t\t\t\t\t\t\t\tdescription: \"用一句话说明取舍或影响。\""
+        },
+        {
+          "label": "ask-user 定时参数 multi_select 描述",
+          "old": "\t\t\t\t\t\t\tdescription: \"Whether the user may select more than one option. Defaults to false.\"",
+          "new": "\t\t\t\t\t\t\tdescription: \"用户是否可以选择多个选项。默认为 false。\""
+        },
+        {
+          "label": "ask-user 定时参数 timeout 描述",
+          "old": "\t\t\t\tdescription: `Wait seconds for the entire batch (default ${defaultTimeout}); omit unless the user specifies a duration. Use -1 only when an answer is required before proceeding.`",
+          "new": "\t\t\t\tdescription: `等待整个批次的秒数（默认 ${defaultTimeout}）；除非用户指定时长，否则省略。仅在继续之前必须有答案时才使用 -1。`"
+        },
+        {
+          "label": "ask-user 输出 pending 描述",
+          "old": "\t\t\t\t\t\tdescription: \"True when the foreground wait expired before the user submitted an answer batch. The questions remain answerable; this is not a skipped answer.\"",
+          "new": "\t\t\t\t\t\tdescription: \"当前台等待在用户提交回答批次之前超时，则为 true。问题仍可回答；这不是被跳过的回答。\""
+        },
+        {
+          "label": "ask-user 输出 callId 描述",
+          "old": "\t\t\t\t\t\tdescription: \"Tool call whose unanswered questions remain pending.\"",
+          "new": "\t\t\t\t\t\tdescription: \"仍有未回答问题处于 pending 状态的工具调用。\""
+        },
+        {
+          "label": "ask-user 输出 message 描述",
+          "old": "\t\t\t\t\t\tdescription: \"How to continue while the questions stay answerable.\"",
+          "new": "\t\t\t\t\t\tdescription: \"在问题仍可回答时如何继续。\""
+        },
+        {
+          "label": "ask-user 输出 answers 描述",
+          "old": "\t\t\t\t\tdescription: \"Submitted answer batch with one item per question. A skipped question has empty selected and no custom; unlike pending, the user has completed the batch.\",",
+          "new": "\t\t\t\t\tdescription: \"已提交的回答批次，每个问题对应一项。被跳过的问题其 selected 为空且没有 custom；与 pending 不同，用户已经完成了该批次。\","
+        },
+        {
+          "label": "ask-user 输出 id 描述",
+          "old": "\t\t\t\t\t\t\t\tdescription: \"Stable question id echoed from the request.\"",
+          "new": "\t\t\t\t\t\t\t\tdescription: \"从请求中原样返回的稳定问题 id。\""
+        },
+        {
+          "label": "ask-user 输出 selected 描述",
+          "old": "\t\t\t\t\t\t\t\tdescription: \"Selected option labels. Empty with no custom means the user explicitly skipped this question.\"",
+          "new": "\t\t\t\t\t\t\t\tdescription: \"已选选项的标签。为空且没有 custom 表示用户明确跳过了此问题。\""
+        },
+        {
+          "label": "ask-user 输出 custom 描述",
+          "old": "\t\t\t\t\t\t\t\tdescription: \"Optional free-form answer; omitted for a skipped question.\"",
+          "new": "\t\t\t\t\t\t\t\tdescription: \"可选的自由格式回答；被跳过的问题会省略此字段。\""
+        },
+        {
+          "label": "ask-user 定时需要活跃代理错误",
+          "old": "\t\t\t\tif (exec.agent === void 0) throw new ToolContextUnavailableError(\"timed questions require a live agent\");",
+          "new": "\t\t\t\tif (exec.agent === void 0) throw new ToolContextUnavailableError(\"定时问题需要一个活跃的智能体\");"
+        },
+        {
+          "label": "ask-user 旧模式工具描述",
+          "old": "const description = \"Ask the user a concise question when you need confirmation, a choice, or missing information before proceeding. An answer item with empty selected and no custom means the user skipped that question: continue without it, do not ask it again, and do not treat the skip as permission.\";",
+          "new": "const description = \"当你需要确认、选择或缺失的信息才能继续时，向用户提出一个简洁的问题。若某个回答项的 selected 为空且没有 custom，表示用户跳过了该问题：不带该回答继续，不要再次询问，也不要把跳过视为许可。\";"
+        },
+        {
+          "label": "ask-user 旧参数 questions 描述",
+          "old": "\t\t\tdescription: \"Questions to ask the user before continuing.\",",
+          "new": "\t\t\tdescription: \"继续之前要向用户提出的问题。\","
+        },
+        {
+          "label": "ask-user 旧参数 id 描述",
+          "old": "\n\t\t\t\t\t\tdescription: \"Stable id for this question; echoed in the answer.\"",
+          "new": "\n\t\t\t\t\t\tdescription: \"此问题的稳定 id；会在回答中原样返回。\""
+        },
+        {
+          "label": "ask-user 旧参数 question 描述",
+          "old": "\n\t\t\t\t\t\tdescription: \"The specific question to ask the user.\"",
+          "new": "\n\t\t\t\t\t\tdescription: \"要向用户提出的具体问题。\""
+        },
+        {
+          "label": "ask-user 旧参数 header 描述",
+          "old": "\n\t\t\t\t\t\tdescription: \"Optional short heading for the question, such as \\\"Confirm\\\" or \\\"Choose Mode\\\".\"",
+          "new": "\n\t\t\t\t\t\tdescription: \"问题的可选简短标题，例如 \\\"确认\\\" 或 \\\"选择模式\\\".\""
+        },
+        {
+          "label": "ask-user 旧参数 options 描述",
+          "old": "\n\t\t\t\t\t\tdescription: \"Optional choices to show the user. If you recommend one, put it first and append \\\"(Recommended)\\\" to that label.\",",
+          "new": "\n\t\t\t\t\t\tdescription: \"显示给用户的可选选项。如果你推荐其中一个，请把它放在第一位，并在该标签后追加 \\\"(推荐)\\\"。\","
+        },
+        {
+          "label": "ask-user 旧参数 label 描述",
+          "old": "\n\t\t\t\t\t\t\t\t\tdescription: \"Short user-facing option label.\"",
+          "new": "\n\t\t\t\t\t\t\t\t\tdescription: \"面向用户的简短选项标签。\""
+        },
+        {
+          "label": "ask-user 旧参数 option description",
+          "old": "\n\t\t\t\t\t\t\t\t\tdescription: \"One sentence explaining the tradeoff or impact.\"",
+          "new": "\n\t\t\t\t\t\t\t\t\tdescription: \"用一句话说明取舍或影响。\""
+        },
+        {
+          "label": "ask-user 旧参数 multi_select 描述",
+          "old": "\n\t\t\t\t\t\tdescription: \"Whether the user may select more than one option. Defaults to false.\"",
+          "new": "\n\t\t\t\t\t\tdescription: \"用户是否可以选择多个选项。默认为 false。\""
+        }
+      ]
+    },
+    {
+      "location": "asar",
+      "path": "dsh/node_modules/@deepseek-ai/dsh-tool-pwsh-persistent/lib/index.js",
+      "label": "pwsh 持久工具（官方）",
+      "category": "tool-info",
+      "patches": [
+        {
+          "label": "pwsh 截断提示",
+          "old": "const TRUNCATED_MESSAGE = \"<response clipped><NOTE>To save on context only part of this file has been shown to you. You should retry this tool after you have searched inside the file with Select-String in order to find the line numbers of what you are looking for.</NOTE>\";",
+          "new": "const TRUNCATED_MESSAGE = \"<response clipped><NOTE>为节省上下文，这里只向你显示了该文件的一部分。你应当先用 Select-String 在文件内搜索，找到所需内容的行号，再重试此工具。</NOTE>\";"
+        },
+        {
+          "label": "pwsh 输出开头丢失提示",
+          "old": "const LOST_PREFIX_MESSAGE = \"<response clipped><NOTE>The beginning of this command output was dropped by the terminal scrollback limit. The following text is the earliest retained output.</NOTE>\\n\";",
+          "new": "const LOST_PREFIX_MESSAGE = \"<response clipped><NOTE>此命令输出的开头已被终端回滚缓冲区上限丢弃。以下文本是最早保留的输出。</NOTE>\\n\";"
+        },
+        {
+          "label": "pwsh 重置提示",
+          "old": "const SHELL_RESET_MESSAGE = \"The persistent pwsh shell was reset; the next pwsh call starts from the workspace with a fresh current directory and environment.\";",
+          "new": "const SHELL_RESET_MESSAGE = \"持久 pwsh shell 已重置；下一次 pwsh 调用将从工作区开始，并使用全新的当前目录和环境。\";"
+        },
+        {
+          "label": "pwsh 默认工具描述",
+          "old": "const DEFAULT_DESCRIPTION = \"Run commands in a persistent PowerShell shell. State, including the current directory and exported environment variables, persists across calls for this agent.\";",
+          "new": "const DEFAULT_DESCRIPTION = \"在持久 PowerShell shell 中运行命令。状态（包括当前目录和已导出的环境变量）会在此智能体的多次调用之间保持。\";"
+        },
+        {
+          "label": "pwsh 参数 command 描述",
+          "old": "\t\t\tdescription: \"The PowerShell command to run. Relative path is preferred in the command.\"",
+          "new": "\t\t\tdescription: \"要运行的 PowerShell 命令。命令中优先使用相对路径。\""
+        },
+        {
+          "label": "pwsh 命令为空错误",
+          "old": "\t\t\tif (args.command.trim().length === 0) throw new ToolArgsError([\"command must be a non-empty string\"]);",
+          "new": "\t\t\tif (args.command.trim().length === 0) throw new ToolArgsError([\"command 必须是非空字符串\"]);"
+        },
+        {
+          "label": "pwsh 需要会话错误",
+          "old": "\t\t\tif (owner === void 0) throw new ToolContextUnavailableError(\"pwsh requires an owning agent session\");",
+          "new": "\t\t\tif (owner === void 0) throw new ToolContextUnavailableError(\"pwsh 需要一个归属它的智能体会话\");"
+        },
+        {
+          "label": "pwsh 超时文本",
+          "old": "\t\t\t\t\t`Your command timed out after ${Math.round(timedOut.timeoutMs / 1e3)} seconds or experienced an OOM error. Below is partial output:`,",
+          "new": "\t\t\t\t\t`你的命令在 ${Math.round(timedOut.timeoutMs / 1e3)} 秒后超时，或发生了内存不足（OOM）错误。以下是部分输出：`,"
+        }
+      ]
+    },
+    {
+      "location": "asar",
+      "path": "dsh/node_modules/@deepseek-ai/dsh-skill-filesystem/lib/index.js",
+      "label": "技能文件系统发现提示（官方）",
+      "category": "skill-guide",
+      "patches": [
+        {
+          "label": "skill 发现超过单位上限",
+          "old": "\t\t\t\t\trootError = `cannot read \"${entry.locatorPath}\": skill discovery response exceeds the ${maxUnits}-unit limit`;",
+          "new": "\t\t\t\t\trootError = `无法读取 \"${entry.locatorPath}\"：技能发现响应超过了 ${maxUnits} 单位的限制`;"
+        },
+        {
+          "label": "skill 文件超过字节上限",
+          "old": "\t\t\t\t\t\trootError = `cannot read \"${locatorPath}\": ${info.size} bytes exceeds the ${remainingUnits}-byte limit`;",
+          "new": "\t\t\t\t\t\trootError = `无法读取 \"${locatorPath}\"：${info.size} 字节超过了 ${remainingUnits} 字节的限制`;"
+        },
+        {
+          "label": "skill 文本读取警告",
+          "old": "\t\t\t\t\t\tconst warningMessage = `failed to read text file at ${target.displayPath}: ${messageOf(error)}`;",
+          "new": "\t\t\t\t\t\tconst warningMessage = `读取文本文件失败 ${target.displayPath}：${messageOf(error)}`;"
+        },
+        {
+          "label": "skill 执行主机不可用",
+          "old": "\treturn `execution host \"${host}\" is unavailable: no execution host registry is loaded`;",
+          "new": "\treturn `执行主机 \"${host}\" 不可用：未加载执行主机注册表`;"
+        },
+        {
+          "label": "skill 读取技能文件失败",
+          "old": "\t\tthrow new SkillError(`failed to read skill file ${path}: ${errorMessage(error)}`, \"SKILL_READ_FAILED\", { cause: error });",
+          "new": "\t\tthrow new SkillError(`读取技能文件失败 ${path}：${errorMessage(error)}`, \"SKILL_READ_FAILED\", { cause: error });"
+        },
+        {
+          "label": "skill 文本读取错误文本",
+          "old": "\treturn `failed to read text file at ${target.displayPath}: ${errorMessage(error)}`;",
+          "new": "\treturn `读取文本文件失败 ${target.displayPath}：${errorMessage(error)}`;"
+        }
+      ]
+    }
+  ]
+}

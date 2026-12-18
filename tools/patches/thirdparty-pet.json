@@ -1,0 +1,130 @@
+{
+  "files": [
+    {
+      "location": "profile",
+      "path": "node_modules/dsh-pet/lib/node-BUxc_9IN.js",
+      "label": "dsh-pet 工具说明（第三方）",
+      "category": "dynamic-context",
+      "patches": [
+        {
+          "label": "bash 工具说明",
+          "old": "\"Run a bash command in a persistent shell. State (cwd, env vars) persists across calls.\"",
+          "new": "\"在持久 shell 中运行 bash 命令。状态（cwd、环境变量）在多次调用之间保持。\""
+        },
+        {
+          "label": "bash 参数 command 说明",
+          "old": "\"The command to run\"",
+          "new": "\"要运行的命令\""
+        },
+        {
+          "label": "bash 参数 restart 说明",
+          "old": "\"Restart the persistent shell before running\"",
+          "new": "\"运行前重启持久 shell\""
+        },
+        {
+          "label": "bash 参数 timeout_ms 说明",
+          "old": "\"Per-call timeout in milliseconds\"",
+          "new": "\"每次调用的超时时间（毫秒）\""
+        },
+        {
+          "label": "read 工具说明",
+          "old": "\"Read a UTF-8 text file relative to the workdir.\"",
+          "new": "\"读取相对于工作目录的 UTF-8 文本文件。\""
+        },
+        {
+          "label": "read 参数 view_range 说明",
+          "old": "\"[start_line, end_line] 1-indexed inclusive\"",
+          "new": "\"[start_line, end_line] 从 1 开始计数、两端包含\""
+        },
+        {
+          "label": "write 工具说明",
+          "old": "\"Write a UTF-8 text file relative to the workdir, creating parent directories as needed.\"",
+          "new": "\"写入相对于工作目录的 UTF-8 文本文件，按需创建父目录。\""
+        },
+        {
+          "label": "edit 工具说明",
+          "old": "\"Replace old_string with new_string in a file. old_string must be unique unless replace_all.\"",
+          "new": "\"在文件中用 new_string 替换 old_string。除非使用 replace_all，否则 old_string 必须唯一。\""
+        },
+        {
+          "label": "glob 工具说明",
+          "old": "\"Match files under the workdir against a glob pattern. Results are mtime-sorted, newest first.\"",
+          "new": "\"按 glob 模式匹配工作目录下的文件。结果按修改时间（mtime）排序，最新在前。\""
+        },
+        {
+          "label": "glob 参数 path 说明",
+          "old": "\"Directory to search in. Defaults to the workdir.\"",
+          "new": "\"要搜索的目录。默认为工作目录。\""
+        },
+        {
+          "label": "grep 工具说明",
+          "old": "\"Search file contents for a regex. Uses ripgrep if available, otherwise a built-in walker.\"",
+          "new": "\"在文件内容中搜索正则表达式。如果可用则使用 ripgrep，否则使用内置遍历器。\""
+        }
+      ]
+    },
+    {
+      "location": "profile",
+      "path": "node_modules/dsh-pet/lib/node-BxVPbfYS.js",
+      "label": "dsh-pet 工具说明（第三方）",
+      "category": "dynamic-context",
+      "patches": [
+        {
+          "label": "bash 工具说明",
+          "old": "\"Run a bash command in a persistent shell. State (cwd, env vars) persists across calls.\"",
+          "new": "\"在持久 shell 中运行 bash 命令。状态（cwd、环境变量）在多次调用之间保持。\""
+        },
+        {
+          "label": "bash 参数 command 说明",
+          "old": "\"The command to run\"",
+          "new": "\"要运行的命令\""
+        },
+        {
+          "label": "bash 参数 restart 说明",
+          "old": "\"Restart the persistent shell before running\"",
+          "new": "\"运行前重启持久 shell\""
+        },
+        {
+          "label": "bash 参数 timeout_ms 说明",
+          "old": "\"Per-call timeout in milliseconds\"",
+          "new": "\"每次调用的超时时间（毫秒）\""
+        },
+        {
+          "label": "read 工具说明",
+          "old": "\"Read a UTF-8 text file relative to the workdir.\"",
+          "new": "\"读取相对于工作目录的 UTF-8 文本文件。\""
+        },
+        {
+          "label": "read 参数 view_range 说明",
+          "old": "\"[start_line, end_line] 1-indexed inclusive\"",
+          "new": "\"[start_line, end_line] 从 1 开始计数、两端包含\""
+        },
+        {
+          "label": "write 工具说明",
+          "old": "\"Write a UTF-8 text file relative to the workdir, creating parent directories as needed.\"",
+          "new": "\"写入相对于工作目录的 UTF-8 文本文件，按需创建父目录。\""
+        },
+        {
+          "label": "edit 工具说明",
+          "old": "\"Replace old_string with new_string in a file. old_string must be unique unless replace_all.\"",
+          "new": "\"在文件中用 new_string 替换 old_string。除非使用 replace_all，否则 old_string 必须唯一。\""
+        },
+        {
+          "label": "glob 工具说明",
+          "old": "\"Match files under the workdir against a glob pattern. Results are mtime-sorted, newest first.\"",
+          "new": "\"按 glob 模式匹配工作目录下的文件。结果按修改时间（mtime）排序，最新在前。\""
+        },
+        {
+          "label": "glob 参数 path 说明",
+          "old": "\"Directory to search in. Defaults to the workdir.\"",
+          "new": "\"要搜索的目录。默认为工作目录。\""
+        },
+        {
+          "label": "grep 工具说明",
+          "old": "\"Search file contents for a regex. Uses ripgrep if available, otherwise a built-in walker.\"",
+          "new": "\"在文件内容中搜索正则表达式。如果可用则使用 ripgrep，否则使用内置遍历器。\""
+        }
+      ]
+    }
+  ]
+}

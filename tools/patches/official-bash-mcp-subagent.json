@@ -1,0 +1,750 @@
+{
+  "files": [
+    {
+      "location": "asar",
+      "path": "dsh/node_modules/@deepseek-ai/dsh-tool-bash/lib/index.js",
+      "label": "bash 工具（官方）",
+      "category": "tool-info",
+      "patches": [
+        {
+          "label": "bash systemPrompt 指引",
+          "old": "\t\ttext: \"Check the [exit code: N] marker on every bash result; investigate failures before moving on.\",",
+          "new": "\t\ttext: \"检查每个 bash 结果上的 [exit code: N] 标记；在继续之前先调查失败原因。\","
+        },
+        {
+          "label": "bash systemPrompt retirement",
+          "old": "\t\tretirement: \"The bash tool is no longer available. Its guidance no longer applies.\"",
+          "new": "\t\tretirement: \"bash 工具已不再可用，其指引不再适用。\""
+        },
+        {
+          "label": "bash 工具描述",
+          "old": "\treturn `Execute a bash command (\\`bash -c\\`) and return its stdout/stderr. Each call runs in a fresh shell; pass \\`workdir\\` instead of using \\`cd\\`. Managed \\`$${DSH_ENV_PREFIX}*\\` variables expose current harness environment facts. Long output is truncated to its tail; the full output is saved to a file whose path is reported when available. Provide \\`description\\` before \\`command\\` in the arguments. Before any delete or move, verify that the resolved absolute target path is the intended one; never run it against a computed path you have not checked. An unset variable expands to an empty string, so guard variables in such paths with \\`\\${VAR:?}\\`. Commands may run under a file sandbox; a blocked file operation is reported as \\`[sandbox: file access denied under <mode> mode]\\`, a policy denial: do not retry another way.`;",
+          "new": "\treturn `执行一条 bash 命令（\\`bash -c\\`）并返回其 stdout/stderr。每次调用都在全新的 shell 中运行；请传入 \\`workdir\\`，而不是使用 \\`cd\\`。托管的 \\`$${DSH_ENV_PREFIX}*\\` 变量会暴露当前 harness 环境信息。较长的输出会被截断为尾部；完整输出会保存到文件，并在可用时报告该文件路径。请在参数中先提供 \\`description\\`，再提供 \\`command\\`。在执行任何删除或移动之前，请确认解析出的绝对目标路径就是预期路径；绝不要对未经检查的计算路径执行该操作。未设置的变量会展开为空字符串，因此请用 \\`\\${VAR:?}\\` 保护此类路径中的变量。命令可能在文件沙箱下运行；被阻止的文件操作会报告为 \\`[sandbox: file access denied under <mode> mode]\\`，这是策略拒绝：不要换其他方式重试。`;"
+        },
+        {
+          "label": "description 参数描述",
+          "old": "\t\t\t\t\tdescription: \"Clear, concise description of what this command does in active voice, 5-10 words (shown in the UI). Examples: \\\"ls\\\" → \\\"List files in current directory\\\"; \\\"git status\\\" → \\\"Show working tree status\\\"; \\\"npm install\\\" → \\\"Install package dependencies\\\".\"",
+          "new": "\t\t\t\t\tdescription: \"用主动语态清晰简洁地描述这条命令做什么，5-10 个词（显示在界面中）。示例：\\\"ls\\\" → \\\"列出当前目录中的文件\\\"; \\\"git status\\\" → \\\"显示工作树状态\\\"; \\\"npm install\\\" → \\\"安装包依赖\\\".\""
+        },
+        {
+          "label": "command 参数描述",
+          "old": "\t\t\t\t\tdescription: \"The bash command to execute.\"",
+          "new": "\t\t\t\t\tdescription: \"要执行的 bash 命令。\""
+        },
+        {
+          "label": "timeoutMs 参数描述",
+          "old": "\t\t\t\t\tdescription: promote ? \"Timeout in milliseconds. The executor applies its configured default and cap; on expiry the command moves to the background as a job instead of being killed.\" : \"Timeout in milliseconds. The executor applies its configured default and cap, and kills the command on expiry.\"",
+          "new": "\t\t\t\t\tdescription: promote ? \"超时时间（毫秒）。执行器会应用其配置的默认值和上限；到期时命令会作为后台任务转入后台，而不是被终止。\" : \"超时时间（毫秒）。执行器会应用其配置的默认值和上限，并在到期时终止该命令。\""
+        },
+        {
+          "label": "workdir 参数描述",
+          "old": "\t\t\t\t\tdescription: \"Working directory for this command. Defaults to the session workspace; a relative path is resolved against it.\"",
+          "new": "\t\t\t\t\tdescription: \"此命令的工作目录。默认为会话工作区；相对路径会相对于它解析。\""
+        },
+        {
+          "label": "run_in_background 参数描述",
+          "old": "\t\t\t\t\tdescription: \"Run in the background and return a job id immediately (collect with job_output, stop with job_kill). No timeout applies.\"",
+          "new": "\t\t\t\t\tdescription: \"在后台运行并立即返回一个任务 id（用 job_output 收集输出，用 job_kill 停止）。不适用超时。\""
+        },
+        {
+          "label": "justification 参数描述",
+          "old": "\t\t\t\t\t\tdescription: \"Required with sandbox_permissions: one sentence for the user explaining why this exact command needs the wider access. Use the language of the user’s current request.\"",
+          "new": "\t\t\t\t\t\tdescription: \"与 sandbox_permissions 一起使用时必填：用一句话向用户解释为什么这一确切命令需要更宽的访问权限。请使用用户当前请求所用的语言。\""
+        }
+      ]
+    },
+    {
+      "location": "asar",
+      "path": "dsh/node_modules/@deepseek-ai/dsh-tool-bash-persistent/lib/index.js",
+      "label": "bash 持久工具（官方）",
+      "category": "tool-info",
+      "patches": [
+        {
+          "label": "截断提示",
+          "old": "const TRUNCATED_MESSAGE = \"<response clipped><NOTE>To save on context only part of this file has been shown to you. You should retry this tool after you have searched inside the file with `grep -n` in order to find the line numbers of what you are looking for.</NOTE>\";",
+          "new": "const TRUNCATED_MESSAGE = \"<response clipped><NOTE>为节省上下文，这里只向你展示了该文件的一部分。请先用 `grep -n` 在文件中搜索并找到你所需内容的行号，然后再重试此工具。</NOTE>\";"
+        },
+        {
+          "label": "前缀丢失提示",
+          "old": "const LOST_PREFIX_MESSAGE = \"<response clipped><NOTE>The beginning of this command output was dropped by the terminal scrollback limit. The following text is the earliest retained output.</NOTE>\\n\";",
+          "new": "const LOST_PREFIX_MESSAGE = \"<response clipped><NOTE>该命令输出的开头部分已被终端回滚缓冲区上限丢弃。以下文本是最早保留下来的输出。</NOTE>\\n\";"
+        },
+        {
+          "label": "shell 重置提示",
+          "old": "const SHELL_RESET_MESSAGE = \"The persistent bash shell was reset; the next bash call starts from the workspace with a fresh current directory and environment.\";",
+          "new": "const SHELL_RESET_MESSAGE = \"持久 bash shell 已重置；下一次 bash 调用将从工作区开始，拥有全新的当前目录和环境。\";"
+        },
+        {
+          "label": "超时状态标记",
+          "old": "const TIMEOUT_STATUS_MARKER = \"[Command timed out or OOM]\";",
+          "new": "const TIMEOUT_STATUS_MARKER = \"[命令超时或内存不足]\";"
+        },
+        {
+          "label": "默认工具描述",
+          "old": "const DEFAULT_DESCRIPTION = \"Run commands in a persistent bash shell. State, including the current directory and exported environment variables, persists across calls for this agent.\";",
+          "new": "const DEFAULT_DESCRIPTION = \"在持久 bash shell 中运行命令。包括当前目录和已导出的环境变量在内的状态会在该智能体的一系列调用之间保留。\";"
+        },
+        {
+          "label": "退出码标记",
+          "old": "\treturn appendStatusMarker(output.incomplete && output.text.length > 0 ? LOST_PREFIX_MESSAGE + rendered : rendered, output.exitCode !== void 0 ? `[Command finished with exit code ${output.exitCode}]` : void 0);",
+          "new": "\treturn appendStatusMarker(output.incomplete && output.text.length > 0 ? LOST_PREFIX_MESSAGE + rendered : rendered, output.exitCode !== void 0 ? `[命令结束，退出码 ${output.exitCode}]` : void 0);"
+        },
+        {
+          "label": "shell 退出标记",
+          "old": "\treturn appendStatusMarker(content, signal !== null ? `[shell killed by signal: ${signal}]` : exitCode !== null ? `[shell exited: code ${exitCode}]` : \"[shell exited]\");",
+          "new": "\treturn appendStatusMarker(content, signal !== null ? `[shell 被信号终止：${signal}]` : exitCode !== null ? `[shell 已退出：代码 ${exitCode}]` : \"[shell 已退出]\");"
+        },
+        {
+          "label": "命令超时说明",
+          "old": "\t\t\t\t\t`Your command timed out after ${Math.round(timedOut.timeoutMs / 1e3)} seconds or experienced an OOM error. Below is partial output:`,",
+          "new": "\t\t\t\t\t`你的命令在 ${Math.round(timedOut.timeoutMs / 1e3)} 秒后超时，或遇到了内存不足（OOM）错误。以下为部分输出：`,"
+        },
+        {
+          "label": "command 参数描述",
+          "old": "\t\t\tdescription: \"The bash command to run. Relative path is preferred in the command.\"",
+          "new": "\t\t\tdescription: \"要运行的 bash 命令。命令中优先使用相对路径。\""
+        },
+        {
+          "label": "command 校验错误",
+          "old": "\t\t\tif (args.command.trim().length === 0) throw new ToolArgsError([\"command must be a non-empty string\"]);",
+          "new": "\t\t\tif (args.command.trim().length === 0) throw new ToolArgsError([\"command 必须是非空字符串\"]);"
+        },
+        {
+          "label": "缺少智能体会话错误",
+          "old": "\t\t\tif (owner === void 0) throw new ToolContextUnavailableError(\"bash requires an owning agent session\");",
+          "new": "\t\t\tif (owner === void 0) throw new ToolContextUnavailableError(\"bash 需要有一个所属的智能体会话\");"
+        }
+      ]
+    },
+    {
+      "location": "asar",
+      "path": "dsh/node_modules/@deepseek-ai/dsh-mcp-client/lib/index.js",
+      "label": "MCP 客户端（官方）",
+      "category": "dynamic-context",
+      "patches": [
+        {
+          "label": "MCP 请求失败文本",
+          "old": "\tconst message = `MCP ${operation} failed: ${detail}`;",
+          "new": "\tconst message = `MCP ${operation} 失败：${detail}`;"
+        },
+        {
+          "label": "会话过期（未执行）",
+          "old": "const SESSION_EXPIRED_NOT_RUN = \"MCP server session expired; this call was not run. A new call may succeed after the client reconnects. State the server kept for the expired session may be lost.\";",
+          "new": "const SESSION_EXPIRED_NOT_RUN = \"MCP 服务器会话已过期；本次调用未执行。客户端重新连接后，新的调用可能会成功。服务器为该过期会话保留的状态可能已丢失。\";"
+        },
+        {
+          "label": "无效 MCP 结果错误",
+          "old": "\t\t\tconst message = `Tool \"${tool.name}\" returned an invalid MCP result: ${reason}`;",
+          "new": "\t\t\tconst message = `工具 \"${tool.name}\" 返回了无效的 MCP 结果：${reason}`;"
+        },
+        {
+          "label": "服务器已断开连接错误",
+          "old": "\t\t\tif (opts.signal.aborted) throw new McpToolError(`mcp-client(${opts.serverName}): server is disconnected`, \"MCP_SERVER_UNAVAILABLE\");",
+          "new": "\t\t\tif (opts.signal.aborted) throw new McpToolError(`mcp-client(${opts.serverName}): 服务器已断开连接`, \"MCP_SERVER_UNAVAILABLE\");"
+        },
+        {
+          "label": "工具调用失败操作名",
+          "old": "\t\t\t\tthrow opts.recovery?.refusal(error) ?? mcpRequestError(error, `tool \"${tool.name}\"`, opts.redact);",
+          "new": "\t\t\t\tthrow opts.recovery?.refusal(error) ?? mcpRequestError(error, `工具 \"${tool.name}\"`, opts.redact);"
+        },
+        {
+          "label": "输出内容 schema 描述",
+          "old": "\t\t\t\t\tdescription: \"MCP content blocks in order. An image block is an Image when the program can read it; otherwise it is the raw MCP block.\"",
+          "new": "\t\t\t\t\tdescription: \"按顺序排列的 MCP 内容块。当程序能够读取图片块时，该块是一个 Image；否则为原始 MCP 块。\""
+        },
+        {
+          "label": "不支持任务式执行错误",
+          "old": "\t\tif (taskRequired) throw new McpToolError(`Tool \"${rawName}\" requires task-based execution, which this bridge does not support`, \"MCP_UNSUPPORTED_TASK_EXECUTION\");",
+          "new": "\t\tif (taskRequired) throw new McpToolError(`工具 \"${rawName}\" 需要基于任务的执行方式，而此桥接层不支持该方式`, \"MCP_UNSUPPORTED_TASK_EXECUTION\");"
+        },
+        {
+          "label": "无效 MCP 结果错误（执行器）",
+          "old": "\t\tif (parsed.issues !== void 0) throw new McpToolError(`Tool \"${rawName}\" returned an invalid MCP result: ${parsed.issues.map((issue) => issue.message).join(\"; \")}`, \"MCP_INVALID_RESULT\");",
+          "new": "\t\tif (parsed.issues !== void 0) throw new McpToolError(`工具 \"${rawName}\" 返回了无效的 MCP 结果：${parsed.issues.map((issue) => issue.message).join(\"; \")}`, \"MCP_INVALID_RESULT\");"
+        },
+        {
+          "label": "媒体类型错误",
+          "old": "\tif (!isImageMediaType(block.mimeType)) throw new Error(\"the declared media type is not PNG, JPEG, WebP, or GIF\");",
+          "new": "\tif (!isImageMediaType(block.mimeType)) throw new Error(\"声明的媒体类型不是 PNG、JPEG、WebP 或 GIF\");"
+        },
+        {
+          "label": "base64 错误 1",
+          "old": "\tif (!CANONICAL_BASE64.test(block.data)) throw new Error(\"the image data is not canonical base64\");",
+          "new": "\tif (!CANONICAL_BASE64.test(block.data)) throw new Error(\"图片数据不是规范的 base64\");"
+        },
+        {
+          "label": "base64 错误 2",
+          "old": "\tif (data.toString(\"base64\") !== block.data) throw new Error(\"the image data is not canonical base64\");",
+          "new": "\tif (data.toString(\"base64\") !== block.data) throw new Error(\"图片数据不是规范的 base64\");"
+        },
+        {
+          "label": "未挂载附件存储错误",
+          "old": "\tif (attachments === void 0) throw new Error(\"no attachment store is mounted\");",
+          "new": "\tif (attachments === void 0) throw new Error(\"未挂载附件存储\");"
+        },
+        {
+          "label": "模型路由解析错误",
+          "old": "\tif (provider === void 0 || model === void 0 || llm === void 0) throw new Error(\"the current model route could not be resolved\");",
+          "new": "\tif (provider === void 0 || model === void 0 || llm === void 0) throw new Error(\"无法解析当前模型路由\");"
+        },
+        {
+          "label": "模型路由验证错误",
+          "old": "\t\tthrow new Error(\"the current model route could not be verified\");",
+          "new": "\t\tthrow new Error(\"无法验证当前模型路由\");"
+        },
+        {
+          "label": "模型未声明图片输入错误",
+          "old": "\tif (info.inputModalities === void 0 || !info.inputModalities.includes(\"image\")) throw new Error(`model \"${model}\" does not declare image input`);",
+          "new": "\tif (info.inputModalities === void 0 || !info.inputModalities.includes(\"image\")) throw new Error(`模型 \"${model}\" 未声明支持图片输入`);"
+        },
+        {
+          "label": "图片存储前取消错误",
+          "old": "\tif (exec.signal.aborted) throw new Error(\"the tool call was canceled before image storage\");",
+          "new": "\tif (exec.signal.aborted) throw new Error(\"工具调用在图片存储之前被取消\");"
+        },
+        {
+          "label": "图片不可用诊断",
+          "old": "\treturn `[image unavailable: ${block.mimeType ?? \"unknown media type\"}; ${reason}; raw image data remains available to programmatic callers]`;",
+          "new": "\treturn `[图片不可用：${block.mimeType ?? \"未知媒体类型\"}；${reason}；原始图片数据仍可供程序化调用方使用]`;"
+        },
+        {
+          "label": "同结果另一图片无效",
+          "old": "\t\ttext: imageDiagnostic(block, validationErrors.get(index) ?? \"another image in the same result was invalid\")",
+          "new": "\t\ttext: imageDiagnostic(block, validationErrors.get(index) ?? \"同一结果中的另一张图片无效\")"
+        },
+        {
+          "label": "图片存储拒绝原因",
+          "old": "\t\tconst reason = isImageAdmissionError(error) ? `image admission rejected the result: ${error.message}` : \"durable image storage rejected the result\";",
+          "new": "\t\tconst reason = isImageAdmissionError(error) ? `图片准入拒绝了该结果：${error.message}` : \"持久化图片存储拒绝了该结果\";"
+        },
+        {
+          "label": "图片未准入模型上下文诊断",
+          "old": "\ttext: imageDiagnostic(block, \"this result was not admitted to durable model context\")",
+          "new": "\ttext: imageDiagnostic(block, \"该结果未被准入持久化模型上下文\")"
+        },
+        {
+          "label": "不支持的内容块",
+          "old": "\t\t\ttext.push(\"[unsupported MCP content block: expected an object]\");",
+          "new": "\t\t\ttext.push(\"[不支持的 MCP 内容块：应为对象]\");"
+        },
+        {
+          "label": "资源链接缺失",
+          "old": "\t\t\t\tif (block.name === void 0 || block.uri === void 0) text.push(\"[resource link unavailable: the MCP block is missing its name or URI]\");",
+          "new": "\t\t\t\tif (block.name === void 0 || block.uri === void 0) text.push(\"[资源链接不可用：该 MCP 块缺少名称或 URI]\");"
+        },
+        {
+          "label": "资源链接展示",
+          "old": "\t\t\t\telse text.push(`Resource link: ${block.name} (${block.uri})`);",
+          "new": "\t\t\t\telse text.push(`资源链接：${block.name} (${block.uri})`);"
+        },
+        {
+          "label": "不支持的音频结果",
+          "old": "\t\t\t\ttext.push(`[audio result unsupported: ${block.mimeType ?? \"unknown media type\"}; raw audio data remains available to programmatic callers]`);",
+          "new": "\t\t\t\ttext.push(`[不支持音频结果：${block.mimeType ?? \"未知媒体类型\"}；原始音频数据仍可供程序化调用方使用]`);"
+        },
+        {
+          "label": "不支持的内嵌资源",
+          "old": "\t\t\t\ttext.push(\"[embedded resource unsupported; raw resource data remains available to programmatic callers]\");",
+          "new": "\t\t\t\ttext.push(\"[不支持内嵌资源；原始资源数据仍可供程序化调用方使用]\");"
+        },
+        {
+          "label": "不支持的内容类型",
+          "old": "\t\t\tdefault: text.push(`[unsupported MCP content type: ${block.type}]`);",
+          "new": "\t\t\tdefault: text.push(`[不支持的 MCP 内容类型：${block.type}]`);"
+        },
+        {
+          "label": "无模型可见内容提示",
+          "old": "\t\ttext: `(${toolName} returned no model-visible content)`",
+          "new": "\t\ttext: `（${toolName} 未返回模型可见内容）`"
+        },
+        {
+          "label": "loader 工具描述",
+          "old": "\t\t\tdescription: `Add tools from MCP server ${serverName} to your tool list. The system prompt lists them under \"On-demand tools from MCP server ${serverName}\".`,",
+          "new": "\t\t\tdescription: `将 MCP 服务器 ${serverName} 的工具添加到你的工具列表。系统提示词会在 \"来自 MCP 服务器 ${serverName} 的按需工具\" 下列出这些工具。`,"
+        },
+        {
+          "label": "loader tools 参数描述",
+          "old": "\t\t\t\tdescription: \"Tool names exactly as that list shows them.\"",
+          "new": "\t\t\t\tdescription: \"与该列表所示名称完全一致的工具名。\""
+        },
+        {
+          "label": "按需工具目录标题",
+          "old": "\t\t\t`### On-demand tools from MCP server ${this.serverName}`,",
+          "new": "\t\t\t`### 来自 MCP 服务器 ${this.serverName} 的按需工具`,"
+        },
+        {
+          "label": "按需工具目录说明",
+          "old": "\t\t\t`These tools are not in your tool list. Before calling one, load it with ${this.name}.`,",
+          "new": "\t\t\t`这些工具不在你的工具列表中。调用其中任意一个之前，请先用 ${this.name} 加载它。`,"
+        },
+        {
+          "label": "loader 缺少智能体错误",
+          "old": "\t\tif (agent === void 0) throw new Error(`${this.name} requires an agent`);",
+          "new": "\t\tif (agent === void 0) throw new Error(`${this.name} 需要一个智能体`);"
+        },
+        {
+          "label": "loader 缺少工具名错误",
+          "old": "\t\tif (requested.length === 0) throw new Error(`${this.name} requires at least one tool name`);",
+          "new": "\t\tif (requested.length === 0) throw new Error(`${this.name} 至少需要一个工具名称`);"
+        },
+        {
+          "label": "loader 未知工具错误",
+          "old": "\t\tif (unknown.length > 0) throw new Error(`MCP server ${this.serverName} does not offer ${unknown.map((name) => `\"${name}\"`).join(\", \")}; use names from its on-demand tool list`);",
+          "new": "\t\tif (unknown.length > 0) throw new Error(`MCP 服务器 ${this.serverName} 不提供 ${unknown.map((name) => `\"${name}\"`).join(\", \")}；请使用其按需工具列表中的名称`);"
+        },
+        {
+          "label": "加载结果提示",
+          "old": "\t\treturn [...loaded.length > 0 ? [`Loaded: ${loaded.join(\", \")}.`] : [], ...present.length > 0 ? [`Already loaded: ${present.join(\", \")}.`] : []].join(\"\\n\");",
+          "new": "\t\treturn [...loaded.length > 0 ? [`已加载：${loaded.join(\", \")}。`] : [], ...present.length > 0 ? [`已加载过：${present.join(\", \")}。`] : []].join(\"\\n\");"
+        },
+        {
+          "label": "会话过期（无结果）",
+          "old": "const SESSION_EXPIRED = \"MCP server session expired; this call returned no result and may not have run. A new call may succeed after the client reconnects. State the server kept for the expired session may be lost.\";",
+          "new": "const SESSION_EXPIRED = \"MCP 服务器会话已过期；本次调用未返回结果，且可能并未执行。客户端重新连接后，新的调用可能会成功。服务器为该过期会话保留的状态可能已丢失。\";"
+        },
+        {
+          "label": "服务器已断开连接（资源）",
+          "old": "\t\t\tif (record?.connectedAt === void 0) throw new McpToolError(`${label}: server is disconnected`, \"MCP_SERVER_UNAVAILABLE\");",
+          "new": "\t\t\tif (record?.connectedAt === void 0) throw new McpToolError(`${label}: 服务器已断开连接`, \"MCP_SERVER_UNAVAILABLE\");"
+        },
+        {
+          "label": "MCP 旧说明失效声明",
+          "old": "\t\tconst superseded = `The earlier instructions supplied by MCP server ${JSON.stringify(server)} no longer apply.`;",
+          "new": "\t\tconst superseded = `MCP 服务器 ${JSON.stringify(server)} 先前提供的说明不再适用。`;"
+        }
+      ]
+    },
+    {
+      "location": "asar",
+      "path": "dsh/node_modules/@deepseek-ai/dsh-mcp-client/lib/types/tool-loading.js",
+      "label": "MCP 按需工具加载（官方）",
+      "category": "tool-info",
+      "patches": [
+        {
+          "label": "loader 工具描述",
+          "old": "            description: `Add tools from MCP server ${serverName} to your tool list. The system prompt lists them under \"On-demand tools from MCP server ${serverName}\".`,",
+          "new": "            description: `将 MCP 服务器 ${serverName} 的工具添加到你的工具列表。系统提示词会在 \"来自 MCP 服务器 ${serverName} 的按需工具\" 下列出这些工具。`,"
+        },
+        {
+          "label": "loader tools 参数描述",
+          "old": "                tools: { type: 'array', required: true, items: { type: 'string' }, description: 'Tool names exactly as that list shows them.' },",
+          "new": "                tools: { type: 'array', required: true, items: { type: 'string' }, description: '与该列表所示名称完全一致的工具名。' },"
+        },
+        {
+          "label": "按需工具目录标题",
+          "old": "            `### On-demand tools from MCP server ${this.serverName}`,",
+          "new": "            `### 来自 MCP 服务器 ${this.serverName} 的按需工具`,"
+        },
+        {
+          "label": "按需工具目录说明",
+          "old": "            `These tools are not in your tool list. Before calling one, load it with ${this.name}.`,",
+          "new": "            `这些工具不在你的工具列表中。调用其中任意一个之前，请先用 ${this.name} 加载它。`,"
+        },
+        {
+          "label": "loader 缺少智能体错误",
+          "old": "            throw new Error(`${this.name} requires an agent`);",
+          "new": "            throw new Error(`${this.name} 需要一个智能体`);"
+        },
+        {
+          "label": "loader 缺少工具名错误",
+          "old": "            throw new Error(`${this.name} requires at least one tool name`);",
+          "new": "            throw new Error(`${this.name} 至少需要一个工具名称`);"
+        },
+        {
+          "label": "loader 未知工具错误",
+          "old": "            throw new Error(`MCP server ${this.serverName} does not offer ${unknown.map(name => `\"${name}\"`).join(', ')}; use names from its on-demand tool list`);",
+          "new": "            throw new Error(`MCP 服务器 ${this.serverName} 不提供 ${unknown.map(name => `\"${name}\"`).join(', ')}；请使用其按需工具列表中的名称`);"
+        },
+        {
+          "label": "加载结果提示",
+          "old": "            ...loaded.length > 0 ? [`Loaded: ${loaded.join(', ')}.`] : [],",
+          "new": "            ...loaded.length > 0 ? [`已加载：${loaded.join(', ')}。`] : [],"
+        },
+        {
+          "label": "已加载提示",
+          "old": "            ...present.length > 0 ? [`Already loaded: ${present.join(', ')}.`] : [],",
+          "new": "            ...present.length > 0 ? [`已加载过：${present.join(', ')}。`] : [],"
+        }
+      ]
+    },
+    {
+      "location": "asar",
+      "path": "dsh/node_modules/@deepseek-ai/dsh-mcp-client/lib/types/tools.js",
+      "label": "MCP 工具桥接（官方）",
+      "category": "tool-info",
+      "patches": [
+        {
+          "label": "会话过期（未执行）",
+          "old": "const SESSION_EXPIRED_NOT_RUN = 'MCP server session expired; this call was not run. A new call may succeed after the client reconnects. State the server kept for the expired session may be lost.';",
+          "new": "const SESSION_EXPIRED_NOT_RUN = 'MCP 服务器会话已过期；本次调用未执行。客户端重新连接后，新的调用可能会成功。服务器为该过期会话保留的状态可能已丢失。';"
+        },
+        {
+          "label": "无效 MCP 结果错误",
+          "old": "            const message = `Tool \"${tool.name}\" returned an invalid MCP result: ${reason}`;",
+          "new": "            const message = `工具 \"${tool.name}\" 返回了无效的 MCP 结果：${reason}`;"
+        },
+        {
+          "label": "服务器已断开连接错误",
+          "old": "                throw new McpToolError(`mcp-client(${opts.serverName}): server is disconnected`, 'MCP_SERVER_UNAVAILABLE');",
+          "new": "                throw new McpToolError(`mcp-client(${opts.serverName}): 服务器已断开连接`, 'MCP_SERVER_UNAVAILABLE');"
+        },
+        {
+          "label": "工具调用失败操作名",
+          "old": "                throw opts.recovery?.refusal(error) ?? mcpRequestError(error, `tool \"${tool.name}\"`, opts.redact);",
+          "new": "                throw opts.recovery?.refusal(error) ?? mcpRequestError(error, `工具 \"${tool.name}\"`, opts.redact);"
+        },
+        {
+          "label": "输出内容 schema 描述",
+          "old": "                content: { type: 'array', items: {}, description: 'MCP content blocks in order. An image block is an Image when the program can read it; otherwise it is the raw MCP block.' },",
+          "new": "                content: { type: 'array', items: {}, description: '按顺序排列的 MCP 内容块。当程序能够读取图片块时，该块是一个 Image；否则为原始 MCP 块。' },"
+        },
+        {
+          "label": "不支持任务式执行错误",
+          "old": "            throw new McpToolError(`Tool \"${rawName}\" requires task-based execution, which this bridge does not support`, 'MCP_UNSUPPORTED_TASK_EXECUTION');",
+          "new": "            throw new McpToolError(`工具 \"${rawName}\" 需要基于任务的执行方式，而此桥接层不支持该方式`, 'MCP_UNSUPPORTED_TASK_EXECUTION');"
+        },
+        {
+          "label": "无效 MCP 结果错误（执行器）",
+          "old": "            throw new McpToolError(`Tool \"${rawName}\" returned an invalid MCP result: ${parsed.issues.map(issue => issue.message).join('; ')}`, 'MCP_INVALID_RESULT');",
+          "new": "            throw new McpToolError(`工具 \"${rawName}\" 返回了无效的 MCP 结果：${parsed.issues.map(issue => issue.message).join('; ')}`, 'MCP_INVALID_RESULT');"
+        },
+        {
+          "label": "媒体类型错误",
+          "old": "        throw new Error('the declared media type is not PNG, JPEG, WebP, or GIF');",
+          "new": "        throw new Error('声明的媒体类型不是 PNG、JPEG、WebP 或 GIF');"
+        },
+        {
+          "label": "base64 错误 1",
+          "old": "    if (!CANONICAL_BASE64.test(block.data)) {\n        throw new Error('the image data is not canonical base64');",
+          "new": "    if (!CANONICAL_BASE64.test(block.data)) {\n        throw new Error('图片数据不是规范的 base64');"
+        },
+        {
+          "label": "base64 错误 2",
+          "old": "    if (data.toString('base64') !== block.data) {\n        throw new Error('the image data is not canonical base64');",
+          "new": "    if (data.toString('base64') !== block.data) {\n        throw new Error('图片数据不是规范的 base64');"
+        },
+        {
+          "label": "未挂载附件存储错误",
+          "old": "        throw new Error('no attachment store is mounted');",
+          "new": "        throw new Error('未挂载附件存储');"
+        },
+        {
+          "label": "模型路由解析错误",
+          "old": "        throw new Error('the current model route could not be resolved');",
+          "new": "        throw new Error('无法解析当前模型路由');"
+        },
+        {
+          "label": "模型路由验证错误",
+          "old": "        throw new Error('the current model route could not be verified');",
+          "new": "        throw new Error('无法验证当前模型路由');"
+        },
+        {
+          "label": "模型未声明图片输入错误",
+          "old": "        throw new Error(`model \"${model}\" does not declare image input`);",
+          "new": "        throw new Error(`模型 \"${model}\" 未声明支持图片输入`);"
+        },
+        {
+          "label": "图片存储前取消错误",
+          "old": "        throw new Error('the tool call was canceled before image storage');",
+          "new": "        throw new Error('工具调用在图片存储之前被取消');"
+        },
+        {
+          "label": "未知媒体类型",
+          "old": "    const mediaType = block.mimeType ?? 'unknown media type';",
+          "new": "    const mediaType = block.mimeType ?? '未知媒体类型';"
+        },
+        {
+          "label": "图片不可用诊断",
+          "old": "    return `[image unavailable: ${mediaType}; ${reason}; raw image data remains available to programmatic callers]`;",
+          "new": "    return `[图片不可用：${mediaType}；${reason}；原始图片数据仍可供程序化调用方使用]`;"
+        },
+        {
+          "label": "同结果另一图片无效",
+          "old": "                text: imageDiagnostic(block, validationErrors.get(index) ?? 'another image in the same result was invalid'),",
+          "new": "                text: imageDiagnostic(block, validationErrors.get(index) ?? '同一结果中的另一张图片无效'),"
+        },
+        {
+          "label": "图片存储拒绝原因",
+          "old": "            ? `image admission rejected the result: ${error.message}`",
+          "new": "            ? `图片准入拒绝了该结果：${error.message}`"
+        },
+        {
+          "label": "持久化存储拒绝原因",
+          "old": "            : 'durable image storage rejected the result';",
+          "new": "            : '持久化图片存储拒绝了该结果';"
+        },
+        {
+          "label": "图片未准入模型上下文诊断",
+          "old": "    text: imageDiagnostic(block, 'this result was not admitted to durable model context'),",
+          "new": "    text: imageDiagnostic(block, '该结果未被准入持久化模型上下文'),"
+        },
+        {
+          "label": "不支持的内容块",
+          "old": "            text.push('[unsupported MCP content block: expected an object]');",
+          "new": "            text.push('[不支持的 MCP 内容块：应为对象]');"
+        },
+        {
+          "label": "资源链接缺失",
+          "old": "                    text.push('[resource link unavailable: the MCP block is missing its name or URI]');",
+          "new": "                    text.push('[资源链接不可用：该 MCP 块缺少名称或 URI]');"
+        },
+        {
+          "label": "资源链接展示",
+          "old": "                    text.push(`Resource link: ${block.name} (${block.uri})`);",
+          "new": "                    text.push(`资源链接：${block.name} (${block.uri})`);"
+        },
+        {
+          "label": "不支持的音频结果",
+          "old": "                text.push(`[audio result unsupported: ${block.mimeType ?? 'unknown media type'}; raw audio data remains available to programmatic callers]`);",
+          "new": "                text.push(`[不支持音频结果：${block.mimeType ?? '未知媒体类型'}；原始音频数据仍可供程序化调用方使用]`);"
+        },
+        {
+          "label": "不支持的内嵌资源",
+          "old": "                text.push('[embedded resource unsupported; raw resource data remains available to programmatic callers]');",
+          "new": "                text.push('[不支持内嵌资源；原始资源数据仍可供程序化调用方使用]');"
+        },
+        {
+          "label": "不支持的内容类型",
+          "old": "                text.push(`[unsupported MCP content type: ${block.type}]`);",
+          "new": "                text.push(`[不支持的 MCP 内容类型：${block.type}]`);"
+        },
+        {
+          "label": "无模型可见内容提示",
+          "old": "        : [{ type: 'text', text: `(${toolName} returned no model-visible content)` }];",
+          "new": "        : [{ type: 'text', text: `（${toolName} 未返回模型可见内容）` }];"
+        }
+      ]
+    },
+    {
+      "location": "asar",
+      "path": "dsh/node_modules/@deepseek-ai/dsh-subagent/lib/types/child-agent.js",
+      "label": "子智能体上下文（官方）",
+      "category": "dynamic-context",
+      "patches": [
+        {
+          "label": "子智能体深度超限错误",
+          "old": "        super(`subagent depth ${attemptedDepth} exceeds maxDepth ${maxDepth}`, 'DEPTH_EXCEEDED');",
+          "new": "        super(`子智能体深度 ${attemptedDepth} 超过了 maxDepth ${maxDepth}`, 'DEPTH_EXCEEDED');"
+        },
+        {
+          "label": "子智能体深度非法错误",
+          "old": "        throw new SubagentError('subagent child depth exceeds the safe-integer range', 'INVALID_DEPTH');",
+          "new": "        throw new SubagentError('子智能体子级深度超出了安全整数范围', 'INVALID_DEPTH');"
+        },
+        {
+          "label": "SUBAGENT_DELEGATION_CONTEXT 上下文",
+          "old": "export const SUBAGENT_DELEGATION_CONTEXT = 'You are a delegated subagent: your permission scope was fixed when you were started and cannot be '\n    + 'widened from inside this session — operations that require approval are rejected automatically. '\n    + 'When the task needs access beyond that scope, do not retry the denied operation; state the '\n    + 'limitation in your reply so the delegating agent can handle it. Messages from other agents begin with '\n    + '\"Agent <name> sent a message:\". Other user messages come from the human user, who reads this conversation '\n    + 'directly. You can still message other agents to coordinate, but answer the human user in your reply.';",
+          "new": "export const SUBAGENT_DELEGATION_CONTEXT = '你是一名被委派的子智能体：你的权限范围在启动时已经固定，无法从本会话内部'\n    + '扩大——需要审批的操作会被自动拒绝。'\n    + '当任务需要超出该范围的访问权限时，不要重试被拒绝的操作；请在回复中说明这一'\n    + '限制，以便委派你的智能体处理。其他智能体发来的消息以下列文本开头：'\n    + '\"智能体 <name> 发送了一条消息：\". 其他用户消息来自人类用户，他直接阅读此对话'\n    + '。你仍可以给其他智能体发消息以协调，但在回复中要回答人类用户。';"
+        }
+      ]
+    },
+    {
+      "location": "profile",
+      "path": "node_modules/@deepseek-ai/dsh-tool-subagent/lib/index.js",
+      "label": "子智能体工具（官方 profile）",
+      "category": "dynamic-context",
+      "patches": [
+        {
+          "label": "路由发现提示",
+          "old": "const ROUTE_DISCOVERY_HINT = \" Call `list_subagent_models`, if available, to see the routes you may select.\";",
+          "new": "const ROUTE_DISCOVERY_HINT = \" 如果可用，请调用 `list_subagent_models` 查看你可以选择的模型路由。\";"
+        },
+        {
+          "label": "模型选择被禁用错误",
+          "old": "\tif (!enabled) throw new SubagentError(\"child model selection is disabled for this tool instance\", \"MODEL_SELECTION_DISABLED\");",
+          "new": "\tif (!enabled) throw new SubagentError(\"该工具实例已禁用子智能体模型选择\", \"MODEL_SELECTION_DISABLED\");"
+        },
+        {
+          "label": "子智能体 LLM 参数错误",
+          "old": "\tif (request.provider === void 0 || request.model === void 0) throw new ToolArgsError([(request.reasoning_effort === void 0 ? \"child LLM `provider` and `model` must be supplied together.\" : \"child LLM `reasoning_effort` requires both `provider` and `model`; supply both or omit all three fields.\") + ROUTE_DISCOVERY_HINT]);",
+          "new": "\tif (request.provider === void 0 || request.model === void 0) throw new ToolArgsError([(request.reasoning_effort === void 0 ? \"子智能体的 LLM `provider` 和 `model` 必须同时提供。\" : \"子智能体的 LLM `reasoning_effort` 需要同时提供 `provider` 和 `model`；请同时提供这两项，或省略全部三个字段。\") + ROUTE_DISCOVERY_HINT]);"
+        },
+        {
+          "label": "子智能体路由不允许错误",
+          "old": "\tthrow new SubagentError(`child LLM route \"${provider}/${model}\" is not allowed by the current subagent model selection setting` + (policy === void 0 ? \"; while subagent model selection is disabled, explicit selection is limited to the parent route\" : \"\") + \". Call `list_subagent_models`, if available, to see the routes you may select.\", \"MODEL_ROUTE_NOT_ALLOWED\");",
+          "new": "\tthrow new SubagentError(`子智能体 LLM 路由 \"${provider}/${model}\" 不被当前子智能体模型选择设置所允许` + (policy === void 0 ? \"；当子智能体模型选择被禁用时，显式选择仅限于父级路由\" : \"\") + \"。如果可用，请调用 `list_subagent_models` 查看你可以选择的模型路由。\", \"MODEL_ROUTE_NOT_ALLOWED\");"
+        },
+        {
+          "label": "缺少生效 provider/model 错误",
+          "old": "\tif (provider === void 0 || model === void 0) throw new ToolContextUnavailableError(\"cannot select child LLM values without an effective provider and model\");",
+          "new": "\tif (provider === void 0 || model === void 0) throw new ToolContextUnavailableError(\"没有生效的 provider 和 model 时无法选择子智能体 LLM 取值\");"
+        },
+        {
+          "label": "提供方未注册错误",
+          "old": "\tthrow new SubagentError(`LLM provider \"${providerId}\" is not registered; available providers: ${providers.filter((candidate) => policy.routes.some((route) => route.provider === candidate.id)).map((candidate) => candidate.id).join(\", \") || \"(none)\"}`, \"LLM_PROVIDER_NOT_FOUND\");",
+          "new": "\tthrow new SubagentError(`LLM 提供方 \"${providerId}\" 未注册；可用的提供方：${providers.filter((candidate) => policy.routes.some((route) => route.provider === candidate.id)).map((candidate) => candidate.id).join(\", \") || \"（无）\"}`, \"LLM_PROVIDER_NOT_FOUND\");"
+        },
+        {
+          "label": "list_subagent_models 缺少智能体错误",
+          "old": "\tif (exec.agent === void 0) throw new ToolContextUnavailableError(\"list_subagent_models requires a calling agent\");",
+          "new": "\tif (exec.agent === void 0) throw new ToolContextUnavailableError(\"list_subagent_models 需要一个调用方智能体\");"
+        },
+        {
+          "label": "无法发现路由（无父级）",
+          "old": "\t\tif (provider === void 0 || model === void 0) throw new ToolContextUnavailableError(\"cannot discover child LLM routes without a parent provider and model\");",
+          "new": "\t\tif (provider === void 0 || model === void 0) throw new ToolContextUnavailableError(\"没有父级的 provider 和 model 时无法发现子智能体 LLM 路由\");"
+        },
+        {
+          "label": "无法发现路由（无 llm 服务）",
+          "old": "\tif (llm === void 0) throw new ToolContextUnavailableError(\"cannot discover child LLM routes because the `llm` service is unavailable\");",
+          "new": "\tif (llm === void 0) throw new ToolContextUnavailableError(\"无法发现子智能体 LLM 路由，因为 `llm` 服务不可用\");"
+        },
+        {
+          "label": "model 参数缺少 provider",
+          "old": "\tif (request.model !== void 0 && request.provider === void 0) throw new ToolArgsError([\"`model` requires `provider`\"]);",
+          "new": "\tif (request.model !== void 0 && request.provider === void 0) throw new ToolArgsError([\"`model` 需要 `provider`\"]);"
+        },
+        {
+          "label": "无 LLM 提供方",
+          "old": "\t\treturn providers.length === 0 ? \"(no LLM providers)\" : providers.map((provider) => `${provider.id} — ${provider.name}`).join(\"\\n\");",
+          "new": "\t\treturn providers.length === 0 ? \"（无 LLM 提供方）\" : providers.map((provider) => `${provider.id} — ${provider.name}`).join(\"\\n\");"
+        },
+        {
+          "label": "提供方不被允许错误",
+          "old": "\tif (firstRoute === void 0) throw new SubagentError(`LLM provider \"${request.provider}\" is not allowed by the current subagent model selection setting`, \"MODEL_ROUTE_NOT_ALLOWED\");",
+          "new": "\tif (firstRoute === void 0) throw new SubagentError(`LLM 提供方 \"${request.provider}\" 不被当前子智能体模型选择设置所允许`, \"MODEL_ROUTE_NOT_ALLOWED\");"
+        },
+        {
+          "label": "无已公布模型",
+          "old": "\t\treturn models.length === 0 ? `(no advertised models for ${provider.id})` : models.map((model) => modelLine(provider.id, model)).join(\"\\n\");",
+          "new": "\t\treturn models.length === 0 ? `（${provider.id} 没有已公布的模型）` : models.map((model) => modelLine(provider.id, model)).join(\"\\n\");"
+        },
+        {
+          "label": "子智能体路由不允许错误",
+          "old": "\tif (!allowedRoutes.some((route) => route.model === request.model)) throw new SubagentError(`child LLM route \"${provider.id}/${request.model}\" is not allowed by the current subagent model selection setting`, \"MODEL_ROUTE_NOT_ALLOWED\");",
+          "new": "\tif (!allowedRoutes.some((route) => route.model === request.model)) throw new SubagentError(`子智能体 LLM 路由 \"${provider.id}/${request.model}\" 不被当前子智能体模型选择设置所允许`, \"MODEL_ROUTE_NOT_ALLOWED\");"
+        },
+        {
+          "label": "推理强度输出文本",
+          "old": "\tconst efforts = model.reasoning?.efforts.map((effort) => `${effort.id}${model.reasoning?.defaultEffort === effort.id ? \" (default)\" : \"\"} — ${effort.name}` + (effort.description === void 0 ? \"\" : `: ${effort.description}`)).join(\"\\n\") || \"(no advertised reasoning efforts)\";",
+          "new": "\tconst efforts = model.reasoning?.efforts.map((effort) => `${effort.id}${model.reasoning?.defaultEffort === effort.id ? \"（默认）\" : \"\"} — ${effort.name}` + (effort.description === void 0 ? \"\" : `: ${effort.description}`)).join(\"\\n\") || \"（无已公布的推理强度）\";"
+        },
+        {
+          "label": "推理强度标题",
+          "old": "\treturn `${modelLine(provider.id, model)}\\nReasoning efforts:\\n${efforts}`;",
+          "new": "\treturn `${modelLine(provider.id, model)}\\n推理强度：\\n${efforts}`;"
+        },
+        {
+          "label": "list_subagent_models 工具描述",
+          "old": "\t\tdescription: \"Inspect the routes available for explicit subagent model selection. No arguments: authorized providers. `provider`: that provider's authorized models. `provider` + `model`: that model and its reasoning efforts.\",",
+          "new": "\t\tdescription: \"检查可用于显式子智能体模型选择的模型路由。不带参数：列出已授权的提供方。`provider`：该提供方已授权的模型。`provider` + `model`：该模型及其推理强度。\","
+        },
+        {
+          "label": "provider 参数描述",
+          "old": "\t\t\t\tdescription: \"Provider id from the no-argument listing.\"",
+          "new": "\t\t\t\tdescription: \"无参数列表中的提供方 id。\""
+        },
+        {
+          "label": "model 参数描述",
+          "old": "\t\t\t\tdescription: \"Exact model id; requires provider.\"",
+          "new": "\t\t\t\tdescription: \"精确的模型 id；需要同时提供 provider。\""
+        },
+        {
+          "label": "预设选择描述",
+          "old": "\t\treturn `Agent preset for this child. ${this.config.agentPreset === void 0 ? \"Omit to inherit the parent agent's current preset.\" : `Omit to use ${this.config.agentPreset}.`}`;",
+          "new": "\t\treturn `此子智能体的智能体预设。${this.config.agentPreset === void 0 ? \"省略以继承父智能体当前的预设。\" : `省略以使用 ${this.config.agentPreset}。`}`;"
+        },
+        {
+          "label": "预设选择被禁用错误",
+          "old": "\t\tif (this.choices === void 0) throw new SubagentError(\"agent_preset selection is disabled for this tool instance\", \"PRESET_SELECTION_DISABLED\");",
+          "new": "\t\tif (this.choices === void 0) throw new SubagentError(\"该工具实例已禁用 agent_preset 选择\", \"PRESET_SELECTION_DISABLED\");"
+        },
+        {
+          "label": "预设无效错误",
+          "old": "\t\tif (typeof id !== \"string\" || !this.choices.includes(id)) throw new SubagentError(`agent_preset must be one of: ${this.choices.join(\", \")}`, \"PRESET_NOT_ALLOWED\");",
+          "new": "\t\tif (typeof id !== \"string\" || !this.choices.includes(id)) throw new SubagentError(`agent_preset 必须是以下之一：${this.choices.join(\", \")}`, \"PRESET_NOT_ALLOWED\");"
+        },
+        {
+          "label": "fork 子智能体工具描述",
+          "old": "\t\tdescription: \"Delegate a task to a subagent that inherits this conversation: a child agent seeded with all completed turns so far (it does not see the current in-flight turn). Use this when the subtask builds on this conversation's context — a follow-up analysis, a review, a continuation — without consuming this conversation's context for the work itself. You receive its result, not its intermediate steps.\",",
+          "new": "\t\tdescription: \"将任务委派给一个继承此对话的子智能体：该子智能体以到目前为止所有已完成的轮次为初始上下文（它看不到当前正在进行中的轮次）。当子任务需要基于此对话的上下文展开时使用——例如后续分析、评审、继续推进——这样工作本身不会消耗此对话的上下文。你收到的是它的结果，而不是它的中间步骤。\","
+        },
+        {
+          "label": "fork 子智能体 prompt 参数描述",
+          "old": "\t\tpromptDescription: \"The task for the subagent. It already sees this conversation's completed turns, so build on them freely and state only what is new.\"",
+          "new": "\t\tpromptDescription: \"给子智能体的任务。它已经能看到此对话中已完成的轮次，因此可以自由地基于这些轮次展开，只需说明新增的内容。\""
+        },
+        {
+          "label": "独立子智能体工具描述",
+          "old": "\t\tdescription: \"Delegate a self-contained task to a subagent (a separate agent that works in its own context) to offload focused, independent work — research, a scoped implementation, an analysis — so it does not consume this conversation's context. The subagent returns its result, not its intermediate steps.\",",
+          "new": "\t\tdescription: \"将一项独立完整的任务委派给子智能体（一个在自己的上下文中工作的独立智能体），以分担聚焦且独立的工作——调研、限定范围的实现、分析——这样就不会消耗此对话的上下文。子智能体返回的是其结果，而不是它的中间步骤。\","
+        },
+        {
+          "label": "独立子智能体 prompt 参数描述",
+          "old": "\t\tpromptDescription: \"The complete, self-contained task for the subagent. It does not share this conversation's context, so include everything it needs.\"",
+          "new": "\t\tpromptDescription: \"给子智能体的完整、独立的任务。它不共享此对话的上下文，因此请包含它需要的全部内容。\""
+        },
+        {
+          "label": "提供方 id 提示",
+          "old": "\t\tconst providerSource = config.modelDiscovery === true ? \" Use a provider id listed by `list_subagent_models`.\" : \"\";",
+          "new": "\t\tconst providerSource = config.modelDiscovery === true ? \" 请使用 `list_subagent_models` 列出的提供方 id。\" : \"\";"
+        },
+        {
+          "label": "subagent 工具退休说明",
+          "old": "\t\t\t\tretirement: \"The subagent delegation tools are no longer available. Their instructions no longer apply.\",",
+          "new": "\t\t\t\tretirement: \"子智能体委派工具已不再可用，其说明不再适用。\","
+        },
+        {
+          "label": "subagent 指引文本",
+          "old": "\t\t\t\ttext: (available) => `Start independent delegations with ${available.map((name) => `\\`${name}\\``).join(\" or \")} together in one assistant message and continue useful work while they run. The concurrency limit of all the subagents is ${ctx.subagents.maxActiveSubagents}. When only waiting for their results remains, end your turn instead of sleeping or polling; the next result starts a new turn. Collect the subagent results required to complete the task before giving the user a final answer.\\n\\nBash, formatters, code generators, and scripts can overwrite concurrent edits without conflict detection; coordinate their changes explicitly. The agent integrating the work must review the final diff and run relevant tests.`",
+          "new": "\t\t\t\ttext: (available) => `在一条助手消息中同时用 ${available.map((name) => `\\`${name}\\``).join(\" 或 \")} 启动相互独立的委派，并在它们运行期间继续做有用的工作。所有子智能体的并发上限为 ${ctx.subagents.maxActiveSubagents}。当只剩下等待它们的结果时，结束当前回合，不要休眠或轮询；下一个结果会开启新回合。在向用户给出最终答复之前，收集完成任务所需的子智能体结果。\\n\\nBash、格式化工具、代码生成器和脚本可能会在没有冲突检测的情况下覆盖并发编辑；请显式协调它们的更改。整合工作的智能体必须审查最终 diff 并运行相关测试。`"
+        },
+        {
+          "label": "subagent 工具描述附加文本",
+          "old": "\t\t\tdescription: wording.description + \" This tool starts an independently managed subagent and immediately returns its name. If you are still online when it finishes, the runtime automatically delivers its completion notice. The notice includes the final answer unless the child sent you a message just before finishing.\" + (subagentProvider.continuable === true ? \" Use `send_message` to steer it while running or continue its conversation after it finishes.\" : \" This backend does not accept follow-up messages.\") + (modelSelectionEnabled && subagentProvider.inheritsParentContext ? \" Changing the route can prevent provider-side reuse of the inherited conversation prefix.\" : \"\"),",
+          "new": "\t\t\tdescription: wording.description + \" 此工具会启动一个独立管理的子智能体，并立即返回其名称。如果你在它完成时仍在线，运行时会自动送达其完成通知。除非子智能体在即将完成前给你发送了消息，否则该通知会包含其最终回答。\" + (subagentProvider.continuable === true ? \" 使用 `send_message` 可以在它运行时进行指导，或在它完成后继续与其对话。\" : \" 此外，此后端不接受后续消息。\") + (modelSelectionEnabled && subagentProvider.inheritsParentContext ? \" 更改路由可能会阻止提供方复用继承的对话前缀。\" : \"\"),"
+        },
+        {
+          "label": "description 参数描述",
+          "old": "\t\t\t\t\tdescription: \"A short (3-5 word) description of the delegated task, for display. Use the language of the user's current request.\"",
+          "new": "\t\t\t\t\tdescription: \"对被委派任务的简短描述（3-5 个词），用于显示。请使用用户当前请求所用的语言。\""
+        },
+        {
+          "label": "name 参数描述",
+          "old": "\t\t\t\t\tdescription: \"Optional short name for the subagent, unique among the subagents you create: lower-case letters, digits, and hyphens, starting with a letter, at most 32 characters; lead is reserved for the root agent. Omitted names default to agent-1, agent-2, and so on.\"",
+          "new": "\t\t\t\t\tdescription: \"子智能体的可选短名称，在你创建的子智能体中必须唯一：由小写字母、数字和连字符组成，以字母开头，最多 32 个字符；lead 保留给根智能体。省略名称时默认为 agent-1、agent-2，依此类推。\""
+        },
+        {
+          "label": "provider 参数描述",
+          "old": "\t\t\t\t\t\tdescription: \"LLM provider id for the subagent. Set it with `model` only when the task requires a specific model.\" + providerSource",
+          "new": "\t\t\t\t\t\tdescription: \"子智能体的 LLM 提供方 id。仅当任务需要特定模型时才与 `model` 一同设置。\" + providerSource"
+        },
+        {
+          "label": "model 参数描述",
+          "old": "\t\t\t\t\t\tdescription: \"Model id within that provider; requires `provider`.\"",
+          "new": "\t\t\t\t\t\tdescription: \"该提供方内的模型 id；需要 `provider`。\""
+        },
+        {
+          "label": "reasoning_effort 参数描述",
+          "old": "\t\t\t\t\t\tdescription: \"Reasoning effort id; requires `provider` and `model`. Omit to use that model's default effort.\"",
+          "new": "\t\t\t\t\t\tdescription: \"推理强度 id；需要 `provider` 和 `model`。省略则使用该模型的默认推理强度。\""
+        },
+        {
+          "label": "启动子智能体结果文本",
+          "old": "\t\t\t\t\ttext: `started subagent ${value.name}`",
+          "new": "\t\t\t\t\ttext: `已启动子智能体 ${value.name}`"
+        },
+        {
+          "label": "缺少调用方智能体错误",
+          "old": "\t\t\t\tif (!parent) throw new ToolContextUnavailableError(\"subagent tool requires a calling agent (exec.agent was undefined)\");",
+          "new": "\t\t\t\tif (!parent) throw new ToolContextUnavailableError(\"subagent 工具需要一个调用方智能体（exec.agent 为 undefined）\");"
+        },
+        {
+          "label": "无法解析子智能体路由错误",
+          "old": "\t\t\t\t\tif (llm === void 0) throw new ToolContextUnavailableError(\"cannot resolve the selected child LLM route because the `llm` service is unavailable\");",
+          "new": "\t\t\t\t\tif (llm === void 0) throw new ToolContextUnavailableError(\"无法解析所选的子智能体 LLM 路由，因为 `llm` 服务不可用\");"
+        },
+        {
+          "label": "提供方变化错误",
+          "old": "\t\t\t\t\tif (ctx.subagents.getProvider(config.provider) !== subagentProvider) throw new SubagentError(`subagent provider \"${config.provider}\" changed while resolving the child LLM route; retry the delegation`, \"PROVIDER_CHANGED\");",
+          "new": "\t\t\t\t\tif (ctx.subagents.getProvider(config.provider) !== subagentProvider) throw new SubagentError(`解析子智能体 LLM 路由期间，子智能体提供方 \"${config.provider}\" 发生了变化；请重试委派`, \"PROVIDER_CHANGED\");"
+        },
+        {
+          "label": "委派深度上限上下文",
+          "old": "\t\t\treturn `Delegation depth for \\`${toolName}\\`: current ${depth}, maximum ${maxDepth}, remaining levels 0. Do not call \\`${toolName}\\` at this depth; carry out the work directly.`;",
+          "new": "\t\t\treturn `\\`${toolName}\\` 的委派深度：当前 ${depth}，上限 ${maxDepth}，剩余层数 0。此深度下不要调用 \\`${toolName}\\`；请直接执行工作。`;"
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,75 @@
+// 数据一致性测试：manifest / catalog / data 文件 / 补丁。
+import test from 'node:test'
+import assert from 'node:assert/strict'
+import fs from 'node:fs'
+import path from 'node:path'
+import crypto from 'node:crypto'
+import { fileURLToPath } from 'node:url'
+import { verifyPatchFile } from '../tools/verify-patch.mjs'
+
+const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..')
+const DATA = path.join(ROOT, 'data')
+const sha256 = (buf) => crypto.createHash('sha256').update(buf).digest('hex')
+
+function readJson(file) {
+  return JSON.parse(fs.readFileSync(file, 'utf8'))
+}
+
+const manifest = readJson(path.join(DATA, 'manifest.json'))
+const catalog = readJson(path.join(DATA, 'catalog.json'))
+
+test('manifest 格式与分组', () => {
+  assert.equal(manifest.formatVersion, 2)
+  assert.ok(Array.isArray(manifest.files))
+  assert.ok(manifest.files.length > 0)
+  for (const item of manifest.files) {
+    assert.ok(item.location === 'asar' || item.location === 'profile', item.location)
+    assert.ok(item.group === 'official' || item.group === 'third-party', item.group)
+    assert.match(item.sourceSha256, /^[0-9a-f]{64}$/u)
+    assert.match(item.sha256, /^[0-9a-f]{64}$/u)
+  }
+})
+
+test('manifest 中每个文件的原版与中文版存在且哈希一致', () => {
+  for (const item of manifest.files) {
+    for (const side of ['source', 'files']) {
+      const filePath = path.join(DATA, side, item.location, ...item.path.split('/'))
+      assert.ok(fs.existsSync(filePath), `缺少文件：${filePath}`)
+      const expected = side === 'source' ? item.sourceSha256 : item.sha256
+      assert.equal(sha256(fs.readFileSync(filePath)), expected, `哈希不一致：${filePath}`)
+    }
+  }
+})
+
+test('catalog 与 manifest 的文件清单一致', () => {
+  const manifestKeys = new Set(manifest.files.map((i) => i.location + '\0' + i.path))
+  const catalogKeys = new Set()
+  for (const group of catalog.groups) {
+    for (const category of group.categories) {
+      for (const file of category.files) {
+        const key = file.location + '\0' + file.path
+        assert.ok(!catalogKeys.has(key), `catalog 重复：${key}`)
+        catalogKeys.add(key)
+        assert.ok(manifestKeys.has(key), `catalog 中存在 manifest 没有的文件：${key}`)
+        assert.ok(Array.isArray(file.segments), `缺少 segments：${key}`)
+        for (const seg of file.segments) {
+          assert.ok(typeof seg.old === 'string' && typeof seg.new === 'string', `片段类型错误：${key}`)
+          assert.notEqual(seg.old, seg.new, `片段未改动：${key}`)
+        }
+      }
+    }
+  }
+  for (const key of manifestKeys) {
+    assert.ok(catalogKeys.has(key), `catalog 缺少文件：${key}`)
+  }
+})
+
+test('补丁文件全部通过校验', () => {
+  const dir = path.join(ROOT, 'tools', 'patches')
+  const files = fs.existsSync(dir) ? fs.readdirSync(dir).filter((n) => n.endsWith('.json')) : []
+  assert.ok(files.length > 0, '没有任何补丁文件')
+  for (const name of files) {
+    const result = verifyPatchFile(path.join(dir, name))
+    assert.equal(result.errors.length, 0, `${name}: ${result.errors.join('; ')}`)
+  }
+})

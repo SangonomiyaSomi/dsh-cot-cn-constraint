@@ -1,0 +1,54 @@
+{
+  "files": [
+    {
+      "location": "profile",
+      "path": "node_modules/dsh-win-pwsh7/index.js",
+      "group": "third-party",
+      "category": "plugin-info",
+      "label": "dsh-win-pwsh7 插件工具说明（第三方）",
+      "patches": [
+        {
+          "label": "pwsh7_status 工具说明",
+          "old": "          'Report which PowerShell the Harness pwsh tool runs on or can be pointed at on this Windows machine, ' +\n          'and produce the exact profile patch for a pinnable one: an ordinary pwsh.exe or the version-stable ' +\n          'Microsoft Store family alias, never a version-numbered Store path. ' +\n          'Use it when PowerShell commands fail in unexpected ways, or before relying on `&&`.',",
+          "new": "          '报告 Harness 的 pwsh 工具在这台 Windows 机器上实际运行（或可被指向）的是哪个 PowerShell，' +\n          '并为可固定的版本生成准确的 profile 补丁：普通的 pwsh.exe，或版本稳定的 ' +\n          'Microsoft Store 系列别名，绝不使用带版本号的 Store 路径。' +\n          '在 PowerShell 命令出现意外失败时，或在依赖 `&&` 之前使用它。',"
+        },
+        {
+          "label": "pwsh7_status path 参数说明",
+          "old": "              'Validate this explicit pwsh.exe path. When it is usable and pinnable — an ordinary file, or the ' +\n              'version-stable Store family alias — the suggested profile patch points at it.',",
+          "new": "              '校验这个显式指定的 pwsh.exe 路径。当它可用且可固定时——普通文件，或 ' +\n              '版本稳定的 Store 系列别名——建议的 profile 补丁会指向它。',"
+        },
+        {
+          "label": "pwsh7_install 工具说明",
+          "old": "          'Install PowerShell 7 from the Microsoft Store and return a background job id at once: read progress ' +\n          'with job_output, stop it with job_kill. It opens the Microsoft Store product page and clicks Install ' +\n          'with Windows UI Automation — the same page and button a human would use. If the Store page does not ' +\n          'load within about 90 seconds, the report asks the user to disconnect any VPN and fully restart ' +\n          'Microsoft Store, then retry or use the manual Win+R path. Before it starts, the user must confirm that ' +\n          'no VPN is active (pass vpnOffConfirmed: true); a Store window will open with an explicit notice and ' +\n          'must stay open until the install starts. Only run it when the user explicitly asks to install ' +\n          'PowerShell 7. The Store is the plugin\\'s only install path: Windows keeps that package up to date by ' +\n          'itself, and there is no second installer. It needs Microsoft Store and network, and never uninstalls ' +\n          'anything. After 3 consecutive failed script installs the tool stops starting jobs and asks for the ' +\n          'user\\'s explicit confirmation that the VPN/network is fixed before allowing one retry.',",
+          "new": "          '从 Microsoft Store 安装 PowerShell 7，并立即返回一个后台任务 id：用 job_output 读取进度，' +\n          '用 job_kill 停止它。它会打开 Microsoft Store 产品页，并通过 Windows UI 自动化点击 Install' +\n          '——与真人操作相同的页面和按钮。如果 Store 页面在大约 90 秒内没有加载出来，' +\n          '报告会要求用户断开任何 VPN 并完全重启 Microsoft Store，然后重试或使用手动 Win+R 方式。' +\n          '在开始之前，用户必须确认没有活动的 VPN（传入 vpnOffConfirmed: true）；会打开一个带明确提示的 Store 窗口，' +\n          '并且该窗口必须保持打开，直到安装开始。只有在用户明确要求安装 ' +\n          'PowerShell 7 时才运行它。Store 是该插件唯一的安装路径：Windows 会自动保持该包更新，' +\n          '不存在第二个安装程序。它需要 Microsoft Store 和网络，并且从不卸载任何内容。' +\n          '在连续 3 次脚本安装失败后，工具会停止启动任务，并要求 ' +\n          '用户明确确认 VPN/网络问题已经修复，之后才允许再重试一次。',"
+        },
+        {
+          "label": "pwsh7_install vpnOffConfirmed 参数说明",
+          "old": "              'Set true only after the user confirms no VPN is active. If omitted or false, the tool starts ' +\n              'nothing and returns the exact question to ask the user, plus the warning that the Store window ' +\n              'must stay open.',",
+          "new": "              '只有在用户确认没有活动的 VPN 后才设为 true。如果省略或为 false，工具不会启动' +\n              '任何内容，并返回要向用户询问的确切问题，以及 Store 窗口' +\n              '必须保持打开的提醒。',"
+        },
+        {
+          "label": "pwsh7_install userConfirmedFixed 参数说明",
+          "old": "              'Set true only after the user explicitly says the VPN/network problem is fixed, when the tool has ' +\n              'reported 3 consecutive failed installs. It resets the failure counter and allows one more script ' +\n              'install; a guess or an unconfirmed claim must not set it.',",
+          "new": "              '只有当工具已报告连续 3 次安装失败，并且用户明确表示 VPN/网络问题已经修复后，' +\n              '才设为 true。它会重置失败计数器，并允许再执行一次脚本' +\n              '安装；猜测或未经证实的说法绝不可将其设为 true。',"
+        },
+        {
+          "label": "运行时提示（运行 PowerShell 7）",
+          "old": "    ? `The \\`pwsh\\` tool on this machine runs PowerShell ${version}, so \\`&&\\` and \\`||\\` work in one command.`",
+          "new": "    ? `本机的 \\`pwsh\\` 工具运行 PowerShell ${version}，因此可在一条命令中使用 \\`&&\\` 和 \\`||\\`。`"
+        },
+        {
+          "label": "运行时提示（pwsh 被阻止）",
+          "old": "    : `The \\`pwsh\\` tool is blocked by dsh-win-pwsh7: it would run Windows PowerShell ${version}, where \\`&&\\` and \\`||\\` are parse errors. Do not call it or chain commands with \\`;\\`; tell the user PowerShell 7 must be installed or configured, then call pwsh7_status for the exact patch, call pwsh7_install only after they agree, or disable this plugin.`",
+          "new": "    : `\\`pwsh\\` 工具已被 dsh-win-pwsh7 阻止：它会运行 Windows PowerShell ${version}，而在其中 \\`&&\\` 和 \\`||\\` 是解析错误。不要调用它，也不要用 \\`;\\` 串联命令；请告诉用户必须安装或配置 PowerShell 7，然后调用 pwsh7_status 获取准确的补丁说明，仅在用户同意后调用 pwsh7_install，或禁用此插件。`"
+        },
+        {
+          "label": "运行时提示（pwsh 无法启动）",
+          "old": "    return `The \\`pwsh\\` tool cannot start: an executor row pins ${broken.pwshPath}, which does not exist. dsh-win-pwsh7 blocks calls until this is fixed. Install PowerShell 7 from the Microsoft Store (\\`pwsh7_install\\`), call \\`pwsh7_status\\` for the exact patch, or disable this plugin if PowerShell 7 is not wanted here.`",
+          "new": "    return `\\`pwsh\\` 工具无法启动：某个执行器行固定了 ${broken.pwshPath}，但该路径不存在。在修复之前，dsh-win-pwsh7 会阻止调用。请从 Microsoft Store 安装 PowerShell 7（\\`pwsh7_install\\`），调用 \\`pwsh7_status\\` 获取准确的补丁说明，或在此处不需要 PowerShell 7 时禁用此插件。`"
+        }
+      ],
+      "previousSha256": "eed389cc3f01c95c115ae7c58a0a6b5328c8b145536279cbc0b95804863e2cd4"
+    }
+  ]
+}
