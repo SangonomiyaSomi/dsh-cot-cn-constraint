@@ -337,6 +337,9 @@
           "old": "\t\t\tthrow new CodeResetFailedError(`Program environment reset failed: ${errorMessage(error)}. State may not be cleared; retry the host reset before running more code.`);",
           "new": "\t\t\tthrow new CodeResetFailedError(`程序环境重置失败：${errorMessage(error)}。状态可能未清除；在运行更多代码前请重试主机重置。`);"
         }
+      ],
+      "alternates": [
+        "edcbbdcf2db189d0acfc4b23ed67acf646ed85747e1ad521d7ada2aa19f20416"
       ]
     }
   ]

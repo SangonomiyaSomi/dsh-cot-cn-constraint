@@ -254,3 +254,84 @@ test('关闭第三方总开关（target=source + --disable-auto）会还原自�
   assert.equal(Object.keys(loadCache(s.stateDir).segments).length, 1, '译文缓存要保留，重新开启时无需再联网')
   assert.ok(!fs.existsSync(path.join(s.profileDir, 'node_modules', 'fake-plugin', 'index.js.tmp')))
 })
+
+test('原版变体识别与按机还原：另一台 rc.4 的本地部分中文化原版不再被判为已变化，还原时恢复该机原始变体', () => {
+  const s = setupEngine()
+  const D = 'dsh/node_modules/@deepseek-ai/dsh-demo/variant.js'
+  const canonical = Buffer.from("export const D = 'canonical upstream original';\n")
+  const altVariant = Buffer.from("// 该机早期本地中文化：仅这一行说明是中文\nexport const D = 'canonical upstream original';\n")
+  const zh = Buffer.from("// 该机早期本地中文化：仅这一行说明是中文\nexport const D = '统一译文丁';\n")
+  const variantSha = sha256(altVariant)
+  const variantRel = ['source-variants', variantSha, 'asar', ...D.split('/')].join('/')
+
+  // 数据：主原版、译文、原版变体
+  for (const [dir, buf] of [['source', canonical], ['files', zh]]) {
+    const f = path.join(s.dataDir, dir, 'asar', ...D.split('/'))
+    fs.mkdirSync(path.dirname(f), { recursive: true })
+    fs.writeFileSync(f, buf)
+  }
+  const variantPath = path.join(s.dataDir, ...variantRel.split('/'))
+  fs.mkdirSync(path.dirname(variantPath), { recursive: true })
+  fs.writeFileSync(variantPath, altVariant)
+
+  // manifest 新增一项，声明 sourceVariants；该机 asar 中放的是变体内容，其余文件沿用 setupEngine 的状态。
+  const manifestPath = path.join(s.dataDir, 'manifest.json')
+  const manifest = JSON.parse(fs.readFileSync(manifestPath, 'utf8'))
+  manifest.files.push({
+    location: 'asar', path: D, group: 'official', category: 'tool-info', label: 'D 变体演示',
+    sourceSha256: sha256(canonical), sha256: sha256(zh),
+    sourceVariants: [{ sha256: variantSha, file: variantRel }],
+  })
+  fs.writeFileSync(manifestPath, JSON.stringify(manifest, null, 2))
+  fs.writeFileSync(s.asarPath, buildAsar([[s.A, s.src.a], [s.B, s.changedB], [s.C, s.zh.c], [D, altVariant]]))
+
+  // 同包主原版仍是 source；变体也必须识别为 source（而非 changed）。
+  let r = runEngine(['--mode', 'status', '--json', ...s.common])
+  assert.equal(r.status, 0, r.stderr)
+  let status = JSON.parse(r.stdout)
+  assert.deepEqual(countsOf(status, 'official'), { zh: 1, source: 2, previous: 0, changed: 1, missing: 0 })
+  const dState = status.groups.official.files.find((f) => f.path === D)
+  assert.equal(dState.state, 'source')
+  assert.equal(dState.sourceVariant, variantSha)
+  const mainVariantState = status.groups.official.files.find((f) => f.path === s.A)
+  assert.equal(mainVariantState.state, 'source')
+  assert.equal(mainVariantState.sourceVariant, null)
+
+  // 不跳过 changed 的严格 set 仍会因 b 失败，但 D 不在问题列表中（不是 changed）。
+  r = runEngine(['--mode', 'set', '--group', 'official', '--target', 'zh', '--skip-changed', '--json', ...s.common])
+  assert.equal(r.status, 0, r.stderr)
+  let res = JSON.parse(r.stdout)
+  assert.equal(res.changed, 2, '应切换原版 a 与变体 D，跳过 changed 的 b，c 已中文')
+  assert.equal(res.skippedChanged, 1)
+  assert.deepEqual(res.counts, { zh: 3, source: 0, previous: 0, changed: 1, missing: 0 })
+  let buf = fs.readFileSync(s.asarPath)
+  assert.deepEqual(readAsarEntry(buf, D), zh)
+  assert.deepEqual(readAsarEntry(buf, s.A), s.zh.a)
+
+  // 应用中文时记住 D 来自哪个原版变体；主原版 a 的记录被清除/不设置。
+  const prefs = JSON.parse(fs.readFileSync(path.join(s.stateDir, 'source-variants.json'), 'utf8'))
+  assert.equal(prefs.items['asar|' + D], variantSha)
+  assert.ok(!('asar|' + s.A in prefs.items))
+
+  // 还原为原版：D 必须恢复成该机原先的变体字节（不是另一台电脑的主原版），a 恢复主原版。
+  r = runEngine(['--mode', 'set', '--group', 'official', '--target', 'source', '--skip-changed', '--json', ...s.common])
+  assert.equal(r.status, 0, r.stderr)
+  res = JSON.parse(r.stdout)
+  assert.equal(res.changed, 3)
+  assert.equal(res.skippedChanged, 1)
+  buf = fs.readFileSync(s.asarPath)
+  assert.deepEqual(readAsarEntry(buf, D), altVariant, '还原应恢复原版变体而不是另一台电脑的主原版')
+  assert.notDeepEqual(readAsarEntry(buf, D), canonical)
+  assert.deepEqual(readAsarEntry(buf, s.A), s.src.a)
+  status = JSON.parse(runEngine(['--mode', 'status', '--json', ...s.common]).stdout)
+  assert.equal(status.groups.official.files.find((f) => f.path === D).state, 'source')
+  assert.equal(status.groups.official.files.find((f) => f.path === D).sourceVariant, variantSha)
+
+  // 单独开关同样遵循变体偏好：D 再开启→中文，再关闭→仍回到变体。
+  r = runEngine(['--mode', 'set-one', '--location', 'asar', '--path', D, '--target', 'zh', '--json', ...s.common])
+  assert.equal(r.status, 0, r.stderr)
+  assert.deepEqual(readAsarEntry(fs.readFileSync(s.asarPath), D), zh)
+  r = runEngine(['--mode', 'set-one', '--location', 'asar', '--path', D, '--target', 'source', '--json', ...s.common])
+  assert.equal(r.status, 0, r.stderr)
+  assert.deepEqual(readAsarEntry(fs.readFileSync(s.asarPath), D), altVariant)
+})

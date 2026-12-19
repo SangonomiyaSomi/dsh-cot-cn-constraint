@@ -122,11 +122,37 @@ function main() {
       fs.mkdirSync(path.dirname(outPath), { recursive: true });
       fs.writeFileSync(outPath, out, 'utf8');
       patchedCount++;
+      // 可选：同一官方文件在不同机器上可能存在于多个合法「原版」变体（例如早期本地部分译文）。
+      // alternates 列出各变体的 SHA-256；对应字节存放在 data/source-variants/<sha>/<location>/<path>。
+      const sourceVariants = [];
+      for (const alt of it.alternates || []) {
+        if (typeof alt !== 'string' || !/^[0-9a-f]{64}$/.test(alt)) {
+          console.error(`补丁 ${pf} 文件 ${it.path}: alternates 含非法哈希 ${String(alt)}`);
+          process.exit(1);
+        }
+        const variantRel = ['source-variants', alt, it.location, ...it.path.split('/')].join('/');
+        const variantPath = path.join(DATA, ...variantRel.split('/'));
+        if (!fs.existsSync(variantPath)) {
+          console.error(`缺少原版变体文件: ${variantPath}`);
+          process.exit(1);
+        }
+        const variantBuf = fs.readFileSync(variantPath);
+        if (sha256(variantBuf) !== alt) {
+          console.error(`原版变体哈希不一致: ${variantPath}`);
+          process.exit(1);
+        }
+        if (alt === sha256(Buffer.from(srcText, 'utf8')) || sha256(variantBuf) === sha256(fs.readFileSync(path.join(DATA, 'files', it.location, ...it.path.split('/'))))) {
+          console.error(`原版变体哈希不能与主原版或译文相同: ${alt}`);
+          process.exit(1);
+        }
+        if (!sourceVariants.some((v) => v.sha256 === alt)) sourceVariants.push({ sha256: alt, file: variantRel });
+      }
       items.set(key, {
         location: it.location, path: it.path, group, category,
         label: it.label || it.path.split('/').slice(-2).join('/'),
         base: false,
         previousSha256: it.previousSha256,
+        ...(sourceVariants.length ? { sourceVariants } : {}),
         segments: it.patches.map((p, i) => ({ label: p.label || `chunk ${i + 1}`, old: p.old, new: p.new })),
       });
     }
@@ -149,6 +175,12 @@ function main() {
       label: it.label, sourceSha256: sha256(srcBuf), sha256: sha256(zhBuf),
     };
     if (it.previousSha256) mf.previousSha256 = it.previousSha256;
+    if (it.sourceVariants && it.sourceVariants.length) {
+      for (const v of it.sourceVariants) {
+        if (!fs.existsSync(path.join(DATA, ...v.file.split('/')))) { console.error(`缺少原版变体文件: ${v.file}`); process.exit(1); }
+      }
+      mf.sourceVariants = it.sourceVariants;
+    }
     manifestFiles.push(mf);
 
     const segments = it.segments || makeLineSegments(srcBuf.toString('utf8'), zhBuf.toString('utf8'));

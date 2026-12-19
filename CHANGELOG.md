@@ -1,5 +1,16 @@
 # Changelog
 
+## 1.1.2 — 2026-12-19
+
+兼容同为 DSH 0.3.0-rc.4、但 PTC 运行时文件已有本地修改的另一台电脑（修复 v1.1.1 把该机原版误报为「已变化」）。
+
+- **两台 rc.4 为何不同**：DSH 版本号同为 `0.3.0-rc.4` 并不保证 `app.asar` 每个字节相同。截图片段来自 `dsh-tool-registry-ptc/lib/index.js` 的 `stateResetMessage()`；在另一台电脑（账户 `sango`）上，这个 bundle 的 SDK 指令共 11 行（`## 为 run_code 编写代码`、`在程序内部：`、`PTC_ONLY_INSTRUCTION` 等，行 1160/1162/1166/1168–1172/1174/1191/1249）在 12 月 17 日之前已被早期本地中文化实验改成中文，而状态重置提醒仍是英文。对应的旧快照哈希为 `edcbbdcf2db189d0acfc4b23ed67acf646ed85747e1ad521d7ada2aa19f20416`（63390 B）；全新安装的 rc.4（本机 `Kokom`）为纯英文 `db4acbe7220ab4b9dbff6b7ecf1865b70a6ea78221a23edb01cb46db00667f4c`（63318 B）。两者只差这 11 行，是同一 rc.4 运行时在不同机器上的两个合法原版变体。
+- **v1.1.1 的误判**：v1.1.1 只看本机全新安装的英文原文，把旧快照当成“被污染”而替换，导致另一台电脑上的原版哈希不再被识别，更新后该项显示「已变化」并被 `--skip-changed` 跳过（日志中 `changed:1`、`skipped` 指向 PTC 运行时）。
+- **修复**：为补丁条目新增 `alternates`（原版变体哈希列表）；`tools/build.mjs` 校验 `data/source-variants/<sha256>/<location>/<path>` 并把 `sourceVariants` 写入 `data/manifest.json`。现在 `official-ptc-runtime.json` 声明变体 `edcbbdcf…`，`data/source-variants/edcbbdcf…/asar/dsh/node_modules/@deepseek-ai/dsh-tool-registry-ptc/lib/index.js` 保存该旧机原版字节。`lib/apply.mjs` 的 `classify()` 把主原版和所有变体都识别为 `source`（原版），状态接口额外返回 `sourceVariant`；应用中文后仍写入统一的 66 条完整译文（`3c5a4d0d…`，包含变体原有的 11 行译文并补齐其余 55 处）。
+- **按机器恢复原版**：`writeStates()` 在把某机的原版变体中文化时，将该文件的原版变体哈希记入 `~/.dsh/dsh-cot-cn-constraint/source-variants.json`；以后还原为原版时优先写回该机原来的变体（旧机恢复为 `edcbbdcf…` 的部分中文版，全新安装机器恢复为主原版）。没有记录或主原版时仍写 `data/source`。
+- **测试**：新增数据测试校验变体文件哈希、变体与主原版/译文不同且只含旧机已有的 11 行中文；引擎集成测试新增“变体识别为 source + 应用中文 + 记住偏好 + 还原回原机变体 + 单项开关同样遵循”。全套测试 19/19 通过。
+- **另一台电脑升级后**：官方组不再出现「已变化」，而是 89 项中文 + 1 项原版（PTC 运行时）的「部分开启」；点击官方全局开关或该行单独开关即可应用统一中文版并重启 DSH。
+
 ## 1.1.1 — 2026-12-19
 
 补全 Agent 预设与 PTC 会话上下文提示的中文化。
@@ -11,9 +22,9 @@
   - PTC 工具的目录说明、`inspect(...values)` 输出指令、沙箱提权说明；
   - `renderSdkInstructions` / `renderToolsSdk` 的 SDK 编写与使用指令（`## 为 run_code 编写代码`、`在程序内部：`、bash 示例等）以及 `PTC_ONLY_INSTRUCTION`；
   - 程序完成但输出被截断、文件沙箱部分强制执行、沙箱拒绝操作、无输出占位、代码运行失败/中止/捕获日志等模型可见状态消息与常见参数错误。
-- **快照修正**：`data/source/.../dsh-tool-registry-ptc/lib/index.js` 的旧快照被 11 行部分中文污染（不是实际安装的原文，哈希与真实安装不一致），且被错误列入 `data/base.json` 的基础覆盖。现已用 DSH 0.3.0-rc.4 实际安装 `app.asar` 中的纯英文运行时原文替换快照，从 `base.json` 移出并改由补丁生成译文。
+- **快照修正**：`data/source/.../dsh-tool-registry-ptc/lib/index.js` 的旧快照（`edcbbdcf…`）被误判为“被 11 行中文污染”且被列入 `data/base.json` 的基础覆盖；v1.1.1 用全新安装 rc.4 的纯英文原文（`db4acbe7…`）替换了主快照，从 `base.json` 移出并改由补丁生成译文。**v1.1.2 更正**：旧快照其实是另一台电脑上合法的已部分中文化原版变体，现已作为 `sourceVariants` 恢复支持；主快照仍保留全新的英文原文。
 - **测试**：新增回归测试，锁定原版快照不含译文、译文中包含 PTC 环境重置提醒及主要模型可见提示；`data/manifest.json` 与 `data/catalog.json` 已重建。全套测试 18/18 通过。
-- **升级后的样子**：已安装 v1.1.0 的机器升级到 v1.1.1 后，官方组会显示 89 项已中文化 + 1 项原版（`PTC 运行时与 Agent 预设提示（官方）`），为「部分开启」；点击「官方提示词中文化」全局开关（或该项单独的开关）应用后重启 DSH，新建会话即可看到中文的 PTC 环境提醒。
+- **升级后的样子**：已安装 v1.1.0 的机器升级到 v1.1.1 后，官方组会显示 89 项已中文化 + 1 项原版（`PTC 运行时与 Agent 预设提示（官方）`），为「部分开启」；点击「官方提示词中文化」全局开关（或该项单独的开关）应用后重启 DSH，新建会话即可看到中文的 PTC 环境提醒。另一台已有本地部分中文化的机器请使用 v1.1.2 或更新版本，否则原版会被误报为「已变化」。
 
 ## 1.1.0 — 2026-12-18
 

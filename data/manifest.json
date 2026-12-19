@@ -1,7 +1,7 @@
 {
   "formatVersion": 2,
   "builtFor": "0.3.0-rc.4",
-  "generatedAt": "2026-12-19T09:00:43.335Z",
+  "generatedAt": "2026-12-19T09:47:26.215Z",
   "groups": {
     "official": {
       "label": "官方提示词"
@@ -558,7 +558,13 @@
       "category": "tool-info",
       "label": "PTC 运行时与 Agent 预设提示（官方）",
       "sourceSha256": "db4acbe7220ab4b9dbff6b7ecf1865b70a6ea78221a23edb01cb46db00667f4c",
-      "sha256": "3c5a4d0dfc30cb41087085cbf75470ac2dfcba48e2291acb335974c452c0a289"
+      "sha256": "3c5a4d0dfc30cb41087085cbf75470ac2dfcba48e2291acb335974c452c0a289",
+      "sourceVariants": [
+        {
+          "sha256": "edcbbdcf2db189d0acfc4b23ed67acf646ed85747e1ad521d7ada2aa19f20416",
+          "file": "source-variants/edcbbdcf2db189d0acfc4b23ed67acf646ed85747e1ad521d7ada2aa19f20416/asar/dsh/node_modules/@deepseek-ai/dsh-tool-registry-ptc/lib/index.js"
+        }
+      ]
     },
     {
       "location": "asar",

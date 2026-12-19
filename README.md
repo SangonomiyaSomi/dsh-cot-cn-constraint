@@ -1,6 +1,6 @@
 # dsh-cot-cn-constraint
 
-**提示词中文约束**（侧栏入口：**提示词管理**）—— 给 DeepSeek Harness 的提示词做中文化 / 还原的插件。当前版本 **1.1.1**。
+**提示词中文约束**（侧栏入口：**提示词管理**）—— 给 DeepSeek Harness 的提示词做中文化 / 还原的插件。当前版本 **1.1.2**。
 
 > **它能做什么、不能做什么**
 >
@@ -10,11 +10,19 @@
 
 在左侧栏「代码评审」下方新增入口「提示词管理」，提供两个全局开关、自动检测并翻译开关、每个提示词自己的开关、全部内容清单和最近执行日志。
 
+## v1.1.2 修复（兼容同为 rc.4 的原版变体）
+
+- **现象**：另一台电脑升级 v1.1.1 后，「PTC 运行时与 Agent 预设提示（官方）」显示「已变化」，而 DSH 版本同为 `0.3.0-rc.4`。
+- **原因**：版本号相同不代表 `app.asar` 字节相同。该机的 `dsh-tool-registry-ptc/lib/index.js` 在 12 月 17 日前已被早期本地中文化实验改过：`renderSdkInstructions` / `renderToolsSdk` 的 11 行（`## 为 run_code 编写代码`、`在程序内部：` 等）是中文，`stateResetMessage()` 等仍是英文，文件哈希为 `edcbbdcf…`（63390 B）；全新安装的 rc.4 是纯英文 `db4acbe7…`（63318 B）。两者只差这 11 行，属于同一 rc.4 运行时的两个合法原版变体。v1.1.1 把旧机快照误当作污染替换掉，导致旧机原版不再被识别为「原版」。
+- **修复**：补丁条目支持 `alternates` 原版变体哈希；旧机原版字节保存在 `data/source-variants/edcbbdcf…/asar/.../lib/index.js`，`manifest.json` 的 `sourceVariants` 列出它。状态机把主原版和变体都识别为「原版」（不会再显示「已变化」），并输出 `sourceVariant`；应用中文后统一得到完整的 66 条译文（`3c5a4d0d…`）。
+- **还原也按机器来**：在旧机变体基础上应用中文时，会把原版变体哈希记录到 `~/.dsh/dsh-cot-cn-constraint/source-variants.json`；之后还原为原版会恢复成该机原来的变体字节（旧机回到先前的中文 SDK 指令版本，全新安装机器回到纯英文主原版）。
+- **旧机升级后**：官方组为 89 项中文 + 1 项原版（PTC 运行时）的「部分开启」，无「已变化」；点击官方全局开关或该行单独开关即可应用完整中文版，重启后新的 PTC 会话提醒即为中文。
+
 ## v1.1.1 修复（Agent 预设 / PTC 运行时提示补全）
 
 - PTC 模式会话（包括以 PTC 为根的 Agent 预设）会在上下文中收到一条来源为 `Ptc-mode` 的 `<system-reminder>`（“This session has a fresh persistent PTC environment for … Recreate variables and object handles before using them. Check files and completed external actions before repeating work. The parent session has its own environment.”）。它由运行时 bundle `dsh-tool-registry-ptc/lib/index.js` 的 `stateResetMessage()` 生成；v1.1.0 只覆盖了同包 `lib/types/*.js`，没有覆盖实际加载的 `lib/index.js`，因此该提醒在上下文预览中仍是英文。
 - 本次新增 `tools/patches/official-ptc-runtime.json`，把 `lib/index.js` 纳入内置数据并补充 66 条译文：持久 PTC 环境重置提醒及父会话提醒、PTC 工具与参数说明、SDK 编写与使用指令、输出/沙箱状态提示、常见参数与运行错误消息。官方内置文件由 89 个增至 **90 个**（总计 95 个）。
-- 同时修正该文件的 `data/source` 快照：旧快照被 11 行部分中文污染且与真实 `app.asar` 不一致；现已恢复为 DSH 0.3.0-rc.4 实际安装包中的纯英文原文，并由补丁生成译文。v1.1.0 升级后官方组会显示 89 项中文 + 1 项原版（PTC 运行时），点击全局开关或该项单独开关应用并重启即可生效。
+- 同时把该文件的 `data/source` 主快照恢复为全新安装 DSH 0.3.0-rc.4 的纯英文原文，并由补丁生成译文。（旧快照实际是另一台电脑上早期本地部分中文化的合法原版变体；v1.1.2 已将其作为 `sourceVariants` 重新支持，详见上节。）v1.1.0 升级后官方组会显示 89 项中文 + 1 项原版（PTC 运行时），点击全局开关或该项单独开关应用并重启即可生效。
 
 ## v1.1.0 新增
 
@@ -141,6 +149,7 @@ app.asar + profile 文件（第三方插件文件）
 ## 数据与补丁制作
 
 - `data/source/<location>/<path>`：原版文本；`data/files/<location>/<path>`：中文版文本。
+- `data/source-variants/<sha256>/<location>/<path>`：同一官方文件在其它机器上的合法原版变体（例如早期本地部分译文），由补丁条目的 `alternates` 声明并写入清单的 `sourceVariants`。
 - `data/manifest.json`：每个目标文件的 `sourceSha256`、`sha256`、可选 `previousSha256`、分组与分类。
 - `data/catalog.json`：每个文件的对照改动片段（`segments`）。
 - `tools/patches/*.json`：翻译补丁（`old` 必须在源文件中恰好出现一次；`new` 为中文）。补丁文件不随包发布，仅用于开发时重建数据。

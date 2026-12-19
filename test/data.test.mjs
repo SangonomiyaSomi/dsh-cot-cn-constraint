@@ -99,4 +99,17 @@ test('PTC 运行时 bundle（Agent 预设 PTC 模式）已完整纳入内置译�
   assert.ok(zh.includes('是你唯一可以直接调用的工具'), '缺少 PTC 唯一工具指令译文')
   assert.ok(zh.includes('以毫秒为单位的正数耗时预算'), '缺少 timeoutMs 参数说明译文')
   assert.ok(!zh.includes('Execute a ${language} program against'), '工具描述英文残留')
+
+  // 另一台电脑的 rc.4 安装已有早期本地中文化的 SDK 指令（11 行），它是合法的原版变体而非“已变化”。
+  assert.equal(Array.isArray(item.sourceVariants) && item.sourceVariants.length, 1, '应声明 1 个原版变体')
+  const alt = item.sourceVariants[0]
+  assert.equal(alt.sha256, 'edcbbdcf2db189d0acfc4b23ed67acf646ed85747e1ad521d7ada2aa19f20416')
+  assert.notEqual(alt.sha256, item.sourceSha256)
+  assert.notEqual(alt.sha256, item.sha256)
+  const altBuf = fs.readFileSync(path.join(DATA, ...alt.file.split('/')))
+  assert.equal(sha256(altBuf), alt.sha256, '原版变体文件哈希不一致')
+  const altText = altBuf.toString('utf8')
+  assert.ok(altText.includes('## 为 run_code 编写代码'), '变体应包含已中文化的 SDK 指令')
+  assert.ok(altText.includes('fresh persistent PTC environment'), '变体的状态重置提示仍是英文')
+  assert.ok(!altText.includes('此会话已获得全新的持久化 PTC 环境'), '变体不应已包含 v1.1.1 才加入的状态重置译文')
 })
