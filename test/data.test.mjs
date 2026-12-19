@@ -73,3 +73,30 @@ test('补丁文件全部通过校验', () => {
     assert.equal(result.errors.length, 0, `${name}: ${result.errors.join('; ')}`)
   }
 })
+
+test('PTC 运行时 bundle（Agent 预设 PTC 模式）已完整纳入内置译文', () => {
+  const rel = 'dsh/node_modules/@deepseek-ai/dsh-tool-registry-ptc/lib/index.js'
+  const item = manifest.files.find((f) => f.location === 'asar' && f.path === rel)
+  assert.ok(item, 'manifest 缺少 PTC 运行时 bundle')
+  assert.equal(item.group, 'official')
+  const src = fs.readFileSync(path.join(DATA, 'source', 'asar', ...rel.split('/')), 'utf8')
+  const zh = fs.readFileSync(path.join(DATA, 'files', 'asar', ...rel.split('/')), 'utf8')
+
+  // 原版快照必须是纯英文运行时原文，不能再被部分中文污染。
+  assert.ok(src.includes('This session has a fresh persistent PTC environment for'), '原版应包含英文状态重置提示')
+  assert.ok(!src.includes('全新的持久化 PTC 环境'), 'data/source 不应包含译文')
+  assert.ok(src.includes('## Writing code for run_code'), '原版应包含英文 SDK 编写指令')
+
+  // 截图里出现在上下文面板的持久 PTC 环境提醒，以及同 bundle 的主要模型可见提示都应为中文。
+  assert.ok(zh.includes('全新的持久化 PTC 环境'), '缺少 PTC 环境重置提示译文')
+  assert.ok(zh.includes('父会话有它自己的环境。'), '缺少父会话环境提示译文')
+  assert.ok(!zh.includes('fresh persistent PTC environment'), '英文状态重置提示仍有残留')
+  assert.ok(!zh.includes('The parent session has its own environment'), '英文父会话提示仍有残留')
+  assert.ok(zh.includes('针对可用工具执行一个 ${language} 程序'), '缺少 PTC 工具描述译文')
+  assert.ok(zh.includes('每个程序从会话的当前目录启动'), '缺少工具描述目录后缀译文')
+  assert.ok(zh.includes('为 run_code 编写代码'), '缺少 SDK 指令译文')
+  assert.ok(zh.includes('仅限程序的 SDK 绑定'), '缺少 SDK 绑定标题译文')
+  assert.ok(zh.includes('是你唯一可以直接调用的工具'), '缺少 PTC 唯一工具指令译文')
+  assert.ok(zh.includes('以毫秒为单位的正数耗时预算'), '缺少 timeoutMs 参数说明译文')
+  assert.ok(!zh.includes('Execute a ${language} program against'), '工具描述英文残留')
+})

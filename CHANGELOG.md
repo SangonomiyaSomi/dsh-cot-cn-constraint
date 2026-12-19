@@ -1,5 +1,20 @@
 # Changelog
 
+## 1.1.1 — 2026-12-19
+
+补全 Agent 预设与 PTC 会话上下文提示的中文化。
+
+- **问题**：PTC 模式会话（包括以 PTC 为根的 Agent 预设）在第 2 轮左右会在上下文中出现一条 `<system-reminder>`，来源标记为 `Ptc-mode`，内容为 `This session has a fresh persistent PTC environment for ... Recreate variables and object handles before using them. Check files and completed external actions before repeating work. The parent session has its own environment.` 对应的上下文面板预览仍是英文。原因是该消息由运行时 bundle `dsh-tool-registry-ptc/lib/index.js` 的 `stateResetMessage()` 生成，而 v1.1.0 内置数据只覆盖了同包的 `lib/types/ptc.js` 与 `lib/types/index.js`，没有覆盖实际被加载的 `lib/index.js`。
+- **修复**：新增补丁 `tools/patches/official-ptc-runtime.json`，把 `dsh-tool-registry-ptc/lib/index.js` 纳入内置清单（官方第 90 个文件，总计 95 个）。共 66 条译文，覆盖：
+  - PTC 持久环境重置提醒（主体与「父会话有它自己的环境」）；
+  - PTC `run_code` 工具说明及 `description`、`timeoutMs`、`sandbox_permissions`、`justification` 等参数说明；
+  - PTC 工具的目录说明、`inspect(...values)` 输出指令、沙箱提权说明；
+  - `renderSdkInstructions` / `renderToolsSdk` 的 SDK 编写与使用指令（`## 为 run_code 编写代码`、`在程序内部：`、bash 示例等）以及 `PTC_ONLY_INSTRUCTION`；
+  - 程序完成但输出被截断、文件沙箱部分强制执行、沙箱拒绝操作、无输出占位、代码运行失败/中止/捕获日志等模型可见状态消息与常见参数错误。
+- **快照修正**：`data/source/.../dsh-tool-registry-ptc/lib/index.js` 的旧快照被 11 行部分中文污染（不是实际安装的原文，哈希与真实安装不一致），且被错误列入 `data/base.json` 的基础覆盖。现已用 DSH 0.3.0-rc.4 实际安装 `app.asar` 中的纯英文运行时原文替换快照，从 `base.json` 移出并改由补丁生成译文。
+- **测试**：新增回归测试，锁定原版快照不含译文、译文中包含 PTC 环境重置提醒及主要模型可见提示；`data/manifest.json` 与 `data/catalog.json` 已重建。全套测试 18/18 通过。
+- **升级后的样子**：已安装 v1.1.0 的机器升级到 v1.1.1 后，官方组会显示 89 项已中文化 + 1 项原版（`PTC 运行时与 Agent 预设提示（官方）`），为「部分开启」；点击「官方提示词中文化」全局开关（或该项单独的开关）应用后重启 DSH，新建会话即可看到中文的 PTC 环境提醒。
+
 ## 1.1.0 — 2026-12-18
 
 兼容 DSH 0.3.0-rc.3 与 0.3.0-rc.4 的一次功能更新，重点解决「内置数据基于 rc.4、rc.3 上有文件已变化导致全局开关变灰」的问题。

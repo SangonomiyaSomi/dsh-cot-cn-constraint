@@ -1,7 +1,7 @@
 {
   "formatVersion": 2,
   "builtFor": "0.3.0-rc.4",
-  "generatedAt": "2026-12-18T06:12:40.017Z",
+  "generatedAt": "2026-12-19T09:00:43.335Z",
   "groups": {
     "official": {
       "label": "官方提示词"
@@ -550,6 +550,15 @@
       "label": "MCP 服务器指令替换提示（官方）",
       "sourceSha256": "a1a87ff0aa366692dea32a51c945feeae47c2744986683c88fa85b88a1983667",
       "sha256": "c90ffde03d40c75a52942d8f00b673e67a608c027e165fdd361f85b52ec2150c"
+    },
+    {
+      "location": "asar",
+      "path": "dsh/node_modules/@deepseek-ai/dsh-tool-registry-ptc/lib/index.js",
+      "group": "official",
+      "category": "tool-info",
+      "label": "PTC 运行时与 Agent 预设提示（官方）",
+      "sourceSha256": "db4acbe7220ab4b9dbff6b7ecf1865b70a6ea78221a23edb01cb46db00667f4c",
+      "sha256": "3c5a4d0dfc30cb41087085cbf75470ac2dfcba48e2291acb335974c452c0a289"
     },
     {
       "location": "asar",

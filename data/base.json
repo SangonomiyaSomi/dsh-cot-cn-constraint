@@ -142,11 +142,6 @@
     },
     {
       "location": "asar",
-      "path": "dsh/node_modules/@deepseek-ai/dsh-tool-registry-ptc/lib/index.js",
-      "previousSha256": "edcbbdcf2db189d0acfc4b23ed67acf646ed85747e1ad521d7ada2aa19f20416"
-    },
-    {
-      "location": "asar",
       "path": "dsh/node_modules/@deepseek-ai/dsh-tool-registry-ptc/lib/types/ts-types.js",
       "previousSha256": "dfa98e4014c30d1d7cb02c976d43d541192cbbeec231437785f761e38bebfedc"
     },

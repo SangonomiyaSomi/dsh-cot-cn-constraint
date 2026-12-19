@@ -1,0 +1,343 @@
+{
+  "files": [
+    {
+      "location": "asar",
+      "path": "dsh/node_modules/@deepseek-ai/dsh-tool-registry-ptc/lib/index.js",
+      "group": "official",
+      "category": "tool-info",
+      "label": "PTC 运行时与 Agent 预设提示（官方）",
+      "patches": [
+        {
+          "label": "PTC 调用次数上限提示",
+          "old": "\t\tsuper(`${toolName} exceeded its limit of ${limit} tool calls (${callsPerMinute} per minute of its timeout); call ${callNumber} was not dispatched. The ${toolName} program may contain an infinite loop. Check loop termination or split the work into smaller ${toolName} calls.`);",
+          "new": "\t\tsuper(`${toolName} 的调用次数已超过上限 ${limit} 次（在它的超时时间内每分钟允许 ${callsPerMinute} 次）；第 ${callNumber} 次调用未派发。${toolName} 程序可能包含无限循环。请检查循环的终止条件，或把工作拆分成更小的 ${toolName} 调用。`);"
+        },
+        {
+          "label": "沙箱模式变更中止原因",
+          "old": "\t\t\t\t\tif (call.policy.mode !== event.data.mode) call.controller.abort(/* @__PURE__ */ new Error(\"sandbox mode changed\"));",
+          "new": "\t\t\t\t\tif (call.policy.mode !== event.data.mode) call.controller.abort(/* @__PURE__ */ new Error(\"沙箱模式已变更\"));"
+        },
+        {
+          "label": "工作区根目录变更提示",
+          "old": "\t\t\t\t} else if (call.policy.workspaceRoot !== event.data.cwd) call.workspace.abort(new WorkspaceRootChanged(`The workspace root changed to ${JSON.stringify(event.data.cwd)}. The current program was stopped.`));",
+          "new": "\t\t\t\t} else if (call.policy.workspaceRoot !== event.data.cwd) call.workspace.abort(new WorkspaceRootChanged(`工作区根目录已变更为 ${JSON.stringify(event.data.cwd)}，当前程序已停止。`));"
+        },
+        {
+          "label": "注册表释放中止原因",
+          "old": "\t\t\tfor (const call of calls) call.controller.abort(/* @__PURE__ */ new Error(\"PTC tool registry disposed\"));",
+          "new": "\t\t\tfor (const call of calls) call.controller.abort(/* @__PURE__ */ new Error(\"PTC 工具注册表已释放\"));"
+        },
+        {
+          "label": "程序环境不可用提示",
+          "old": "\t\t\t\t\tthrow new CodeRunFailedError(`Program environment unavailable: ${errorMessage(error)}. Ask the host to reset it before running more code.`);",
+          "new": "\t\t\t\t\tthrow new CodeRunFailedError(`程序环境不可用：${errorMessage(error)}。请在运行更多代码前让宿主重置它。`);"
+        },
+        {
+          "label": "注册表已释放错误",
+          "old": "\t\tif (this.disposed) throw new CodeRunFailedError(\"PTC tool registry disposed\", \"CODE_RUN_UNAVAILABLE\");",
+          "new": "\t\tif (this.disposed) throw new CodeRunFailedError(\"PTC 工具注册表已释放\", \"CODE_RUN_UNAVAILABLE\");"
+        },
+        {
+          "label": "重置时注册表已释放错误",
+          "old": "\t\tif (this.disposed) return Promise.reject(/* @__PURE__ */ new Error(\"PTC tool registry disposed\"));",
+          "new": "\t\tif (this.disposed) return Promise.reject(/* @__PURE__ */ new Error(\"PTC 工具注册表已释放\"));"
+        },
+        {
+          "label": "环境重置中止原因",
+          "old": "\t\tfor (const call of calls) call.controller.abort(/* @__PURE__ */ new Error(\"PTC environment reset\"));",
+          "new": "\t\tfor (const call of calls) call.controller.abort(/* @__PURE__ */ new Error(\"PTC 环境已重置\"));"
+        },
+        {
+          "label": "PTC 程序描述默认文本",
+          "old": "\tprogramDescription: \"the program to execute\",",
+          "new": "\tprogramDescription: \"要执行的程序\","
+        },
+        {
+          "label": "PTC 代码描述默认文本",
+          "old": "\tcodeDescription: `The ${language} program to execute, following this tool's execution instructions.`",
+          "new": "\tcodeDescription: `要执行的 ${language} 程序，请遵循本工具的执行说明。`"
+        },
+        {
+          "label": "PTC 工具描述",
+          "old": "\t\tdescription: `Execute a ${language} program against the available tools. Takes two required arguments: \\`code\\`, ${execution.programDescription}, and \\`description\\`, a short summary of what the program does. Call tools as \\`await tools.name(args)\\` per the declarations in the system prompt. ` + outputInstruction,",
+          "new": "\t\tdescription: `针对可用工具执行一个 ${language} 程序。需要两个必需参数：\\`code\\`（${execution.programDescription}），以及 \\`description\\`，对该程序所做事情的简短摘要。请按照系统提示中的声明，以 \\`await tools.name(args)\\` 的方式调用工具。` + outputInstruction,"
+        },
+        {
+          "label": "PTC 输出指令",
+          "old": "const TYPESCRIPT_OUTPUT_INSTRUCTION = \"Show selected text and images with inspect(...values).\";",
+          "new": "const TYPESCRIPT_OUTPUT_INSTRUCTION = \"使用 inspect(...values) 显示选定的文本和图像。\";"
+        },
+        {
+          "label": "PTC 函数体程序描述",
+          "old": "\tprogramDescription: \"the BODY of an async function (erasable syntax only; top-level `await` and `return` work)\",",
+          "new": "\tprogramDescription: \"异步函数的函数体（仅可擦除语法；顶层 `await` 和 `return` 可用）\","
+        },
+        {
+          "label": "PTC 函数体代码描述",
+          "old": "\tcodeDescription: \"The program: the body of an async TypeScript function.\"",
+          "new": "\tcodeDescription: \"程序：异步 TypeScript 函数的函数体。\""
+        },
+        {
+          "label": "PTC 缺少运行时错误",
+          "old": "\tif (runtime === void 0) throw new ToolContextUnavailableError(\"dsh-tools: mode \\\"ptc\\\" requires a PTC runtime — load a ctx.ptcRuntime implementation (e.g. @deepseek-ai/dsh-ptc-runtime-node) or load @deepseek-ai/dsh-tool-registry-native\");",
+          "new": "\tif (runtime === void 0) throw new ToolContextUnavailableError(\"dsh-tools: \\\"ptc\\\" 模式需要 PTC 运行时——请加载 ctx.ptcRuntime 的实现（例如 @deepseek-ai/dsh-ptc-runtime-node），或加载 @deepseek-ai/dsh-tool-registry-native\");"
+        },
+        {
+          "label": "PTC 不支持运行时语言错误",
+          "old": "\tif (runtime.language !== \"typescript\") throw new ToolContextUnavailableError(`dsh-tools: unsupported PTC runtime language ${JSON.stringify(runtime.language)}; use a TypeScript provider (language: \"typescript\")`);",
+          "new": "\tif (runtime.language !== \"typescript\") throw new ToolContextUnavailableError(`dsh-tools: 不支持的 PTC 运行时语言 ${JSON.stringify(runtime.language)}；请使用 TypeScript 提供方（language: \"typescript\"）`);"
+        },
+        {
+          "label": "PTC description 参数描述",
+          "old": "const RUN_CODE_DESCRIPTION_PARAM_DESCRIPTION = \"Clear, concise description of what this program does in active voice, 5-10 words (shown in the UI). Examples: \\\"Count TODO markers across packages\\\"; \\\"Read failing test and its fixture\\\"; \\\"Rename config key in every cordis.yml\\\".\";",
+          "new": "const RUN_CODE_DESCRIPTION_PARAM_DESCRIPTION = \"用主动语态清晰、简洁地描述该程序的作用，5-10 个词（显示在 UI 中）。示例：\\\"Count TODO markers across packages\\\"；\\\"Read failing test and its fixture\\\"；\\\"Rename config key in every cordis.yml\\\"。\";"
+        },
+        {
+          "label": "PTC timeoutMs 参数描述",
+          "old": "\t\tdescription: \"Positive elapsed-time budget in milliseconds, capped by the deployment maximum.\"",
+          "new": "\t\tdescription: \"以毫秒为单位的正数耗时预算，不超过部署上限。\""
+        },
+        {
+          "label": "PTC sandbox_permissions 参数描述",
+          "old": "\t\tdescription: \"Wider sandbox mode for this complete program execution; requires justification and approval.\"",
+          "new": "\t\tdescription: \"本次完整程序执行使用更宽的沙箱模式；需要理由并获得批准。\""
+        },
+        {
+          "label": "PTC justification 参数描述",
+          "old": "\t\tdescription: \"Reason this complete program needs wider access, shown to the user for approval. Use the language of the user’s current request.\"",
+          "new": "\t\tdescription: \"本次完整程序需要更宽访问权限的原因，供用户审批时查看。使用用户当前请求所用的语言。\""
+        },
+        {
+          "label": "PTC 运行时 timeoutMs 动态描述",
+          "old": "\t\t\tdescription: `Positive elapsed-time budget in milliseconds, including nested tool and approval waits. Default ${runtime.timeout.defaultMs}; capped at ${runtime.timeout.maxMs}. Zero does not disable the deadline.`",
+          "new": "\t\t\tdescription: `以毫秒为单位的正数耗时预算，包括嵌套工具调用和审批等待时间。默认 ${runtime.timeout.defaultMs}；上限为 ${runtime.timeout.maxMs}。设为 0 不会禁用超时。`"
+        },
+        {
+          "label": "PTC 沙箱提权说明",
+          "old": "\treturn mode === void 0 ? \"\" : \" A sandbox escalation approves this complete program for one execution only. Nested tools retain their own policies and approvals. Request wider access only after evidence of a denial. Earlier effects may already have completed: inspect them before explicitly retrying. Programs are never replayed automatically.\";",
+          "new": "\treturn mode === void 0 ? \"\" : \" 沙箱提权仅批准本次完整程序执行一次。嵌套工具保留各自的策略和审批要求。只有在出现拒绝证据后才请求更宽访问权限。先前的操作效果可能已经完成：在显式重试前请先检查它们。程序绝不会自动重放。\";"
+        },
+        {
+          "label": "PTC 参数非无损 JSON 错误（带原因）",
+          "old": "\t\tthrow new Error(`tool arguments must be lossless JSON: ${error instanceof Error ? error.message : String(error)}`);",
+          "new": "\t\tthrow new Error(`工具参数必须是可无损转换的 JSON：${error instanceof Error ? error.message : String(error)}`);"
+        },
+        {
+          "label": "PTC 参数非无损 JSON 错误",
+          "old": "\tif (snapshot === void 0) throw new Error(\"tool arguments must be lossless JSON (call the tool with an arguments object, e.g. `{}`)\");",
+          "new": "\tif (snapshot === void 0) throw new Error(\"工具参数必须是可无损转换的 JSON（调用工具时使用参数对象，例如 `{}`）\");"
+        },
+        {
+          "label": "PTC 参数无法分离错误",
+          "old": "\tif (logged === void 0) throw new Error(\"tool arguments could not be detached for durable logging\");",
+          "new": "\tif (logged === void 0) throw new Error(\"工具参数无法分离以进行持久化日志记录\");"
+        },
+        {
+          "label": "PTC 输出截断提示",
+          "old": "\tif (value.outputTruncated) details.push(\"Program completed. Output was truncated; read current state for missing information without repeating completed actions.\");",
+          "new": "\tif (value.outputTruncated) details.push(\"程序已完成。输出已被截断；请读取当前状态以获取缺失信息，不要重复已完成的动作。\");"
+        },
+        {
+          "label": "PTC 沙箱部分强制执行提示",
+          "old": "\tif (value.sandbox?.enforcement === \"partial\") details.push(\"File sandbox enforcement is partial on this host.\");",
+          "new": "\tif (value.sandbox?.enforcement === \"partial\") details.push(\"此主机上的文件沙箱强制执行不完整。\");"
+        },
+        {
+          "label": "PTC 沙箱拒绝操作提示",
+          "old": "\tif (value.sandbox?.denied) details.push(`The ${value.sandbox.mode} file sandbox denied an operation.${guidance}`);",
+          "new": "\tif (value.sandbox?.denied) details.push(`${value.sandbox.mode} 文件沙箱拒绝了一项操作。${guidance}`);"
+        },
+        {
+          "label": "PTC 无输出提示",
+          "old": "\t\ttext: `(${toolName} completed with no output)`",
+          "new": "\t\ttext: `（${toolName} 已完成，无输出）`"
+        },
+        {
+          "label": "PTC 缺少 workingDirectory 错误",
+          "old": "\tif (directories === void 0) throw new ToolContextUnavailableError(\"dsh-tools: run_code with an Agent requires workingDirectory\");",
+          "new": "\tif (directories === void 0) throw new ToolContextUnavailableError(\"dsh-tools: 带 Agent 的 run_code 需要 workingDirectory\");"
+        },
+        {
+          "label": "PTC 环境重置提示（主体与父会话）",
+          "old": "\t\t\ttext: `<system-reminder>\\n${`This session has a fresh persistent PTC environment for \\`${name}\\`. Recreate variables and object handles before using them. Check files and completed external actions before repeating work.` + (agent.session.header.isSeeded ? \" The parent session has its own environment.\" : \"\")}\\n</system-reminder>`",
+          "new": "\t\t\ttext: `<system-reminder>\\n${`此会话已获得全新的持久化 PTC 环境，对应 \\`${name}\\`。使用变量和对象句柄前请重新创建它们。重复工作前请检查文件和已完成的外部操作。` + (agent.session.header.isSeeded ? \" 父会话有它自己的环境。\" : \"\")}\\n</system-reminder>`"
+        },
+        {
+          "label": "PTC 缺少 sandboxPolicy 错误",
+          "old": "\tif (policy === void 0) throw new ToolContextUnavailableError(\"dsh-tools: confined PTC runtime requires sandboxPolicy\");",
+          "new": "\tif (policy === void 0) throw new ToolContextUnavailableError(\"dsh-tools: 受限 PTC 运行时需要 sandboxPolicy\");"
+        },
+        {
+          "label": "PTC 图像存储路径错误",
+          "old": "\t\tif (image === void 0) throw new Error(\"Image storage must expose a readable path in the program filesystem\");",
+          "new": "\t\tif (image === void 0) throw new Error(\"图像存储必须在程序文件系统中暴露可读路径\");"
+        },
+        {
+          "label": "PTC 非法 description 错误",
+          "old": "\t\t\tif (args.description.trim().length === 0) throw new ToolArgsError([\"invalid description: expected a non-empty string\"]);",
+          "new": "\t\t\tif (args.description.trim().length === 0) throw new ToolArgsError([\"无效的 description：应为非空字符串\"]);"
+        },
+        {
+          "label": "PTC 不支持提权参数错误",
+          "old": "\t\t\t\tif (runtime.sandboxMode === void 0 && (args.sandbox_permissions !== void 0 || args.justification !== void 0)) throw new ToolArgsError([\"sandbox_permissions and justification are not available for this PTC runtime\"]);",
+          "new": "\t\t\t\tif (runtime.sandboxMode === void 0 && (args.sandbox_permissions !== void 0 || args.justification !== void 0)) throw new ToolArgsError([\"此 PTC 运行时不支持 sandbox_permissions 和 justification\"]);"
+        },
+        {
+          "label": "PTC 不支持 timeoutMs 错误",
+          "old": "\t\t\t\tif (args.timeoutMs !== void 0 && runtime.timeout === void 0) throw new ToolArgsError([\"timeoutMs is not available for this PTC runtime\"]);",
+          "new": "\t\t\t\tif (args.timeoutMs !== void 0 && runtime.timeout === void 0) throw new ToolArgsError([\"此 PTC 运行时不支持 timeoutMs\"]);"
+        },
+        {
+          "label": "PTC 非法 timeoutMs 错误",
+          "old": "\t\t\t\tif (args.timeoutMs !== void 0 && (!Number.isFinite(args.timeoutMs) || args.timeoutMs <= 0)) throw new ToolArgsError([\"invalid timeoutMs: expected a positive finite number\"]);",
+          "new": "\t\t\t\tif (args.timeoutMs !== void 0 && (!Number.isFinite(args.timeoutMs) || args.timeoutMs <= 0)) throw new ToolArgsError([\"无效的 timeoutMs：应为正有限数值\"]);"
+        },
+        {
+          "label": "PTC 运行结束未派发错误",
+          "old": "\t\t\t\t\tif (runOver()) throw new Error(`${toolName} run is over (${String(runController.signal.reason)}); ${name} not dispatched`);",
+          "new": "\t\t\t\t\tif (runOver()) throw new Error(`${toolName} 运行已结束（${String(runController.signal.reason)}）；${name} 未派发`);"
+        },
+        {
+          "label": "PTC 运行结束放弃调用错误",
+          "old": "\t\t\t\t\t\t\t\treject(/* @__PURE__ */ new Error(`${toolName} run is over (${String(runController.signal.reason)}); ${name} tool call abandoned`));",
+          "new": "\t\t\t\t\t\t\t\treject(/* @__PURE__ */ new Error(`${toolName} 运行已结束（${String(runController.signal.reason)}）；${name} 工具调用已放弃`));"
+        },
+        {
+          "label": "PTC 运行结束丢弃结果错误",
+          "old": "\t\t\t\t\tif (runOver()) throw new Error(`${toolName} run is over (${String(runController.signal.reason)}); ${name} result discarded`);",
+          "new": "\t\t\t\t\tif (runOver()) throw new Error(`${toolName} 运行已结束（${String(runController.signal.reason)}）；${name} 的结果已丢弃`);"
+        },
+        {
+          "label": "PTC 图像输出被移除错误",
+          "old": "\t\t\t\t\t\tif (outcome.imageRemoved) throw new Error(\"Image output was removed by a tool output policy.\\n\" + extractTextContent(outcome.content, { separator: \"\\n\" }));",
+          "new": "\t\t\t\t\t\tif (outcome.imageRemoved) throw new Error(\"图像输出被工具输出策略移除。\\n\" + extractTextContent(outcome.content, { separator: \"\\n\" }));"
+        },
+        {
+          "label": "PTC 图像数量错误",
+          "old": "\t\t\t\t\t\tif (name === \"read_image\" || images.length > 1) throw new Error(\"Image-producing tools must return exactly one image\");",
+          "new": "\t\t\t\t\t\tif (name === \"read_image\" || images.length > 1) throw new Error(\"生成图像的工具必须恰好返回一张图像\");"
+        },
+        {
+          "label": "PTC 代码运行失败前缀",
+          "old": "\t\t\t\t\t\tthrow new CodeRunFailedError(`code run failed: ${errorMessage(error)}`, \"CODE_RUN_FAILED\", { cause: error });",
+          "new": "\t\t\t\t\t\tthrow new CodeRunFailedError(`代码运行失败：${errorMessage(error)}`, \"CODE_RUN_FAILED\", { cause: error });"
+        },
+        {
+          "label": "PTC 工具调用中止消息",
+          "old": "\t\t\t\t\t\t\tfailure = new HarnessError((runtime.retainsState ? `tool call aborted: ${result.error.message}` : \"tool call aborted\") + (result.outputTruncated ? \"\\nOutput was truncated.\" : \"\"), TOOL_ABORTED);",
+          "new": "\t\t\t\t\t\t\tfailure = new HarnessError((runtime.retainsState ? `工具调用已中止：${result.error.message}` : \"工具调用已中止\") + (result.outputTruncated ? \"\\n输出已被截断。\" : \"\"), TOOL_ABORTED);"
+        },
+        {
+          "label": "PTC 捕获输出标题",
+          "old": "\t\t\t\t\t\t\tconst logsText = logs.length > 0 && !hasImages ? `\\nCaptured output:\\n${logs.join(\"\")}` : \"\";",
+          "new": "\t\t\t\t\t\t\tconst logsText = logs.length > 0 && !hasImages ? `\\n捕获的输出：\\n${logs.join(\"\")}` : \"\";"
+        },
+        {
+          "label": "PTC 文件沙箱结果说明",
+          "old": "\t\t\t\t\t\t\tconst sandboxText = result.sandbox === void 0 ? \"\" : `${logsText.endsWith(\"\\n\") ? \"\" : \"\\n\"}File sandbox: ${result.sandbox.mode}${result.sandbox.enforcement === void 0 ? \"\" : `; enforcement: ${result.sandbox.enforcement}`}${result.sandbox.denied ? \"; operation denied\" : \"\"}.`;",
+          "new": "\t\t\t\t\t\t\tconst sandboxText = result.sandbox === void 0 ? \"\" : `${logsText.endsWith(\"\\n\") ? \"\" : \"\\n\"}文件沙箱：${result.sandbox.mode}${result.sandbox.enforcement === void 0 ? \"\" : `；强制执行：${result.sandbox.enforcement}`}${result.sandbox.denied ? \"；操作被拒绝\" : \"\"}。`;"
+        },
+        {
+          "label": "PTC 输出截断消息",
+          "old": "\t\t\t\t\t\t\tconst truncation = result.outputTruncated ? \"\\nOutput was truncated.\" : \"\";",
+          "new": "\t\t\t\t\t\t\tconst truncation = result.outputTruncated ? \"\\n输出已被截断。\" : \"\";"
+        },
+        {
+          "label": "PTC 代码运行失败模板",
+          "old": "\t\t\t\t\t\t\tfailure = new CodeRunFailedError(`code run failed (${result.error.kind}): ${failureText}${logsText}${sandboxText}${result.sandbox?.denied ? escalationGuidance(runtime.sandboxMode) : \"\"}${truncation}`);",
+          "new": "\t\t\t\t\t\t\tfailure = new CodeRunFailedError(`代码运行失败（${result.error.kind}）：${failureText}${logsText}${sandboxText}${result.sandbox?.denied ? escalationGuidance(runtime.sandboxMode) : \"\"}${truncation}`);"
+        },
+        {
+          "label": "PTC 错误结果文本",
+          "old": "\t\t\t\t\t\t\t\t\ttext: `Error: ${failure.message}`",
+          "new": "\t\t\t\t\t\t\t\t\ttext: `错误：${failure.message}`"
+        },
+        {
+          "label": "PTC 工具描述目录后缀",
+          "old": "\t\t\treturn (entry.description ?? resolveFlavor(runtime).description) + (instructions ? ` ${instructions}` : \"\") + \" Each program starts in the Session's current directory. Running programs keep their initial directory.\" + escalationGuidance(runtime.sandboxMode);",
+          "new": "\t\t\treturn (entry.description ?? resolveFlavor(runtime).description) + (instructions ? ` ${instructions}` : \"\") + \" 每个程序从会话的当前目录启动。运行中的程序保持其初始目录。\" + escalationGuidance(runtime.sandboxMode);"
+        },
+        {
+          "label": "PTC 内部 schema 渲染子节点错误",
+          "old": "\t\t\t\tif (child === void 0) throw new Error(\"missing schema render child\");",
+          "new": "\t\t\t\tif (child === void 0) throw new Error(\"缺少用于渲染 schema 的子节点\");"
+        },
+        {
+          "label": "PTC 内部数组元素类型错误",
+          "old": "\t\t\t\tif (child === void 0) throw new Error(\"missing array item type\");",
+          "new": "\t\t\t\tif (child === void 0) throw new Error(\"缺少数组元素类型\");"
+        },
+        {
+          "label": "PTC 内部对象属性类型错误",
+          "old": "\t\t\t\tif (entry === void 0 || child === void 0) throw new Error(\"missing object property type\");",
+          "new": "\t\t\t\tif (entry === void 0 || child === void 0) throw new Error(\"缺少对象属性类型\");"
+        },
+        {
+          "label": "PTC SDK 指令标题",
+          "old": "\treturn `## Writing code for run_code",
+          "new": "\treturn `## 为 run_code 编写代码"
+        },
+        {
+          "label": "PTC SDK 指令：run_code 参数说明",
+          "old": "\\`run_code\\` takes two required arguments: \\`code\\`, ${programFormat === \"function-body\" ? \"the body of an async TypeScript function (erasable syntax only — no `enum` or namespaces; type annotations are advisory, the code runs type-stripped)\" : \"the program to execute\"}, and \\`description\\`, a short summary of what the program does. The declarations below are SDK bindings for this program. A declaration does not make its name a directly callable tool; only names supplied as separate tool schemas may be called directly.`;",
+          "new": "\\`run_code\\` 接受两个必需参数：\\`code\\`，${programFormat === \"function-body\" ? \"一个异步 TypeScript 函数的函数体（仅支持可擦除语法——不能使用 `enum` 或命名空间；类型注解仅供参考，代码会以去除类型后的形式运行）\" : \"要执行的程序\"}，以及 \\`description\\`，对程序所做事情的简短摘要。下面的声明是该程序的 SDK 绑定。声明并不会使其名称成为可直接调用的工具；只有作为独立工具 schema 提供的名称才能被直接调用。`;"
+        },
+        {
+          "label": "PTC SDK 指令：程序内部说明开头",
+          "old": "\treturn `Inside the program:",
+          "new": "\treturn `在程序内部："
+        },
+        {
+          "label": "PTC SDK 指令：调用工具",
+          "old": "- Call tools as \\`await tools.name(args)\\` — quoted access for exotic names: \\`tools[\"my-tool\"](args)\\`. Every call resolves to its declared value, which may be an Image. Tool arguments must be lossless JSON.",
+          "new": "- 以 \\`await tools.name(args)\\` 调用工具——对于特殊名称可使用带引号的访问方式：\\`tools[\"my-tool\"](args)\\`。每次调用都会解析为其声明的值，该值可能是 Image。工具参数必须是可无损序列化为 JSON 的值。"
+        },
+        {
+          "label": "PTC SDK 指令：失败调用",
+          "old": "- A FAILED tool call rejects with \\`ToolCallError\\`, whose \\`toolName\\` identifies the failed tool and whose \\`message\\` is human-readable — \\`try/catch\\` it to handle and continue.",
+          "new": "- 失败的工具调用会以 \\`ToolCallError\\` 拒绝，其 \\`toolName\\` 标识失败的工具，其 \\`message\\` 是面向人类可读的信息——使用 \\`try/catch\\` 处理并继续。"
+        },
+        {
+          "label": "PTC SDK 指令：并发与顺序",
+          "old": "- Independent read-only calls MAY overlap under \\`Promise.all\\` (safe calls run concurrently; mutating calls run alone, in submission order). Sequence dependent work with \\`await\\`.",
+          "new": "- 独立的只读调用可以在 \\`Promise.all\\` 下重叠执行（安全调用会并发运行；变更型调用会按提交顺序单独运行）。使用 \\`await\\` 串联有依赖关系的工作。"
+        },
+        {
+          "label": "PTC SDK 指令：inspect",
+          "old": "- Show selected values and images with \\`inspect(...values)\\`; every other intermediate result stays out of the conversation, so extract just what you need.",
+          "new": "- 使用 \\`inspect(...values)\\` 显示选定的值和图像；其他所有中间结果都不会进入对话，因此只提取你需要的内容。"
+        },
+        {
+          "label": "PTC SDK 指令：检查工具结果",
+          "old": "- Inspecting a tool result directly shows the text that tool call returns; for example, \\`inspect(await tools.read({ file_path: 'README.md' }))\\` prints its line-numbered content.",
+          "new": "- 直接检查工具结果会显示该工具调用返回的文本；例如，\\`inspect(await tools.read({ file_path: 'README.md' }))\\` 会打印带行号的内容。"
+        },
+        {
+          "label": "PTC SDK 指令：绑定声明标题",
+          "old": "Program-only SDK bindings:`;",
+          "new": "仅限程序的 SDK 绑定：`;"
+        },
+        {
+          "label": "PTC SDK 指令：bash 调用示例",
+          "old": "\treturn ` When no separate \\`bash\\` schema is supplied, invoke a declared \\`bash\\` binding inside \\`run_code\\`:\\n\\n\\`run_code({ code: \"${`inspect(await tools.bash({ ${needsDescription ? \"description: 'Show current directory', \" : \"\"}command: 'pwd' }))`}\", description: \"Show current directory\" })\\``;",
+          "new": "\treturn ` 当没有单独的 \\`bash\\` schema 提供时，在 \\`run_code\\` 内调用声明的 \\`bash\\` 绑定：\\n\\n\\`run_code({ code: \"${`inspect(await tools.bash({ ${needsDescription ? \"description: '显示当前目录', \" : \"\"}command: 'pwd' }))`}\", description: \"显示当前目录\" })\\``;"
+        },
+        {
+          "label": "PTC 唯一工具指令",
+          "old": "const PTC_ONLY_INSTRUCTION = `\\`${RUN_CODE_NAME}\\` is the only tool you can call directly — a tool call naming any other tool fails. Reach every tool the SDK declares below from inside the program.`;",
+          "new": "const PTC_ONLY_INSTRUCTION = `\\`${RUN_CODE_NAME}\\` 是你唯一可以直接调用的工具——工具调用中指定任何其他工具都会失败。请从程序内部访问下方 SDK 声明的每一个工具。`;"
+        },
+        {
+          "label": "PTC 运行时不保留环境错误",
+          "old": "\t\tif (!runtime.retainsState) throw new CodeResetFailedError(\"The PTC runtime does not retain an environment\");",
+          "new": "\t\tif (!runtime.retainsState) throw new CodeResetFailedError(\"该 PTC 运行时不保留环境\");"
+        },
+        {
+          "label": "PTC 程序环境重置失败错误",
+          "old": "\t\t\tthrow new CodeResetFailedError(`Program environment reset failed: ${errorMessage(error)}. State may not be cleared; retry the host reset before running more code.`);",
+          "new": "\t\t\tthrow new CodeResetFailedError(`程序环境重置失败：${errorMessage(error)}。状态可能未清除；在运行更多代码前请重试主机重置。`);"
+        }
+      ]
+    }
+  ]
+}
