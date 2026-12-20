@@ -435,8 +435,14 @@
           "label": "absorb 参数 summary 说明",
           "old": "\"Distilled essentials of the tool result \\u2014 this replaces the original output in context\"",
           "new": "\"工具结果的精炼要点——它会替换上下文中的原始输出\""
+        },
+        {
+          "label": "时间线锚点常量：与精简压缩译文中的要点一致，修复自检失败",
+          "old": "var LEAN_TIMELINE_ANCHOR=\"- Message refs of key anchors (m00420, m00510\\u2013m00520) for decompress.\";",
+          "new": "var LEAN_TIMELINE_ANCHOR=\"- 关键锚点的消息引用（m00420、m00510–m00520），用于 decompress。\";"
         }
-      ]
+      ],
+      "previousSha256": "f11c90d5f72917c85378df90ccd764c10c84d9552b7f24d4d5fb2c2724ab7e96"
     },
     {
       "location": "profile",

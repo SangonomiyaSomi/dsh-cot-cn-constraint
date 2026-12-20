@@ -1,6 +1,6 @@
 # dsh-cot-cn-constraint
 
-**模型思维链中文约束**（包名 `dsh-cot-cn-constraint`，侧栏入口：**提示词管理**）—— 给 DeepSeek Harness 的提示词做中文化 / 还原的插件。当前版本 **1.1.5**。
+**模型思维链中文约束**（包名 `dsh-cot-cn-constraint`，侧栏入口：**提示词管理**）—— 给 DeepSeek Harness 的提示词做中文化 / 还原的插件。当前版本 **1.1.6**。
 
 > **它能做什么、不能做什么**
 >
@@ -9,6 +9,14 @@
 > 它**不能保证**模型推理中途绝不会突然跳到英文。模型是否、何时切换语言由模型自身决定，中文提示词只能影响这种倾向，不是硬性约束；对语言一致性要求极高的场合，请把本插件当作提高概率的手段，而不是确定性保证。
 
 在左侧栏「代码评审」下方新增入口「提示词管理」，提供官方核心提示词开关、「子智能体工具与连接器」选装分类独立开关、第三方插件说明开关、自动检测并翻译开关、每个提示词自己的开关、全部内容清单和最近执行日志。
+
+## v1.1.6 修复（billion-context 的 TIMELINE 锚点自检）
+
+- **现象**：升级后插件列表报 `组件启用失败：dsh: warning: 1 entry did not activate bili-native (billion-context): failed to import: Error: packs: TIMELINE anchor bullet missing from LEAN_HOW_TO_COMPRESS`，billion-context 的 `bili-native` 一直「未运行」。
+- **定位**：报错来自第三方 `billion-context` 的 `dist/chunks/bili-GMQIBOHH.js`，不是官方 `dsh-timeline/lib/index.js`。后者在 v1.1.4 只是汉化了通知正文，与这个导入自检无关。billion-context 的精简压缩提示词 `LEAN_HOW_TO_COMPRESS` 在运行时用 `LEAN_TIMELINE_ANCHOR` 常量去 `.replace()` 锚点要点并插入 `TIMELINE_RULE_LINE`，若没命中就抛该错。
+- **根因**：本插件内置补丁 `thirdparty-billion.json` 已把提示词里的锚点要点译成中文「- 关键锚点的消息引用（m00420、m00510–m00520），用于 decompress。」，也译了 TIMELINE 规则，却遗漏了代码常量 `LEAN_TIMELINE_ANCHOR`（仍是 `- Message refs of key anchors (m00420, m00510–m00520) for decompress.`），导致 `.replace()` 返回原串，模块导入失败。自动翻译对 `dist/agent/dsh-native.js` 中 `acp`、`acp-cache` 两处命令描述的改写与此无关。
+- **修复**：在 `thirdparty-billion.json` 为该文件追加一条补丁，把 `LEAN_TIMELINE_ANCHOR` 同步为与译文提示词完全一致的中文要点。生成后的模板经 `vm` 实测 `.replace()` 命中，输出的精简压缩说明保留中文锚点示例并追加中文 TIMELINE 规则，模块导入自检通过。`previousSha256` 登记为 v1.1.5 旧译文哈希，升级时可平滑更新；其余计数不变（官方核心 89、选装 6、第三方 5、总 100）。
+- **验证**：新增回归测试，全套 24/24 通过；本机升级应用后 billion-context 插件页的 `bili-native` 恢复「运行中」（见实机验证）。
 
 ## v1.1.4 更新（汉化运行时执行请求与提醒）
 

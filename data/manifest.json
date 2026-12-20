@@ -1,7 +1,7 @@
 {
   "formatVersion": 2,
   "builtFor": "0.3.0-rc.4",
-  "generatedAt": "2026-12-20T20:22:58.503Z",
+  "generatedAt": "2026-12-20T23:12:51.661Z",
   "groups": {
     "official": {
       "label": "官方提示词"
@@ -906,7 +906,8 @@
       "category": "dynamic-context",
       "label": "billion-context 提示词（第三方）",
       "sourceSha256": "8e3f75600cc231e03bd40b83a3d28f39974f400f75d7c6c1a6ab3248e93ea028",
-      "sha256": "f11c90d5f72917c85378df90ccd764c10c84d9552b7f24d4d5fb2c2724ab7e96"
+      "sha256": "45430ec4b25d454142574e6d00d718d40a3eb0d5ca54a80b34fa96b6c54aa6ae",
+      "previousSha256": "f11c90d5f72917c85378df90ccd764c10c84d9552b7f24d4d5fb2c2724ab7e96"
     },
     {
       "location": "profile",

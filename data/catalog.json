@@ -1,6 +1,6 @@
 {
   "formatVersion": 1,
-  "generatedAt": "2026-12-20T20:22:58.503Z",
+  "generatedAt": "2026-12-20T23:12:51.661Z",
   "groups": [
     {
       "id": "official",
@@ -5700,7 +5700,7 @@
               "label": "billion-context 提示词（第三方）",
               "category": "dynamic-context",
               "sourceSize": 1275626,
-              "zhSize": 1273646,
+              "zhSize": 1273654,
               "segments": [
                 {
                   "label": "语言保留规则",
@@ -6131,6 +6131,11 @@
                   "label": "absorb 参数 summary 说明",
                   "old": "\"Distilled essentials of the tool result \\u2014 this replaces the original output in context\"",
                   "new": "\"工具结果的精炼要点——它会替换上下文中的原始输出\""
+                },
+                {
+                  "label": "时间线锚点常量：与精简压缩译文中的要点一致，修复自检失败",
+                  "old": "var LEAN_TIMELINE_ANCHOR=\"- Message refs of key anchors (m00420, m00510\\u2013m00520) for decompress.\";",
+                  "new": "var LEAN_TIMELINE_ANCHOR=\"- 关键锚点的消息引用（m00420、m00510–m00520），用于 decompress。\";"
                 }
               ]
             },

@@ -1,5 +1,18 @@
 # Changelog
 
+## 1.1.6 — 2026-12-21
+
+修复内置译文导致第三方插件 **billion-context** 的 `bili-native` 组件无法启动的问题（`packs: TIMELINE anchor bullet missing from LEAN_HOW_TO_COMPRESS`）。
+
+- **报错的真实位置**：不是官方 `@deepseek-ai/dsh-timeline/lib/index.js`（v1.1.4 翻译的官方时间线通知工作正常），而是内置翻译过的第三方文件 `profile/node_modules/billion-context/dist/chunks/bili-GMQIBOHH.js`。billion-context 自己的压缩提示词包在模块加载时执行自检：
+  - `LEAN_HOW_TO_COMPRESS` 是「精简模式如何压缩」的提示词；
+  - 其中一行要点 `- TIMELINE — open each summary…` 之外，还有锚点要点 `- Message refs of key anchors (m00420, m00510–m00520) for decompress.`；
+  - 代码 `var TIMELINE_RULE_LINE=…; var LEAN_TIMELINE_ANCHOR="- Message refs of key anchors (m00420, m00510\u2013m00520) for decompress."; var leanWithTimeline=LEAN_HOW_TO_COMPRESS.replace(LEAN_TIMELINE_ANCHOR, LEAN_TIMELINE_ANCHOR+"\n"+TIMELINE_RULE_LINE); if (leanWithTimeline===LEAN_HOW_TO_COMPRESS) throw new Error("packs: TIMELINE anchor bullet missing from LEAN_HOW_TO_COMPRESS")` 负责把 TIMELINE 规则插到锚点要点之后。
+- **原因**：本插件早期生成的内置译文（`tools/patches/thirdparty-billion.json`）把 `LEAN_HOW_TO_COMPRESS` 里的锚点要点翻译成了中文「- 关键锚点的消息引用（m00420、m00510–m00520），用于 decompress。」，也翻译了 `TIMELINE_RULE_LINE`，但漏译了代码常量 `LEAN_TIMELINE_ANCHOR`。英文字符串在中文提示词里找不到，`.replace()` 返回原串、两串全等，导入时抛错，DSH 报 `组件启用失败… bili-native (billion-context): failed to import`，该组件一直处于「未运行」。自动翻译额外改写的两处命令描述 `acp`、`acp-cache`（`dist/agent/dsh-native.js`）不是此错误的原因。
+- **修复**：在 `thirdparty-billion.json` 的 `bili-GMQIBOHH.js` 条目追加补丁，把 `LEAN_TIMELINE_ANCHOR` 也改为与译文提示词完全一致的中文要点：`var LEAN_TIMELINE_ANCHOR="- 关键锚点的消息引用（m00420、m00510–m00520），用于 decompress。";`。`LEAN_HOW_TO_COMPRESS` 中只出现一次该要点，`.replace()` 命中后插入中文 TIMELINE 规则（`- TIMELINE——每份摘要开头写一行日记式说明它发生的时间…`），自检通过。仅修改提示词与对应锚点常量，不改代码逻辑、工具名或模型可见的引用示例 `m00420`/`m00510–m00520`。
+- **升级识别**：该补丁条目新增 `previousSha256 = f11c90d5f72917c85378df90ccd764c10c84d9552b7f24d4d5fb2c2724ab7e96`（v1.1.5 实际发布/安装的旧译文哈希）；新译文哈希为 `45430ec4b25d454142574e6d00d718d40a3eb0d5ca54a80b34fa96b6c54aa6ae`。升级后该项显示「旧版译文」而非「已变化」，点第三方插件说明开关即可切换到修复译文并重启。其它文件、官方核心 89 项、第三方 5 项、总 100 项计数不变。
+- **测试**：新增回归测试锁定：原版仍为英文锚点；译文常量与提示词要点是完全一致的中文；在 `vm` 中取出生成后的真实 `LEAN_HOW_TO_COMPRESS` 模板校验 `.replace()` 确实命中、能插入中文 TIMELINE 规则且不再抛错；旧哈希记录为 `previousSha256`。全套测试 24/24 通过，生成后的 billion-context 目标文件通过 `node --check`。
+
 ## 1.1.5 — 2026-12-21
 
 修复 v1.1.4 升级时 `dsh-timeline/lib/index.js` 的旧中文译文未被识别的问题（升级实机验证时发现）。

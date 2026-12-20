@@ -4,6 +4,7 @@ import assert from 'node:assert/strict'
 import fs from 'node:fs'
 import path from 'node:path'
 import crypto from 'node:crypto'
+import vm from 'node:vm'
 import { fileURLToPath } from 'node:url'
 import { verifyPatchFile } from '../tools/verify-patch.mjs'
 
@@ -150,7 +151,7 @@ test('官方选装插件单独归入「子智能体工具与连接器」分类�
 
 test('插件安装显示元数据：中文 locale 标题为「模型思维链中文约束」且随包导出', () => {
   const pkg = readJson(path.join(ROOT, 'package.json'))
-  assert.equal(pkg.version, '1.1.5')
+  assert.equal(pkg.version, '1.1.6')
   assert.equal(pkg.exports['./locale/*.json'], './locale/*.json')
   assert.ok(pkg.files.includes('locale'))
   const zh = readJson(path.join(ROOT, 'locale', 'zh.json'))
@@ -269,4 +270,45 @@ test('运行时执行请求与提醒已中文化：自动化任务、会话续�
   assert.notEqual(jobsEntry.previousSha256, jobsEntry.sha256)
   assert.notEqual(timelineEntry.previousSha256, timelineEntry.sha256)
   assert.equal(timelineEntry.previousSha256, 'ab3a4aea531bf627a635874cc637584e4fe7fe38c52f17b31525d58eb13b1567', '应保留 v1.1.3 实际发布的 timeline 译文哈希作为旧版识别')
+})
+
+test('billion-context 精简压缩提示：译文中的 TIMELINE 锚点要点与 LEAN_TIMELINE_ANCHOR 常量一致，启动自检不再失败', () => {
+  const rel = ['profile', 'node_modules', 'billion-context', 'dist', 'chunks', 'bili-GMQIBOHH.js']
+  const src = fs.readFileSync(path.join(DATA, 'source', ...rel), 'utf8')
+  const zh = fs.readFileSync(path.join(DATA, 'files', ...rel), 'utf8')
+  // 原版：英文提示词包含英文锚点要点，常量与它完全一致，.replace 能命中。
+  assert.ok(src.includes('var LEAN_TIMELINE_ANCHOR="- Message refs of key anchors (m00420, m00510\\u2013m00520) for decompress.";'))
+  assert.ok(src.includes('var leanWithTimeline=LEAN_HOW_TO_COMPRESS.replace(LEAN_TIMELINE_ANCHOR,LEAN_TIMELINE_ANCHOR+"\\n"+TIMELINE_RULE_LINE);if(leanWithTimeline===LEAN_HOW_TO_COMPRESS){throw new Error("packs: TIMELINE anchor bullet missing from LEAN_HOW_TO_COMPRESS")}'))
+  // 译文：常量与提示词中的要点都应为同一句中文；否则 .replace 返回原串，模块导入时抛错，bili-native 组件无法激活。
+  const guard = /var LEAN_TIMELINE_ANCHOR=("(?:[^"\\]|\\.)*");var leanWithTimeline=LEAN_HOW_TO_COMPRESS\.replace\(LEAN_TIMELINE_ANCHOR,LEAN_TIMELINE_ANCHOR\+"\\n"\+TIMELINE_RULE_LINE\);if\(leanWithTimeline===LEAN_HOW_TO_COMPRESS\)\{throw new Error\("packs: TIMELINE anchor bullet missing from LEAN_HOW_TO_COMPRESS"\)/u.exec(zh)
+  assert.ok(guard, '译文中应保留自检代码')
+  const anchor = JSON.parse(guard[1])
+  assert.equal(anchor, '- 关键锚点的消息引用（m00420、m00510–m00520），用于 decompress。')
+  assert.ok(!anchor.includes('Message refs of key anchors'), '锚点常量不应仍为英文')
+  // 从生成后的真实译文里取出 LEAN_HOW_TO_COMPRESS 模板，确认 .replace 确实能命中并插入中文 TIMELINE 规则。
+  const start = zh.indexOf('var LEAN_HOW_TO_COMPRESS=`')
+  const end = zh.indexOf('`;', start)
+  assert.ok(start >= 0 && end > start, '缺少 LEAN_HOW_TO_COMPRESS 模板')
+  const rawTemplate = zh.slice(start + 'var LEAN_HOW_TO_COMPRESS='.length, end + 1)
+  const sandbox = {}
+  vm.createContext(sandbox)
+  vm.runInContext('var LEAN_HOW_TO_COMPRESS=' + rawTemplate + ';', sandbox)
+  const prompt = sandbox.LEAN_HOW_TO_COMPRESS
+  assert.equal(typeof prompt, 'string')
+  assert.equal(prompt.split(anchor).length - 1, 1, '精简压缩提示词中应恰好包含一次与常量一致的中文锚点要点')
+  assert.ok(prompt.includes('- 关键锚点的消息引用（m00420、m00510–m00520），用于 decompress。'), '中文要点应保留模型可见的锚点示例')
+  const leanWithTimeline = prompt.replace(anchor, anchor + '\n' + '- TIMELINE——测试规则')
+  assert.notEqual(leanWithTimeline, prompt, '锚点替换必须命中，否则 billion-context 启动会抛 TIMELINE anchor bullet missing')
+  assert.ok(leanWithTimeline.includes(anchor + '\n- TIMELINE——测试规则'))
+  assert.ok(!prompt.includes('\n- Message refs of key anchors'), '精简压缩提示词不应残留英文锚点要点')
+  assert.ok(!/(- )?TIMELINE[^\n]*\n[^\n]*key anchors/u.test(prompt))
+
+  // 升级识别：v1.1.5 实际安装的旧译文哈希记为 previousSha256，新译文另生成哈希。
+  const entry = manifest.files.find((f) => f.path === rel.slice(1).join('/'))
+  assert.ok(entry, '清单缺少 billion-context 提示词条目')
+  assert.equal(entry.previousSha256, 'f11c90d5f72917c85378df90ccd764c10c84d9552b7f24d4d5fb2c2724ab7e96')
+  assert.notEqual(entry.sha256, entry.previousSha256)
+  assert.equal(entry.sha256, sha256(Buffer.from(zh, 'utf8')))
+  assert.equal(entry.group, 'third-party')
+  assert.equal(entry.category, 'dynamic-context')
 })
