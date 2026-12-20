@@ -113,3 +113,53 @@ test('PTC 运行时 bundle（Agent 预设 PTC 模式）已完整纳入内置译�
   assert.ok(altText.includes('fresh persistent PTC environment'), '变体的状态重置提示仍是英文')
   assert.ok(!altText.includes('此会话已获得全新的持久化 PTC 环境'), '变体不应已包含 v1.1.1 才加入的状态重置译文')
 })
+
+test('官方选装插件单独归入「子智能体工具与连接器」分类，核心官方为 84 项', () => {
+  const official = manifest.files.filter((f) => f.group === 'official')
+  const optional = official.filter((f) => f.category === 'subagent-connectors')
+  assert.equal(optional.length, 6)
+  assert.ok(optional.every((f) => f.location === 'profile'), '选装分类应全部是 profile 内安装的官方插件')
+  assert.deepEqual(optional.map((f) => f.path).sort(), [
+    'node_modules/@deepseek-ai/dsh-feishu/lib/index.js',
+    'node_modules/@deepseek-ai/dsh-feishu/skills/feishu/SKILL.md',
+    'node_modules/@deepseek-ai/dsh-linear/lib/index.js',
+    'node_modules/@deepseek-ai/dsh-notion/lib/index.js',
+    'node_modules/@deepseek-ai/dsh-tencent-docs/lib/index.js',
+    'node_modules/@deepseek-ai/dsh-tool-subagent/lib/index.js',
+  ].sort())
+  const core = official.filter((f) => f.category !== 'subagent-connectors')
+  assert.equal(core.length, 84, '核心官方提示词应为 84 项（16+22+38+8）')
+  assert.deepEqual([...new Set(core.map((f) => f.category))].sort(), ['dynamic-context', 'initial-system', 'skill-guide', 'tool-info'])
+  const coreCounts = {}
+  for (const f of core) coreCounts[f.category] = (coreCounts[f.category] || 0) + 1
+  assert.deepEqual(coreCounts, { 'initial-system': 16, 'dynamic-context': 22, 'tool-info': 38, 'skill-guide': 8 })
+
+  const officialCatalog = catalog.groups.find((g) => g.id === 'official')
+  const optionalCatalog = officialCatalog.categories.find((c) => c.id === 'subagent-connectors')
+  assert.ok(optionalCatalog, 'catalog 缺少子智能体工具与连接器分类')
+  assert.equal(optionalCatalog.label, '子智能体工具与连接器')
+  assert.equal(optionalCatalog.optional, true)
+  assert.equal(optionalCatalog.excludeFromAll, true)
+  assert.equal(optionalCatalog.files.length, 6)
+  // 新分类位于 official 分组内、官方主开关会按 category 排除它；其它核心分类不带 optional 标记。
+  for (const c of officialCatalog.categories) {
+    if (c.id === 'subagent-connectors') continue
+    assert.ok(!c.optional && !c.excludeFromAll, `${c.id} 不应被标记为选装`)
+  }
+})
+
+test('插件安装显示元数据：中文 locale 标题为「模型思维链中文约束」且随包导出', () => {
+  const pkg = readJson(path.join(ROOT, 'package.json'))
+  assert.equal(pkg.version, '1.1.3')
+  assert.equal(pkg.exports['./locale/*.json'], './locale/*.json')
+  assert.ok(pkg.files.includes('locale'))
+  const zh = readJson(path.join(ROOT, 'locale', 'zh.json'))
+  const en = readJson(path.join(ROOT, 'locale', 'en.json'))
+  assert.equal(zh.meta.title, '模型思维链中文约束')
+  assert.ok(zh.meta.title !== pkg.name, '显示标题不能是包名')
+  assert.ok(typeof zh.meta.description === 'string' && zh.meta.description.includes('概率'))
+  assert.ok(typeof en.meta.title === 'string' && en.meta.title.length > 0)
+  assert.ok(typeof en.meta.description === 'string' && en.meta.description.includes('cannot guarantee'))
+  // 演示文案不应把不能保证的事写成保证
+  assert.ok(!/保证.*(全程|不会).*中文/u.test(zh.meta.description.replace('不能保证中途不会跳到英文', '')))
+})

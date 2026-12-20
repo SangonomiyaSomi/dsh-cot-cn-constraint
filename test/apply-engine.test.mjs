@@ -335,3 +335,89 @@ test('原版变体识别与按机还原：另一台 rc.4 的本地部分中文�
   assert.equal(r.status, 0, r.stderr)
   assert.deepEqual(readAsarEntry(fs.readFileSync(s.asarPath), D), altVariant)
 })
+
+test('分类作用域：官方主开关用 --exclude-category 排除选装分类，选装分类用 --category 独立全部开启/还原', () => {
+  const s = setupEngine()
+  // 把 C 标成官方选装分类“子智能体工具与连接器”，并把 asar 中的 C 设为原版（A 原版、B 已变化、C 选装原版）。
+  const manifestPath = path.join(s.dataDir, 'manifest.json')
+  const manifest = JSON.parse(fs.readFileSync(manifestPath, 'utf8'))
+  const cItem = manifest.files.find((f) => f.path === s.C)
+  cItem.category = 'subagent-connectors'
+  cItem.label = 'C 选装连接器'
+  fs.writeFileSync(manifestPath, JSON.stringify(manifest, null, 2))
+  fs.writeFileSync(s.asarPath, buildAsar([[s.A, s.src.a], [s.B, s.changedB], [s.C, s.src.c]]))
+
+  // 状态按分类细分：tool-info = A 原版 + B 已变化；subagent-connectors = C 原版。
+  let r = runEngine(['--mode', 'status', '--json', ...s.common])
+  assert.equal(r.status, 0, r.stderr)
+  let status = JSON.parse(r.stdout)
+  assert.deepEqual(status.groups.official.categories['tool-info'].counts, { zh: 0, source: 1, previous: 0, changed: 1, missing: 0 })
+  assert.deepEqual(status.groups.official.categories['subagent-connectors'].counts, { zh: 0, source: 1, previous: 0, changed: 0, missing: 0 })
+  assert.equal(status.groups.official.counts.source, 2)
+  assert.equal(status.groups.official.categories['subagent-connectors'].files[0].label, 'C 选装连接器')
+
+  // 官方主开关（--exclude-category）：只切换核心 A，跳过 changed 的 B，绝不碰选装 C。
+  r = runEngine(['--mode', 'set', '--group', 'official', '--target', 'zh', '--skip-changed', '--exclude-category', 'subagent-connectors', '--json', ...s.common])
+  assert.equal(r.status, 0, r.stderr)
+  let res = JSON.parse(r.stdout)
+  assert.equal(res.changed, 1)
+  assert.equal(res.excludeCategory, 'subagent-connectors')
+  assert.equal(res.skippedChanged, 1)
+  assert.deepEqual(res.skipped.map((x) => x.path), [s.B])
+  assert.deepEqual(res.counts, { zh: 1, source: 0, previous: 0, changed: 1, missing: 0 }, '主开关返回的计数只含核心官方文件，不含选装 C')
+  assert.equal(res.partial, true)
+  let buf = fs.readFileSync(s.asarPath)
+  assert.deepEqual(readAsarEntry(buf, s.A), s.zh.a)
+  assert.deepEqual(readAsarEntry(buf, s.B), s.changedB)
+  assert.deepEqual(readAsarEntry(buf, s.C), s.src.c, '选装 C 不应被官方主开关中文化')
+  status = JSON.parse(runEngine(['--mode', 'status', '--json', ...s.common]).stdout)
+  assert.deepEqual(status.groups.official.categories['tool-info'].counts, { zh: 1, source: 0, previous: 0, changed: 1, missing: 0 })
+  assert.deepEqual(status.groups.official.categories['subagent-connectors'].counts, { zh: 0, source: 1, previous: 0, changed: 0, missing: 0 })
+
+  // 选装分类自己的“全部开启”开关（--category）：只切换 C → 中文，核心 A 仍中文、B 仍原样。
+  r = runEngine(['--mode', 'set', '--group', 'official', '--target', 'zh', '--category', 'subagent-connectors', '--json', ...s.common])
+  assert.equal(r.status, 0, r.stderr)
+  res = JSON.parse(r.stdout)
+  assert.equal(res.changed, 1)
+  assert.equal(res.category, 'subagent-connectors')
+  assert.deepEqual(res.counts, { zh: 1, source: 0, previous: 0, changed: 0, missing: 0 }, '分类开关返回的计数只含该分类')
+  assert.equal(res.partial, false)
+  buf = fs.readFileSync(s.asarPath)
+  assert.deepEqual(readAsarEntry(buf, s.C), s.zh.c)
+  assert.deepEqual(readAsarEntry(buf, s.A), s.zh.a)
+  assert.deepEqual(readAsarEntry(buf, s.B), s.changedB)
+
+  // 再次开启选装开关（已全部中文）→ alreadyTarget，不重建。
+  r = runEngine(['--mode', 'set', '--group', 'official', '--target', 'zh', '--category', 'subagent-connectors', '--json', ...s.common])
+  assert.equal(r.status, 0, r.stderr)
+  res = JSON.parse(r.stdout)
+  assert.equal(res.changed, 0)
+  assert.equal(res.alreadyTarget, 1)
+
+  // 选装分类关闭（还原）：只还原 C，核心 A 保持中文，B 仍原样。
+  r = runEngine(['--mode', 'set', '--group', 'official', '--target', 'source', '--category', 'subagent-connectors', '--json', ...s.common])
+  assert.equal(r.status, 0, r.stderr)
+  res = JSON.parse(r.stdout)
+  assert.equal(res.changed, 1)
+  assert.deepEqual(res.counts, { zh: 0, source: 1, previous: 0, changed: 0, missing: 0 })
+  buf = fs.readFileSync(s.asarPath)
+  assert.deepEqual(readAsarEntry(buf, s.C), s.src.c)
+  assert.deepEqual(readAsarEntry(buf, s.A), s.zh.a)
+  assert.deepEqual(readAsarEntry(buf, s.B), s.changedB)
+
+  // 官方主开关还原（--exclude-category）：只还原核心 A，B 仍因 changed 跳过，选装 C 保持原版不动。
+  r = runEngine(['--mode', 'set', '--group', 'official', '--target', 'source', '--skip-changed', '--exclude-category', 'subagent-connectors', '--json', ...s.common])
+  assert.equal(r.status, 0, r.stderr)
+  res = JSON.parse(r.stdout)
+  assert.equal(res.changed, 1)
+  assert.deepEqual(res.counts, { zh: 0, source: 1, previous: 0, changed: 1, missing: 0 })
+  buf = fs.readFileSync(s.asarPath)
+  assert.deepEqual(readAsarEntry(buf, s.A), s.src.a)
+  assert.deepEqual(readAsarEntry(buf, s.B), s.changedB)
+  assert.deepEqual(readAsarEntry(buf, s.C), s.src.c)
+
+  // 分类名不存在时明确报错，不误切其它分类。
+  r = runEngine(['--mode', 'set', '--group', 'official', '--target', 'zh', '--category', 'no-such-category', '--json', ...s.common])
+  assert.notEqual(r.status, 0)
+  assert.match(r.stderr, /没有文件/u)
+})

@@ -1,7 +1,7 @@
 {
   "formatVersion": 2,
   "builtFor": "0.3.0-rc.4",
-  "generatedAt": "2026-12-19T09:47:26.215Z",
+  "generatedAt": "2026-12-20T19:56:40.769Z",
   "groups": {
     "official": {
       "label": "官方提示词"
@@ -447,7 +447,7 @@
       "location": "profile",
       "path": "node_modules/@deepseek-ai/dsh-tool-subagent/lib/index.js",
       "group": "official",
-      "category": "dynamic-context",
+      "category": "subagent-connectors",
       "label": "子智能体工具（官方 profile）",
       "sourceSha256": "f6eb3b0be6da85a5b552e96649544f1fb3bf90917a93bfa47dc02ecbd3b1ac43",
       "sha256": "932d3e41ba2f1ad86c86b604d3be9c4f6cf1a545c70d5574c1f4f97a3e265ebf"
@@ -456,7 +456,7 @@
       "location": "profile",
       "path": "node_modules/@deepseek-ai/dsh-linear/lib/index.js",
       "group": "official",
-      "category": "dynamic-context",
+      "category": "subagent-connectors",
       "label": "Linear 连接器（官方）",
       "sourceSha256": "7ca6b7f57844ab9e75a8f4e3eb34d5ec63b2026fa3c9b6490a3ba698f2decdd7",
       "sha256": "f91ad825c6a954e833674dd14d5f26396df5db2b233079e9a57f518c96074e00"
@@ -465,7 +465,7 @@
       "location": "profile",
       "path": "node_modules/@deepseek-ai/dsh-notion/lib/index.js",
       "group": "official",
-      "category": "dynamic-context",
+      "category": "subagent-connectors",
       "label": "Notion 连接器（官方）",
       "sourceSha256": "3cb002493202388c106395c043501244897f251c27c03d931f3f5080be7f4290",
       "sha256": "1cc5b59d3d8cbeba48b11427fc0ee2e195c27cde69841fdba35ca13670d1ae26"
@@ -474,7 +474,7 @@
       "location": "profile",
       "path": "node_modules/@deepseek-ai/dsh-tencent-docs/lib/index.js",
       "group": "official",
-      "category": "dynamic-context",
+      "category": "subagent-connectors",
       "label": "腾讯文档连接器（官方）",
       "sourceSha256": "1024f4e74749fa504f7381417abee26db1e22904eec0343e39e7497bc7b366f6",
       "sha256": "8184050fd5e35e3245f5a197d577451a6e699378d43342a34950e9fbc26398db"
@@ -483,7 +483,7 @@
       "location": "profile",
       "path": "node_modules/@deepseek-ai/dsh-feishu/lib/index.js",
       "group": "official",
-      "category": "skill-guide",
+      "category": "subagent-connectors",
       "label": "飞书连接器（官方）",
       "sourceSha256": "868ad59817f0025915f448894da71dc2d7a0935e5e3a5804e5974e72ec2a9e5d",
       "sha256": "1629bc1640919b7c1b89ffaff34673710f3203c763006dca0dd03f63435e9518"
@@ -492,7 +492,7 @@
       "location": "profile",
       "path": "node_modules/@deepseek-ai/dsh-feishu/skills/feishu/SKILL.md",
       "group": "official",
-      "category": "skill-guide",
+      "category": "subagent-connectors",
       "label": "飞书连接器技能说明（官方）",
       "sourceSha256": "6ca71d64318307b9d45bcbc0ec2fb1c7ddd874909ac3f019380f1e796023b3d5",
       "sha256": "a95884443225d6268afb24a8bf871909afb3c46e3ea0f7cb23543a93e59fb387"

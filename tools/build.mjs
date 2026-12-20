@@ -12,6 +12,9 @@ const DATA = path.join(ROOT, 'data');
 const PATCH_DIR = path.join(ROOT, 'tools', 'patches');
 const sha256 = (buf) => crypto.createHash('sha256').update(buf).digest('hex');
 const OFFICIAL = (p) => p.includes('/@deepseek-ai/');
+// 官方选装插件（安装在 profile 中的子智能体工具、连接器等）单独成类，不计入官方“全部开启”。
+const OPTIONAL_OFFICIAL_CATEGORY = 'subagent-connectors';
+const OPTIONAL_OFFICIAL_LABEL = '子智能体工具与连接器';
 
 function inferGroup(location, p) {
   if (location === 'profile' && !p.includes('node_modules/@deepseek-ai/')) return 'third-party';
@@ -19,6 +22,7 @@ function inferGroup(location, p) {
 }
 function inferCategory(location, p, group) {
   if (group === 'third-party') return 'plugin-info';
+  if (group === 'official' && location === 'profile') return OPTIONAL_OFFICIAL_CATEGORY;
   if (/\/presets\/|cordis\.patch\.yml$/.test(p)) return 'initial-system';
   if (/SKILL\.md$/.test(p)) return 'skill-guide';
   if (/\/dsh-tool-|\/dsh-tools\/|plugin-market\/lib\/types\/tools\.js|plugin-manager\/lib\/types\/tools\.js/.test(p)) return 'tool-info';
@@ -28,7 +32,7 @@ function inferCategory(location, p, group) {
   return 'dynamic-context';
 }
 const CATEGORIES = {
-  official: [['initial-system', '初始系统提示词'], ['dynamic-context', '动态上下文'], ['tool-info', '工具信息'], ['skill-guide', '技能说明']],
+  official: [['initial-system', '初始系统提示词'], ['dynamic-context', '动态上下文'], ['tool-info', '工具信息'], ['skill-guide', '技能说明'], [OPTIONAL_OFFICIAL_CATEGORY, OPTIONAL_OFFICIAL_LABEL]],
   'third-party': [['plugin-info', '插件说明']],
 };
 const CATEGORY_LABELS = {
@@ -37,6 +41,7 @@ const CATEGORY_LABELS = {
   'tool-info': '工具信息',
   'skill-guide': '技能说明',
   'plugin-info': '插件说明',
+  [OPTIONAL_OFFICIAL_CATEGORY]: OPTIONAL_OFFICIAL_LABEL,
 };
 
 function makeLineSegments(aStr, bStr) {
@@ -99,7 +104,9 @@ function main() {
         process.exit(1);
       }
       const group = it.group || inferGroup(it.location, it.path);
-      const category = it.category || inferCategory(it.location, it.path, group);
+      let category = it.category || inferCategory(it.location, it.path, group);
+      // 无论补丁条目原先声明什么分类，官方选装（profile）文件统一归入独立分类。
+      if (group === 'official' && it.location === 'profile') category = OPTIONAL_OFFICIAL_CATEGORY;
       const srcPath = path.join(DATA, 'source', it.location, ...it.path.split('/'));
       if (!fs.existsSync(srcPath)) {
         console.error(`缺少源文件: ${srcPath}`);
@@ -210,6 +217,7 @@ function main() {
   for (const group of ['official', 'third-party']) {
     const catList = CATEGORIES[group].map(([id, label]) => ({
       id, label,
+      ...(id === OPTIONAL_OFFICIAL_CATEGORY ? { optional: true, excludeFromAll: true } : {}),
       files: catalog.get(group)?.get(id) || [],
     }));
     const any = catList.some((c) => c.files.length > 0);

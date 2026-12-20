@@ -105,6 +105,8 @@ $target = ''
 $operation = 'set'
 $fileLocation = ''
 $filePath = ''
+$category = ''
+$excludeCategory = ''
 $skipChanged = $false
 $disableAuto = $false
 
@@ -121,6 +123,8 @@ try {
   if ($null -ne $handoff.operation -and [string]$handoff.operation) { $operation = [string]$handoff.operation }
   if ($null -ne $handoff.fileLocation) { $fileLocation = [string]$handoff.fileLocation }
   if ($null -ne $handoff.filePath) { $filePath = [string]$handoff.filePath }
+  if ($null -ne $handoff.category) { $category = [string]$handoff.category }
+  if ($null -ne $handoff.excludeCategory) { $excludeCategory = [string]$handoff.excludeCategory }
   if ($handoff.skipChanged -eq $true) { $skipChanged = $true }
   if ($handoff.disableAuto -eq $true) { $disableAuto = $true }
   $delayMs = 1500
@@ -259,6 +263,8 @@ if ($operation -eq 'set-one') {
   $applyArgs += @('--mode', 'set', '--group', $group, '--target', $target, '--json')
   if ($skipChanged) { $applyArgs += '--skip-changed' }
   if ($disableAuto) { $applyArgs += '--disable-auto' }
+  if ($category) { $applyArgs += @('--category', $category) }
+  if ($excludeCategory) { $applyArgs += @('--exclude-category', $excludeCategory) }
 }
 try {
   $node = $null

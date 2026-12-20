@@ -1,5 +1,22 @@
 # Changelog
 
+## 1.1.3 — 2026-12-21
+
+官方选装插件分类独立管理，并为插件设置正式的中文显示名称。
+
+- **官方选装插件单独成类**：把官方选装插件（安装在 profile 中的 `@deepseek-ai` 官方插件）从原来的 `dynamic-context` / `skill-guide` 中移出，统一归入新分类 **「子智能体工具与连接器」**（内部 id `subagent-connectors`，仅在官方分组）。共 6 个文件：
+  - 子智能体工具（`dsh-tool-subagent/lib/index.js`）
+  - Linear 连接器（`dsh-linear/lib/index.js`）
+  - Notion 连接器（`dsh-notion/lib/index.js`）
+  - 腾讯文档连接器（`dsh-tencent-docs/lib/index.js`）
+  - 飞书连接器（`dsh-feishu/lib/index.js`）
+  - 飞书连接器技能说明（`dsh-feishu/skills/feishu/SKILL.md`）
+- **官方主开关排除该分类**：`data/manifest.json` 中这 6 项改为 `category: "subagent-connectors"`。核心官方提示词仍为 84 项：初始系统提示词 16、动态上下文 22、工具信息 38、技能说明 8。面板上「官方提示词中文化」的计数、状态与全局开关只覆盖这 84 项，不再把选装插件的「缺失」计入官方主开关。对未安装选装插件的机器，官方主开关可直接全部开启，不再出现 6 个「缺失」；官方总文件数仍为 90（84 核心 + 6 选装），全插件清单仍为 95 项。
+- **「子智能体工具与连接器」独立的“全部开启”开关**：面板新增第三张开关卡片（`data/catalog.json` 中该分类带 `optional: true`、`excludeFromAll: true`）。开启时只对已安装的该分类文件应用中文；未安装/缺失的选装插件不阻塞其余已安装项（有缺失或已变化时仍按既有流程弹窗确认跳过）；全部中文后可再点关闭还原；全部未安装时显示「未安装」并禁用开关。
+- **引擎与协议**：`lib/apply.mjs` 新增 `--category <id>`（只处理该分类）和 `--exclude-category <id>`（排除该分类），`set` 的结果与计数均按所选范围返回；`/status` 的每个分组新增 `categories` 细分计数与文件列表。Host `/apply` 接受 `{ group:'official', category:'subagent-connectors', target }`；官方主开关请求默认带 `excludeCategory: "subagent-connectors"`；确认弹窗（needsConfirm → skipChanged）会保留分类。`lib/apply.ps1` 的 handoff 支持 `category` / `excludeCategory` 并转成对应参数。
+- **插件显示名称**：新增 `locale/zh.json`、`locale/en.json` 并导出 `./locale/*.json`、纳入 npm `files`。插件管理器、设置与插件列表读取 `meta.title` / `meta.description`：中文界面显示 **「模型思维链中文约束」**（不再是包名 `dsh-cot-cn-constraint`），英文界面显示 “Model chain-of-thought Chinese constraint”。此前缺少 locale 元数据时回退到 `package.json` 的 `name` / `description`。
+- **测试**：新增数据测试校验 6 个选装文件均归入「子智能体工具与连接器」、核心官方恰为 84 项（16/22/38/8）、catalog 的 `optional` / `excludeFromAll` 标记、locale 标题与导出；引擎集成测试新增分类作用域（官方主开关只切核心、选装分类独立全部开启/已开启幂等/独立还原、主开关还原不影响选装、无效分类报错）。全套测试 22/22 通过。
+
 ## 1.1.2 — 2026-12-19
 
 兼容同为 DSH 0.3.0-rc.4、但 PTC 运行时文件已有本地修改的另一台电脑（修复 v1.1.1 把该机原版误报为「已变化」）。
