@@ -1,5 +1,14 @@
 # Changelog
 
+## 1.1.5 — 2026-12-21
+
+修复 v1.1.4 升级时 `dsh-timeline/lib/index.js` 的旧中文译文未被识别的问题（升级实机验证时发现）。
+
+- **现象**：从 v1.1.3 升级到 v1.1.4 后，`dsh-timeline/lib/index.js` 显示「已变化」而不是「旧版译文」。原因是该文件在 `data/base.json` 的 `previousSha256` 指向更早的 `2692c949…`，而 v1.1.3 实际发布/应用的中文译文哈希是 `ab3a4aea531bf627a635874cc637584e4fe7fe38c52f17b31525d58eb13b1567`；v1.1.4 又生成了新的 timeline 译文，旧机的当前哈希与新 `sha256`、旧 `previousSha256`、原版均不匹配，于是被判为已变化（全局开关会要求跳过它，导致该文件无法正常切到新译文）。
+- **修复**：将 `data/base.json` 中 `dsh-timeline` 的 `previousSha256` 更新为 v1.1.3 实际发布的译文哈希 `ab3a4aea…`。`dsh-tool-jobs` 的 `previousSha256` 原本已等于 v1.1.3 的译文哈希 `350515ba…`，保持不变。重新构建后 manifest 的 `previousSha256` 与 SHA 一致。
+- **升级效果**：从 v1.1.3 升级到 v1.1.5 后，官方核心 89 项为 82 项中文 + 5 项原版 + 2 项旧版译文（jobs、timeline），无「已变化」；点击官方主开关即可一并更新 7 个文件并自动重启。从更早版本升级时旧译文不在识别表里的文件仍按既有逻辑显示旧版/已变化并允许跳过。
+- **测试**：新增断言锁定 jobs/timeline 的 `previousSha256` 分别为 v1.1.3 的中文哈希且不等于新译文；版本 1.1.5；全套 23/23 通过。v1.1.4 已发布到 npm，不可覆盖，因此以 1.1.5 交付修复。
+
 ## 1.1.4 — 2026-12-21
 
 汉化自动化任务、会话续跑等**运行时生成并注入会话的执行请求、唤醒通知与提醒**；这些内容不在静态提示词/工具说明里，而是在运行时由代码拼成 `user/message`，所以模型和对话界面看到的是英文。本次也补齐了已覆盖文件中遗漏的运行时通知。
@@ -18,7 +27,7 @@
 - **同一轮内的运行时注入提醒**：
   - `@deepseek-ai/dsh-repeat-tool-reminder/lib/index.js`：`GENTLE_REMINDER` 与 `detailedReminder()` 的英文提醒（重复相同工具调用、分析上次结果、换方法或参数而不是重复）译为中文；工具名、调用次数、参数预览保留。
   - `@deepseek-ai/dsh-action-cards/lib/index.js`：`STATUS_PREAMBLE`（卡片最新状态是事实，不是要求开始/重试工作）、`STATUS_CLOSING`（继续用户当前请求）及通知摘要 `Action card status updated` → 「操作卡片状态已更新」译为中文；状态回执 JSON 的结构与动态内容保持原样。
-- **数据与兼容性**：新增 `tools/patches/official-runtime-notices.json`（5 个新纳入的官方文件，共 14 处替换），原始字节保存到 `data/source/asar/…`，译文由 `tools/build.mjs` 生成到 `data/files/asar/…`；`dsh-tool-jobs`、`dsh-timeline` 两个基础覆盖文件的 `data/files` 直接修订。官方内置文件由 90 增至 **95**（核心 84→**89**：初始系统提示词 16、动态上下文 22→**27**、工具信息 38、技能说明 8；选装分类仍 6），全部内置文件 95→**100**。旧的 jobs/timeline 译文哈希保留为 `previousSha256`，升级后面板会显示「部分开启」（82 项中文 + 5 项原版 + 2 项旧版译文）；点「官方提示词中文化」或逐项开启即可更新 7 个文件并自动重启。
+- **数据与兼容性**：新增 `tools/patches/official-runtime-notices.json`（5 个新纳入的官方文件，共 14 处替换），原始字节保存到 `data/source/asar/…`，译文由 `tools/build.mjs` 生成到 `data/files/asar/…`；`dsh-tool-jobs`、`dsh-timeline` 两个基础覆盖文件的 `data/files` 直接修订。官方内置文件由 90 增至 **95**（核心 84→**89**：初始系统提示词 16、动态上下文 22→**27**、工具信息 38、技能说明 8；选装分类仍 6），全部内置文件 95→**100**。旧的 jobs/timeline 译文哈希保留为 `previousSha256`，升级后面板会显示「部分开启」（82 项中文 + 5 项原版 + 2 项旧版译文）；点「官方提示词中文化」或逐项开启即可更新 7 个文件并自动重启。（timeline 旧哈希的登记遗漏已在 v1.1.5 修复。）
 - **测试**：新增运行时译文回归测试，锁定会话续跑、自动化任务 7 处、目标续轮、jobs 9 处框架、timeline 2 条通知、重复工具提醒 2 条、操作卡片 3 处均为中文且不再含对应英文原文，同时验证源文件仍为英文、协议字段/动态模板未被改坏；更新核心官方计数为 89、版本 1.1.4。全套测试 23/23 通过，7 个生成后的目标 JS 均通过 `node --check`。
 - **插件元数据**：`package.json` / `locale/zh.json` / `locale/en.json` 的描述补充「自动化任务与会话续跑等运行时执行请求和提醒」；中文显示名称仍为「模型思维链中文约束」。
 

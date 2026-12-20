@@ -1,6 +1,6 @@
 {
   "name": "dsh-cot-cn-constraint",
-  "version": "1.1.4",
+  "version": "1.1.5",
   "private": false,
   "type": "module",
   "description": "提示词中文约束：把 DeepSeek Harness 的提示词、动态注入的上下文、技能说明、工具说明、自动化任务/会话续跑等运行时执行请求与提醒，以及第三方插件说明替换为中文，提高模型思维链保持中文的概率（不能保证中途不会跳到英文）。支持跳过已变化文件部分应用、逐项开关与第三方说明自动检测翻译。 · Prompt manager for DeepSeek Harness: switch prompts, injected context, runtime notifications from automation/resume, skill docs, tool docs and third-party plugin instructions to Chinese; partial apply, per-prompt switches and auto-translate.",

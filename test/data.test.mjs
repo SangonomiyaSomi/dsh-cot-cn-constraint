@@ -150,7 +150,7 @@ test('官方选装插件单独归入「子智能体工具与连接器」分类�
 
 test('插件安装显示元数据：中文 locale 标题为「模型思维链中文约束」且随包导出', () => {
   const pkg = readJson(path.join(ROOT, 'package.json'))
-  assert.equal(pkg.version, '1.1.4')
+  assert.equal(pkg.version, '1.1.5')
   assert.equal(pkg.exports['./locale/*.json'], './locale/*.json')
   assert.ok(pkg.files.includes('locale'))
   const zh = readJson(path.join(ROOT, 'locale', 'zh.json'))
@@ -261,4 +261,12 @@ test('运行时执行请求与提醒已中文化：自动化任务、会话续�
   const coreRuntime = manifest.files.filter((f) => ['dsh-session-auto-resume', 'dsh-schedule', 'dsh-goal-round-driver', 'dsh-repeat-tool-reminder', 'dsh-action-cards'].some((pkg) => f.path.includes('/' + pkg + '/lib/index.js')))
   assert.equal(coreRuntime.length, 5)
   assert.ok(coreRuntime.every((f) => f.group === 'official' && f.category === 'dynamic-context'))
+  // 升级兼容：已安装 v1.1.3/v1.1.4 的旧中文 jobs/timeline 必须被识别为「旧版译文」，不能因换了新译文就被误报为「已变化」。
+  const jobsEntry = manifest.files.find((f) => f.path.endsWith('/dsh-tool-jobs/lib/index.js'))
+  const timelineEntry = manifest.files.find((f) => f.path.endsWith('/dsh-timeline/lib/index.js'))
+  assert.equal(jobsEntry.previousSha256, '350515ba2c254b1d1173d16bdce633dcb66ae0d6cdf110a00e6af041cda045ab')
+  assert.equal(timelineEntry.previousSha256, 'ab3a4aea531bf627a635874cc637584e4fe7fe38c52f17b31525d58eb13b1567')
+  assert.notEqual(jobsEntry.previousSha256, jobsEntry.sha256)
+  assert.notEqual(timelineEntry.previousSha256, timelineEntry.sha256)
+  assert.equal(timelineEntry.previousSha256, 'ab3a4aea531bf627a635874cc637584e4fe7fe38c52f17b31525d58eb13b1567', '应保留 v1.1.3 实际发布的 timeline 译文哈希作为旧版识别')
 })

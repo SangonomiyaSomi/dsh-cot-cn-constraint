@@ -1,7 +1,7 @@
 {
   "formatVersion": 2,
   "builtFor": "0.3.0-rc.4",
-  "generatedAt": "2026-12-20T20:17:03.657Z",
+  "generatedAt": "2026-12-20T20:22:58.503Z",
   "groups": {
     "official": {
       "label": "官方提示词"
@@ -229,7 +229,7 @@
       "label": "lib/index.js",
       "sourceSha256": "6bada8dcda12d8cfdd9ca575899ad9a5ed0ed2e45429fa59613d003736b810ac",
       "sha256": "879bff117fa5751257e48c1d4e922afe2d783497d81d051be92b656ce71e71a9",
-      "previousSha256": "2692c949d1723b15874fd0caee9c7b50303ba9e2d408e66c956f0ea3d2b93357"
+      "previousSha256": "ab3a4aea531bf627a635874cc637584e4fe7fe38c52f17b31525d58eb13b1567"
     },
     {
       "location": "asar",
