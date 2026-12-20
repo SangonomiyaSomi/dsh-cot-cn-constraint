@@ -1,7 +1,7 @@
 {
   "formatVersion": 2,
   "builtFor": "0.3.0-rc.4",
-  "generatedAt": "2026-12-20T19:56:40.769Z",
+  "generatedAt": "2026-12-20T20:17:03.657Z",
   "groups": {
     "official": {
       "label": "官方提示词"
@@ -138,7 +138,7 @@
       "category": "tool-info",
       "label": "lib/index.js",
       "sourceSha256": "15e8d3656ea3b50d8c0e30c2f98d0f7e5727dfb58d27c80df7a14119f040b67c",
-      "sha256": "350515ba2c254b1d1173d16bdce633dcb66ae0d6cdf110a00e6af041cda045ab",
+      "sha256": "9e0fa65e597926634a29dfe581a4ef25a1b64894ff91ad70e5a9f4429fbb4ad7",
       "previousSha256": "350515ba2c254b1d1173d16bdce633dcb66ae0d6cdf110a00e6af041cda045ab"
     },
     {
@@ -228,7 +228,7 @@
       "category": "dynamic-context",
       "label": "lib/index.js",
       "sourceSha256": "6bada8dcda12d8cfdd9ca575899ad9a5ed0ed2e45429fa59613d003736b810ac",
-      "sha256": "ab3a4aea531bf627a635874cc637584e4fe7fe38c52f17b31525d58eb13b1567",
+      "sha256": "879bff117fa5751257e48c1d4e922afe2d783497d81d051be92b656ce71e71a9",
       "previousSha256": "2692c949d1723b15874fd0caee9c7b50303ba9e2d408e66c956f0ea3d2b93357"
     },
     {
@@ -565,6 +565,51 @@
           "file": "source-variants/edcbbdcf2db189d0acfc4b23ed67acf646ed85747e1ad521d7ada2aa19f20416/asar/dsh/node_modules/@deepseek-ai/dsh-tool-registry-ptc/lib/index.js"
         }
       ]
+    },
+    {
+      "location": "asar",
+      "path": "dsh/node_modules/@deepseek-ai/dsh-session-auto-resume/lib/index.js",
+      "group": "official",
+      "category": "dynamic-context",
+      "label": "会话续跑 · 重启续跑指令（官方）",
+      "sourceSha256": "d2f3edf58d59578b6c2d99ed32663a264347bc9d8448804e7b108e6638059bf8",
+      "sha256": "0ce4c600e62f6d3625b68d58ccd8326e5ba13cbc48e837503db80f928941fd3b"
+    },
+    {
+      "location": "asar",
+      "path": "dsh/node_modules/@deepseek-ai/dsh-schedule/lib/index.js",
+      "group": "official",
+      "category": "dynamic-context",
+      "label": "自动化任务 · 定时提醒与变更通知（官方）",
+      "sourceSha256": "0f088872a0f7295565b90c6eb7e93f6c5afd810b2904b41df795cecc0403c52f",
+      "sha256": "ccd05af5a147671b9c03b04df5c6cecee8ea1777a86822cab5ca36097ecd1ce1"
+    },
+    {
+      "location": "asar",
+      "path": "dsh/node_modules/@deepseek-ai/dsh-goal-round-driver/lib/index.js",
+      "group": "official",
+      "category": "dynamic-context",
+      "label": "目标续轮 · 自动推进提示（官方）",
+      "sourceSha256": "8c56696eaac68e61a38b1068ea0f0dff976440e72b49ef4814fbea93c8b48b0c",
+      "sha256": "a4ca17379a0ca076a9f61b0a3a97419bdc906a4dd0a9e2fe3f53ff0a5d486547"
+    },
+    {
+      "location": "asar",
+      "path": "dsh/node_modules/@deepseek-ai/dsh-repeat-tool-reminder/lib/index.js",
+      "group": "official",
+      "category": "dynamic-context",
+      "label": "重复工具调用提醒（官方）",
+      "sourceSha256": "2c2e3a934b2a11322fa1ef93b7bfba2dc439133a930f854ef1fb8bc4f3aeac63",
+      "sha256": "a3bcc2ad1eca5dbab082b46cb10b3dc93e34cdf2b11ca6f36cb7ff6a72873afc"
+    },
+    {
+      "location": "asar",
+      "path": "dsh/node_modules/@deepseek-ai/dsh-action-cards/lib/index.js",
+      "group": "official",
+      "category": "dynamic-context",
+      "label": "操作卡片状态通知（官方）",
+      "sourceSha256": "d9ddea6efffe08df38c116d03ba12a59905e4777d50e99db559ec4e6d13bc4b0",
+      "sha256": "018bbf796fd39ad515fc76f23f4a73454812067ac5117c4332feb69481715b66"
     },
     {
       "location": "asar",

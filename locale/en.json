@@ -1,6 +1,6 @@
 {
   "meta": {
     "title": "Model chain-of-thought Chinese constraint",
-    "description": "Replaces DeepSeek Harness prompts, injected context, skill docs, tool docs and third-party plugin instructions with Chinese to raise the chance that the model keeps its chain of thought in Chinese; it cannot guarantee it will not switch to English mid-reasoning. Includes an independent switch for optional official plugins, per-prompt switches and automatic translation for uncovered third-party instructions."
+    "description": "Replaces DeepSeek Harness prompts, injected context, skill docs, tool docs, runtime execution requests and notices from automation tasks, session auto-resume and other triggers, plus third-party plugin instructions with Chinese to raise the chance that the model keeps its chain of thought in Chinese; it cannot guarantee it will not switch to English mid-reasoning. Includes an independent switch for optional official plugins, per-prompt switches and automatic translation for uncovered third-party instructions."
   }
 }
