@@ -1,9 +1,9 @@
 {
   "name": "dsh-cot-cn-constraint",
-  "version": "1.1.6",
+  "version": "1.2.0",
   "private": false,
   "type": "module",
-  "description": "提示词中文约束：把 DeepSeek Harness 的提示词、动态注入的上下文、技能说明、工具说明、自动化任务/会话续跑等运行时执行请求与提醒，以及第三方插件说明替换为中文，提高模型思维链保持中文的概率（不能保证中途不会跳到英文）。支持跳过已变化文件部分应用、逐项开关与第三方说明自动检测翻译。 · Prompt manager for DeepSeek Harness: switch prompts, injected context, runtime notifications from automation/resume, skill docs, tool docs and third-party plugin instructions to Chinese; partial apply, per-prompt switches and auto-translate.",
+  "description": "提示词中文约束：把 DeepSeek Harness 的提示词、动态注入的上下文、技能说明、工具说明、自动化任务与会话续跑等运行时执行请求和提醒、第三方插件说明，以及第三方运行时注入到初始系统提示词的内容（如 REA 等 MCP 服务）替换为中文，提高模型思维链保持中文的概率（不能保证中途不会跳到英文）。支持运行时自动拦截翻译（无需逐项适配）、内置 REA 译文、跳过已变化文件部分应用、逐项开关与第三方说明自动检测翻译。 · Prompt manager for DeepSeek Harness: switch prompts, injected context, runtime notices from automation/resume, skill docs, tool docs and third-party plugin instructions to Chinese. Automatically translates runtime-injected third-party system prompts such as MCP server instructions (including bundled REA) without per-tool file patches.",
   "keywords": [
     "dsh-plugin",
     "dsh",
@@ -46,7 +46,7 @@
   ],
   "scripts": {
     "build": "node tools/build.mjs",
-    "check": "node --check index.js && node --check lib/host.js && node --check lib/client.js && node --check lib/apply.mjs && node --check lib/autotranslate.mjs && node --check lib/helper.cjs",
+    "check": "node --check index.js && node --check lib/host.js && node --check lib/client.js && node --check lib/apply.mjs && node --check lib/autotranslate.mjs && node --check lib/runtime-translate.mjs && node --check lib/helper.cjs",
     "test": "node --test test/"
   },
   "engines": {

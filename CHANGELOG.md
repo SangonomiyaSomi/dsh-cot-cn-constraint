@@ -1,5 +1,21 @@
 # Changelog
 
+## 1.2.0 — 2026-12-21
+
+新增**运行时注入翻译层**：不再逐个为第三方工具写补丁，而是在系统提示词送入模型前统一拦截。首期内置 REA MCP 服务说明译文，同时对任意第三方 MCP / 插件命名空间提供自动翻译回退。
+
+- **问题与结论**：MCP 服务（如 REA）、第三方 Cordis 插件、后台工具等都可以在运行时调用 `systemPrompt.section()` / `systemPrompt.context()` 或通过 MCP `initialize.instructions` 注入初始系统提示词。内容来自正在运行的服务/已安装插件，因版本、部署路径、语言而异，无法靠 `data/manifest.json` 逐个列路径打补丁。正确层次是 DSH 官方提供的 `system-prompt/assemble` presentation waterfall：装配完成后、进入模型前，按当前实际出现的段落翻译；不改 `app.asar`、不改第三方包、不要求目标已安装。无注入时原样返回。
+- **新增 `lib/runtime-translate.mjs`**：
+  - `loadBundledRuntimeTranslations()` 读取 `data/runtime/injected.json`（内置精确译文目录）；
+  - `curatedRuntimeText()` 按 `sectionName` + MCP 标题 + 正文 SHA-256 命中人工译文，保留 DSH 的 `### MCP server: <name>` 协议标题；
+  - `isThirdPartyInjectedName()`：匹配所有 `mcp:*` 服务说明，以及名称等于/以 `<第三方插件包名>:`、`/` 开头的段落（从 profile 已启用第三方 bundles 自动取得，包括 scoped 包短名）；官方内置命名空间不走通用回退，避免重复翻译或误伤动态官方上下文；
+  - `createRuntimeTranslator()`：内置精确条目始终生效（离线，即使自动开关关闭）；其它第三方英文段落仅在现有「自动检测并翻译」开启时按需机器翻译。已有 `splitForTranslation`/`translatePart` 保留标题、Markdown 前缀、代码围栏、协议字段；按原文哈希缓存到 `~/.dsh/dsh-cot-cn-constraint/auto/runtime-cache.json`，跨轮次与重启复用，零网络命中。新文本首次最多等待 9 秒；超时先返回英文，后台继续翻译并写入缓存；失败保留原文并冷却 30 分钟，绝不阻断模型调用。只改本次装配的 `text`，其它字段原样保留。
+- **内置 REA 译文**：`data/runtime/injected.json` 收录 REA 运行时 7.2.0 的实际 MCP `instructions`（2604 字符，SHA-256 `b628a0ad68d77f7e84aeedbce8eab64ebf09787454711d70aa5b40328d9e128a`，人工校对 1120 字中文）。当 Host 装配出 `mcp:rea` 段落 `### MCP server: rea\n\n<instructions>` 时只把正文替换为中文，保留 `close_binary`、`snapshot_path`、`tools/list`、`provider_timeout`、`update_analysis_settings`、`analysis_timeout_ms`、`mcp_servers.<server>.tool_timeout_sec`、`rea doctor`、`_meta.provenance.untrusted_content` 等技术标识符。**未部署 REA 时根本没有该段落，不产生缺失/警告，也不需要额外开关**。REA 未来升级使哈希不匹配时不会误套旧译文：自动开关开启则走通用机器翻译，否则保留英文原文。
+- **通用自动适配**：例如用户再部署另一个 MCP 服务器 `acme`（段落 `mcp:acme`），无需为本插件发新版；开启自动翻译后首次装配自动翻译其英文自然语言并缓存，之后即使离线重启也直接用缓存。第三方 Cordis 插件以其包名注册的英文段落/上下文同理。
+- **Host 接线与降级**：`lib/host.js` 在 `apply()` 中用 `ctx.inject(['systemPrompt'], …)` 监听 `system-prompt/assemble`，先 `await next()` 得到完整装配再交给运行时翻译器；无 `systemPrompt` 服务或任何内部错误只记日志并返回原装配，不破坏加载。运行时只改内存视图，软件重启即重新从目录/缓存判定，不新增静态清单条目（内置文件仍 100 项，官方核心仍 89、第三方仍 5）。
+- **可观测性**：每次装配变化写 `~/.dsh/dsh-cot-cn-constraint/runtime-state.json`，记录各段 `name/kind/chars/action`（`bundled`、`machine`、`cache`、`auto-disabled`、`machine-failed` 等）与缓存计数，不落盘提示词正文。`locale`、`package.json` 描述与自动开关提示语同步说明运行时自动翻译。
+- **测试**：新增 `test/runtime-translate.test.mjs` 6 项，覆盖 REA 精确命中/标识符保留/无 REA 原样不联网、任意 MCP 服务自动翻译与缓存跨重启复用、第三方命名空间与自动开关边界、失败回退/冷却/恢复补译、名称判定与 scoped 包归一化。全套测试 30/30 通过。
+
 ## 1.1.6 — 2026-12-21
 
 修复内置译文导致第三方插件 **billion-context** 的 `bili-native` 组件无法启动的问题（`packs: TIMELINE anchor bullet missing from LEAN_HOW_TO_COMPRESS`）。

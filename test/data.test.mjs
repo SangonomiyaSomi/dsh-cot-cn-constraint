@@ -151,7 +151,7 @@ test('官方选装插件单独归入「子智能体工具与连接器」分类�
 
 test('插件安装显示元数据：中文 locale 标题为「模型思维链中文约束」且随包导出', () => {
   const pkg = readJson(path.join(ROOT, 'package.json'))
-  assert.equal(pkg.version, '1.1.6')
+  assert.equal(pkg.version, '1.2.0')
   assert.equal(pkg.exports['./locale/*.json'], './locale/*.json')
   assert.ok(pkg.files.includes('locale'))
   const zh = readJson(path.join(ROOT, 'locale', 'zh.json'))

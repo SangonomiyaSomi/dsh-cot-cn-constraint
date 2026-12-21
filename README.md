@@ -1,6 +1,6 @@
 # dsh-cot-cn-constraint
 
-**模型思维链中文约束**（包名 `dsh-cot-cn-constraint`，侧栏入口：**提示词管理**）—— 给 DeepSeek Harness 的提示词做中文化 / 还原的插件。当前版本 **1.1.6**。
+**模型思维链中文约束**（包名 `dsh-cot-cn-constraint`，侧栏入口：**提示词管理**）—— 给 DeepSeek Harness 的提示词做中文化 / 还原的插件。当前版本 **1.2.0**。
 
 > **它能做什么、不能做什么**
 >
@@ -9,6 +9,26 @@
 > 它**不能保证**模型推理中途绝不会突然跳到英文。模型是否、何时切换语言由模型自身决定，中文提示词只能影响这种倾向，不是硬性约束；对语言一致性要求极高的场合，请把本插件当作提高概率的手段，而不是确定性保证。
 
 在左侧栏「代码评审」下方新增入口「提示词管理」，提供官方核心提示词开关、「子智能体工具与连接器」选装分类独立开关、第三方插件说明开关、自动检测并翻译开关、每个提示词自己的开关、全部内容清单和最近执行日志。
+
+## v1.2.0 更新（运行时注入自动翻译：REA 与任意第三方 MCP / 插件）
+
+### 为什么不能只靠静态补丁
+
+MCP 服务（如 REA）、第三方 Cordis 插件和后台工具会在**运行时**把说明注入初始系统提示词：可能来自正在运行的 MCP 服务器的 `initialize.instructions`，可能来自第三方插件调用 `systemPrompt.section()` / `context()`。它们不一定是 profile 里的普通文件，部署路径、版本和文字都会变化，逐个写进 `data/manifest.json` 既滞后又会漏。因此本版把适配点放到 DSH 官方的 **`system-prompt/assemble` 组装瀑布**上：在所有提供者组装完成后、送入模型之前，按当前实际出现的段落翻译。
+
+### 工作方式
+
+1. **内置精确译文（离线、始终生效）**：`data/runtime/injected.json` 收录 REA 运行时 7.2.0 的实际 MCP `instructions`（2604 字符）及人工校对的中文译文。Host 看到 `mcp:rea` 段落时，按「段落名 + DSH 的 `### MCP server: rea` 标题 + 正文 SHA-256」精确命中，只替换正文，保留 `close_binary`、`snapshot_path`、`tools/list`、`provider_timeout`、`update_analysis_settings`、`analysis_timeout_ms`、`mcp_servers.<server>.tool_timeout_sec`、`rea doctor`、`_meta.provenance.untrusted_content` 等标识符。**没部署 REA 就没有这个段落，全部原样返回，不产生「缺失」项、不联网、无需额外设置。**
+2. **通用自动适配（无需逐个发版）**：现有「自动检测并翻译」开关开启时，任何其它第三方注入的英文自然语言段落都会按需机器翻译并缓存，例如另一个 MCP 服务 `mcp:acme`、或第三方插件以自己包名注册的 `dsh-demo:rules`。只翻译第三方命名空间（所有 `mcp:*`、已启用第三方 bundle 名及其 scoped 短名），官方命名空间保持由内置数据管理，避免重复翻译或误伤官方动态上下文。
+3. **只在内存中改本次装配**：不改 `app.asar`、不改第三方包文件、不要求重启应用才能生效。译文按原文哈希缓存在 `~/.dsh/dsh-cot-cn-constraint/auto/runtime-cache.json`，后续轮次和重启后直接复用、不再联网。
+4. **安全降级**：只替换 `text`，保留 `name/order/interpolate/retire` 等字段；翻译失败、超时或自动开关关闭时保留原文，不让模型请求失败。首次新文本最多等待 9 秒，超时后后台继续翻并写缓存；失败冷却 30 分钟后可重试。REA 若升级后内容哈希变化，不会误套旧译文：自动开关开着就走通用翻译，否则保留英文，等待内置目录更新。
+
+### 可观测性与兼容
+
+- `~/.dsh/dsh-cot-cn-constraint/runtime-state.json` 记录最近装配中各段的名字、动作（`bundled` / `machine` / `cache` / `auto-disabled` / `machine-failed` 等）与缓存数量，不保存提示词正文。
+- 静态清单与引擎不变：官方核心仍 89 项、官方选装 6 项、第三方 5 项，共 100 个文件；REA 是额外的运行时目录条目，不会让没装 REA 的机器出现缺失或变红。
+- 自动翻译关闭时：内置 REA 精确译文仍生效；其它未内置的第三方运行时注入保留原文，直到重新开启。
+- 本版实现位于 `lib/runtime-translate.mjs` + `lib/host.js` 的 `system-prompt/assemble` 监听；测试见 `test/runtime-translate.test.mjs`。
 
 ## v1.1.6 修复（billion-context 的 TIMELINE 锚点自检）
 
