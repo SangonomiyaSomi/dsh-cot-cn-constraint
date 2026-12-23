@@ -115,7 +115,7 @@ test('PTC 运行时 bundle（Agent 预设 PTC 模式）已完整纳入内置译�
   assert.ok(!altText.includes('此会话已获得全新的持久化 PTC 环境'), '变体不应已包含 v1.1.1 才加入的状态重置译文')
 })
 
-test('官方选装插件单独归入「子智能体工具与连接器」分类，核心官方为 89 项', () => {
+test('官方选装插件单独归入「子智能体工具与连接器」分类，核心官方为 93 项', () => {
   const official = manifest.files.filter((f) => f.group === 'official')
   const optional = official.filter((f) => f.category === 'subagent-connectors')
   assert.equal(optional.length, 6)
@@ -129,11 +129,11 @@ test('官方选装插件单独归入「子智能体工具与连接器」分类�
     'node_modules/@deepseek-ai/dsh-tool-subagent/lib/index.js',
   ].sort())
   const core = official.filter((f) => f.category !== 'subagent-connectors')
-  assert.equal(core.length, 89, '核心官方提示词应为 89 项（16+27+38+8）')
+  assert.equal(core.length, 93, '核心官方提示词应为 93 项（16+27+38+12）')
   assert.deepEqual([...new Set(core.map((f) => f.category))].sort(), ['dynamic-context', 'initial-system', 'skill-guide', 'tool-info'])
   const coreCounts = {}
   for (const f of core) coreCounts[f.category] = (coreCounts[f.category] || 0) + 1
-  assert.deepEqual(coreCounts, { 'initial-system': 16, 'dynamic-context': 27, 'tool-info': 38, 'skill-guide': 8 })
+  assert.deepEqual(coreCounts, { 'initial-system': 16, 'dynamic-context': 27, 'tool-info': 38, 'skill-guide': 12 })
 
   const officialCatalog = catalog.groups.find((g) => g.id === 'official')
   const optionalCatalog = officialCatalog.categories.find((c) => c.id === 'subagent-connectors')
@@ -151,7 +151,7 @@ test('官方选装插件单独归入「子智能体工具与连接器」分类�
 
 test('插件安装显示元数据：中文 locale 标题为「模型思维链中文约束」且随包导出', () => {
   const pkg = readJson(path.join(ROOT, 'package.json'))
-  assert.equal(pkg.version, '1.2.0')
+  assert.equal(pkg.version, '1.3.0')
   assert.equal(pkg.exports['./locale/*.json'], './locale/*.json')
   assert.ok(pkg.files.includes('locale'))
   const zh = readJson(path.join(ROOT, 'locale', 'zh.json'))

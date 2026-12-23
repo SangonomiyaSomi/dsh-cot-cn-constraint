@@ -207,6 +207,30 @@
     {
       "location": "asar",
       "path": "dsh/node_modules/@deepseek-ai/dsh-skill-office/assets/office/SKILL.md"
+    },
+    {
+      "location": "asar",
+      "path": "dsh/node_modules/@deepseek-ai/dsh-cua/assets/computer-use.md",
+      "label": "computer-use 技能说明（官方）",
+      "category": "skill-guide"
+    },
+    {
+      "location": "asar",
+      "path": "dsh/node_modules/@deepseek-ai/dsh-creation-recommendations/skills/personalized-pages.md",
+      "label": "personalized-pages 技能说明（官方）",
+      "category": "skill-guide"
+    },
+    {
+      "location": "asar",
+      "path": "dsh/node_modules/@deepseek-ai/dsh-plugin-recommendations/skills/official-plugins.md",
+      "label": "official-plugins 技能说明（官方）",
+      "category": "skill-guide"
+    },
+    {
+      "location": "asar",
+      "path": "dsh/node_modules/@deepseek-ai/dsh-skill-badge/assets/dsh-badge.md",
+      "label": "dsh-badge 技能说明（官方）",
+      "category": "skill-guide"
     }
   ]
 }

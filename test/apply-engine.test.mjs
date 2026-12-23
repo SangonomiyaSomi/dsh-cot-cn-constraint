@@ -421,3 +421,75 @@ test('分类作用域：官方主开关用 --exclude-category 排除选装分类
   assert.notEqual(r.status, 0)
   assert.match(r.stderr, /没有文件/u)
 })
+
+test('分版本专属译文：rc.4 原件只切换到 rc.4 译文并可还原，rc.5 上的旧译文识别为 previous 后升级为 rc.5 译文', () => {
+  const s = setupEngine()
+  const D = 'dsh/node_modules/@deepseek-ai/dsh-demo/versioned.js'
+  const VERSION_ENTRY = 'dsh/node_modules/@deepseek-ai/dsh/package.json'
+  const mainSrc = Buffer.from("export const code = 'rc5 newer code';\nexport const prompt = 'rc5 official prompt';\n")
+  const mainZh = Buffer.from("export const code = 'rc5 newer code';\nexport const prompt = 'rc5 中文提示';\n")
+  const legacySrc = Buffer.from("export const code = 'rc4 legacy code';\nexport const prompt = 'rc4 official prompt';\n")
+  const legacyZh = Buffer.from("export const code = 'rc4 legacy code';\nexport const prompt = 'rc4 中文提示';\n")
+  const rel = (dir, sha) => path.join(s.dataDir, dir, sha, 'asar', ...D.split('/'))
+  for (const [dir, buf] of [['source', mainSrc], ['files', mainZh]]) {
+    const f = path.join(s.dataDir, dir, 'asar', ...D.split('/'))
+    fs.mkdirSync(path.dirname(f), { recursive: true })
+    fs.writeFileSync(f, buf)
+  }
+  for (const [dir, sha, buf] of [['source-variants', sha256(legacySrc), legacySrc], ['localized-variants', sha256(legacyZh), legacyZh]]) {
+    const f = rel(dir, sha)
+    fs.mkdirSync(path.dirname(f), { recursive: true })
+    fs.writeFileSync(f, buf)
+  }
+  const manifestPath = path.join(s.dataDir, 'manifest.json')
+  const manifest = JSON.parse(fs.readFileSync(manifestPath, 'utf8'))
+  manifest.files.push({
+    location: 'asar', path: D, group: 'official', category: 'tool-info', label: 'D 分版本演示',
+    sourceSha256: sha256(mainSrc), sha256: sha256(mainZh), previousSha256: sha256(legacyZh),
+    sourceVariants: [{ sha256: sha256(legacySrc), file: `source-variants/${sha256(legacySrc)}/asar/${D}` }],
+    localizedVariants: [{ sourceSha256: sha256(legacySrc), sha256: sha256(legacyZh), file: `localized-variants/${sha256(legacyZh)}/asar/${D}`, versions: ['0.3.0-rc.4'] }],
+  })
+  fs.writeFileSync(manifestPath, JSON.stringify(manifest, null, 2))
+  const writeAsar = (version, dBuf) => fs.writeFileSync(s.asarPath, buildAsar([[s.A, s.src.a], [s.B, s.changedB], [s.C, s.zh.c], [D, dBuf], [VERSION_ENTRY, Buffer.from(JSON.stringify({ name: '@deepseek-ai/dsh', version }))]]))
+  const statusD = () => JSON.parse(runEngine(['--mode', 'status', '--json', ...s.common]).stdout).groups.official.files.find((f) => f.path === D)
+  const entryD = () => readAsarEntry(fs.readFileSync(s.asarPath), D)
+
+  // rc.4 官方原件：识别为原版变体，应用专属 rc.4 译文（保留 rc.4 的旧代码，不升级成 rc.5 代码）。
+  writeAsar('0.3.0-rc.4', legacySrc)
+  assert.equal(statusD().state, 'source')
+  assert.equal(statusD().sourceVariant, sha256(legacySrc))
+  let r = runEngine(['--mode', 'set-one', '--location', 'asar', '--path', D, '--target', 'zh', '--json', ...s.common])
+  assert.equal(r.status, 0, r.stderr)
+  assert.deepEqual(entryD(), legacyZh)
+  assert.equal(statusD().state, 'zh')
+  // 还原到同一版本的原件，而不是 rc.5 主原版。
+  r = runEngine(['--mode', 'set-one', '--location', 'asar', '--path', D, '--target', 'source', '--json', ...s.common])
+  assert.equal(r.status, 0, r.stderr)
+  assert.deepEqual(entryD(), legacySrc)
+
+  // rc.4 上已是旧版本插件写入的同一份中文：识别为中文，即使没有偏好文件，还原也只回到 rc.4 原件。
+  fs.rmSync(path.join(s.stateDir, 'source-variants.json'), { force: true })
+  writeAsar('0.3.0-rc.4', legacyZh)
+  assert.equal(statusD().state, 'zh')
+  r = runEngine(['--mode', 'set-one', '--location', 'asar', '--path', D, '--target', 'source', '--json', ...s.common])
+  assert.equal(r.status, 0, r.stderr)
+  assert.deepEqual(entryD(), legacySrc)
+
+  // 同一份旧中文出现在 rc.5 安装里：不能冒充 rc.5 专属译文，应显示 previous；更新时写 rc.5 译文和新代码。
+  writeAsar('0.3.0-rc.5', legacyZh)
+  assert.equal(statusD().state, 'previous')
+  r = runEngine(['--mode', 'set-one', '--location', 'asar', '--path', D, '--target', 'zh', '--json', ...s.common])
+  assert.equal(r.status, 0, r.stderr)
+  assert.deepEqual(entryD(), mainZh)
+  assert.equal(statusD().state, 'zh')
+  r = runEngine(['--mode', 'set-one', '--location', 'asar', '--path', D, '--target', 'source', '--json', ...s.common])
+  assert.equal(r.status, 0, r.stderr)
+  assert.deepEqual(entryD(), mainSrc)
+
+  // rc.5 官方原件直接中文化使用主译文；rc.3 在该变体声明的版本范围之外，不被误认成专属译文或 rc.4 原版。
+  writeAsar('0.3.0-rc.5', mainSrc)
+  assert.equal(statusD().state, 'source')
+  assert.equal(statusD().sourceVariant, null)
+  writeAsar('0.3.0-rc.3', legacyZh)
+  assert.equal(statusD().state, 'previous')
+})

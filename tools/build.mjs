@@ -82,7 +82,7 @@ function main() {
     const group = inferGroup(b.location, b.path);
     items.set(key, {
       location: b.location, path: b.path, group,
-      category: inferCategory(b.location, b.path, group),
+      category: b.category || inferCategory(b.location, b.path, group),
       label: b.label || b.path.split('/').slice(-2).join('/'),
       base: true, previousSha256: b.previousSha256,
     });
@@ -165,6 +165,76 @@ function main() {
     }
   }
 
+  // 1.5 同一官方文件在不同 DSH rc 版本中可能有不同的原件与译文。
+  // 主条目始终保存 rc.5 的原版/译文；editions.json 为旧 rc 版本登记原版变体和匹配该版本的完整译文，
+  // 使旧版运行时只切换提示词，不把较新版本的代码行为带过去。
+  const editionsFile = path.join(DATA, 'editions.json');
+  if (fs.existsSync(editionsFile)) {
+    const editionDoc = JSON.parse(fs.readFileSync(editionsFile, 'utf8'));
+    if (!editionDoc || editionDoc.formatVersion !== 1 || !Array.isArray(editionDoc.variants)) {
+      console.error('data/editions.json 格式错误：需要 formatVersion=1 和 variants 数组');
+      process.exit(1);
+    }
+    const seenEditionSources = new Set();
+    for (const ed of editionDoc.variants) {
+      const key = ed.location + '\0' + ed.path;
+      const it = items.get(key);
+      if (!it || it.group !== 'official' || it.location !== 'asar') {
+        console.error(`版本译文只能引用已有官方 asar 条目: ${String(ed.path)}`);
+        process.exit(1);
+      }
+      if (!/^[0-9a-f]{64}$/.test(ed.sourceSha256) || !/^[0-9a-f]{64}$/.test(ed.sha256)) {
+        console.error(`版本译文哈希格式错误: ${ed.path}`);
+        process.exit(1);
+      }
+      if (!Array.isArray(ed.versions) || ed.versions.length === 0 || ed.versions.some((v) => typeof v !== 'string' || !/^0\.3\.0-rc\.[1-4]$/.test(v))) {
+        console.error(`版本译文 versions 只能列出 rc.1–rc.4: ${ed.path}`);
+        process.exit(1);
+      }
+      if (typeof ed.file !== 'string' || !/^localized-variants\/[0-9a-f]{64}\/asar\//.test(ed.file) || ed.file.includes('..')) {
+        console.error(`版本译文路径非法: ${String(ed.file)}`);
+        process.exit(1);
+      }
+      const mainSrc = fs.readFileSync(path.join(DATA, 'source', ed.location, ...ed.path.split('/')));
+      if (ed.sourceSha256 === sha256(mainSrc)) {
+        console.error(`旧版原版变体不能与主原版相同: ${ed.path}`);
+        process.exit(1);
+      }
+      const variantRel = ['source-variants', ed.sourceSha256, ed.location, ...ed.path.split('/')].join('/');
+      const variantPath = path.join(DATA, ...variantRel.split('/'));
+      if (!fs.existsSync(variantPath) || sha256(fs.readFileSync(variantPath)) !== ed.sourceSha256) {
+        console.error(`缺少原版变体或哈希不一致: ${variantPath}`);
+        process.exit(1);
+      }
+      const zhPath = path.join(DATA, ...ed.file.split('/'));
+      if (!fs.existsSync(zhPath)) {
+        console.error(`缺少旧版译文文件: ${zhPath}`);
+        process.exit(1);
+      }
+      const zhBuf = fs.readFileSync(zhPath);
+      if (sha256(zhBuf) !== ed.sha256) {
+        console.error(`旧版译文哈希不一致: ${zhPath}`);
+        process.exit(1);
+      }
+      if (ed.sha256 === ed.sourceSha256 || ed.sha256 === sha256(fs.readFileSync(path.join(DATA, 'files', ed.location, ...ed.path.split('/'))))) {
+        console.error(`旧版译文不能与旧版原版或主译文相同: ${ed.path}`);
+        process.exit(1);
+      }
+      const dedupe = key + '\0' + ed.sourceSha256;
+      if (seenEditionSources.has(dedupe)) {
+        console.error(`同一原版变体重复登记译文: ${ed.path} ${ed.sourceSha256}`);
+        process.exit(1);
+      }
+      seenEditionSources.add(dedupe);
+      it.sourceVariants = it.sourceVariants || [];
+      if (!it.sourceVariants.some((v) => v.sha256 === ed.sourceSha256)) {
+        it.sourceVariants.push({ sha256: ed.sourceSha256, file: variantRel });
+      }
+      it.localizedVariants = it.localizedVariants || [];
+      it.localizedVariants.push({ sourceSha256: ed.sourceSha256, sha256: ed.sha256, file: ed.file, versions: [...new Set(ed.versions)].sort() });
+    }
+  }
+
   // 2. manifest + catalog
   const manifestFiles = [];
   const catalog = new Map(); // group -> category -> files[]
@@ -188,6 +258,9 @@ function main() {
       }
       mf.sourceVariants = it.sourceVariants;
     }
+    if (it.localizedVariants && it.localizedVariants.length) {
+      mf.localizedVariants = it.localizedVariants;
+    }
     manifestFiles.push(mf);
 
     const segments = it.segments || makeLineSegments(srcBuf.toString('utf8'), zhBuf.toString('utf8'));
@@ -203,7 +276,7 @@ function main() {
 
   const manifest = {
     formatVersion: 2,
-    builtFor: '0.3.0-rc.4',
+    builtFor: '0.3.0-rc.5',
     generatedAt: new Date().toISOString(),
     groups: {
       official: { label: '官方提示词' },
