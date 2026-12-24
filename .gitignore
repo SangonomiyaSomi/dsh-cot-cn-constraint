@@ -1,4 +1,7 @@
 /node_modules/
+/pnpm-workspace.yaml
+/experimental/dsh-context/node_modules/
+/experimental/dsh-context/lib/
 *.tgz
 coverage/
 .DS_Store

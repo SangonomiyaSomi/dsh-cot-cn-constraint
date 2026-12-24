@@ -8,6 +8,7 @@ import {
   isNaturalEnglish, splitForTranslation, splitLongCore, pendingSegments, composeCandidate,
   acceptableTranslation, extractJsCandidates, autoApply, autoRestore, autoSummary, scanCandidates,
   loadSettings, saveSettings, loadApplied, loadCache, saveCache, writeAutoState, readAutoState,
+  OWN_NAME, STATE_NAME, DEFAULT_STATE,
   translationKey, listThirdPartyPlugins,
 } from '../lib/autotranslate.mjs'
 
@@ -63,6 +64,13 @@ test('isNaturalEnglish：英文自然语言通过，中文、路径、占位符�
   assert.equal(isNaturalEnglish('src/lib/index.js'), false)
   assert.equal(isNaturalEnglish('ok'), false)
   assert.equal(isNaturalEnglish(''), false)
+})
+
+test('正式包名称排除自身，并继续沿用同名状态目录保留既有设置与缓存', () => {
+  assert.equal(OWN_NAME, 'dsh-cot-cn-constraint')
+  assert.equal(STATE_NAME, 'dsh-cot-cn-constraint')
+  assert.equal(DEFAULT_STATE, path.join(os.homedir(), '.dsh', 'dsh-cot-cn-constraint'))
+  assert.equal(OWN_NAME, 'dsh-cot-cn-constraint')
 })
 
 test('splitForTranslation：拼接后等于原文，保留空白；Markdown 代码围栏不翻译', () => {

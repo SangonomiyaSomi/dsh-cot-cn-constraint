@@ -151,7 +151,15 @@ test('官方选装插件单独归入「子智能体工具与连接器」分类�
 
 test('插件安装显示元数据：中文 locale 标题为「模型思维链中文约束」且随包导出', () => {
   const pkg = readJson(path.join(ROOT, 'package.json'))
-  assert.equal(pkg.version, '1.3.0')
+  assert.equal(pkg.name, 'dsh-cot-cn-constraint', '正式包身份应与仓库、bundle 行和发布包一致')
+  assert.equal(pkg.private, false)
+  assert.equal(pkg.version, '1.4.0')
+  for (const runtimeDep of ['@deepseek-ai/dsh-session', '@deepseek-ai/schemastery', 'zod']) {
+    assert.ok(typeof pkg.dependencies?.[runtimeDep] === 'string', `发布包须直接声明运行时依赖 ${runtimeDep}`)
+  }
+  const patch = fs.readFileSync(path.join(ROOT, 'cordis.patch.yml'), 'utf8')
+  assert.match(patch, /id:\s*dsh-cot-cn-constraint\b/)
+  assert.match(patch, /name:\s*dsh-cot-cn-constraint\b/)
   assert.equal(pkg.exports['./locale/*.json'], './locale/*.json')
   assert.ok(pkg.files.includes('locale'))
   const zh = readJson(path.join(ROOT, 'locale', 'zh.json'))
