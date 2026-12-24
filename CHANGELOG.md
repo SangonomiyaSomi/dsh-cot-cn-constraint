@@ -1,5 +1,32 @@
 # Changelog
 
+## 1.4.1 — 2026-12-25
+
+适配 **DSH 0.4.0-alpha.1**，同步宿主声明、运行时依赖与官方提示词数据；继续保留 DSH `0.3.0-rc.1`～`0.3.0-rc.5` 的原有支持。
+
+### 适配与修复
+- **宿主范围与依赖**：`engines.dsh` 扩为 `>=0.3.0-rc.1 <=0.4.0-alpha.1`，兼容元数据新增 `0.4.0-alpha.1+`；`@deepseek-ai/dsh-session` 从 `0.3.0-rc.5` 升至 `0.4.0-alpha.1`。在全新隔离 profile 上无需版本豁免即可安装并加载。
+- **Cordis 关联键迁移**：按 alpha.1 `cordis-associate-colon` 指南，将客户端源码与发布 bundle 的 `remote.desktopFiles`、`remote.session` 服务注入键迁移为 `remote:desktopFiles`、`remote:session`；`remote.desktopFiles` / `remote.session` 属性访问与旧版兼容保持。
+- **按运行代选择提示词数据**：新增 `lib/dataset.mjs`，从实际安装的 `resources/app.asar` 自报的 `@deepseek-ai/dsh` 版本选择数据。老 rc 继续读取包根 `data/`，`0.4.0-alpha.1` 只读取独立冻结的 `data/releases/0.4.0-alpha.1/`，避免旧版整文件覆盖新版代码。状态输出新增 `runtimeVersion` 与 `dataset` 便于诊断。
+
+### 官方提示词数据
+- **alpha.1 核心官方 92 项全部精翻同步**：初始系统提示词 17、动态上下文 27、工具信息 36、技能说明 12。与 rc.5 基线相比：42 项原件未变直接复用；48 项按 alpha.1 原件做三方合并/重建并补译新增说明；新增纳管 2 项。
+- **新增「进展汇报」系统提示**：本地化 `@deepseek-ai/dsh-progress-updates` 的 `behavior:progress-updates` 提示，alpha.1 的标准、PTC、创造模式预设均已包含该模块。
+- **重译 PTC `tools:sdk` 与提权说明**：适配 alpha.1 按工具分节列出说明、入参和 `tools.<name>` 签名的新版结构；补齐未在旧 rc 清单中的 `dsh-tool-registry-ptc/lib/types/ts-types.js`，并翻译新增的沙箱/远端主机提权、程序一次性提权说明。`dsh-tool-registry-ptc/lib/index.js` 以 alpha.1 原件为骨架重建，消除机械合并产生的重复 region。
+- **更新 CUA、预设与动态提醒**：保留 alpha.1 的鼠标相对位移 `moveBy`、`useSystemInput` 系统输入批准、Windows DPI/物理像素说明；更新 `computer-use.md`；同步 `dsh-system-prompt`、`dsh-web-app`/`dsh-sdk-preset` 预设及技能正文中的本地化段落。`dsh-schedule`、`dsh-subagent/lib/types/child-agent.js` 等新增可见错误/约束亦已翻译；其余运行时改动合并时保留 alpha.1 新实现，仅替换对应的模型可见文案。
+- **清理退役条目**：alpha.1 数据代移除已不存在的 `dsh-tool-ralph`、`dsh-tool-workflow`、`dsh-tool-exec-host`；这些条目及 rc.1–rc.5 的 9 个分版本专属译文原样保留在旧代数据中。alpha.1 asar 不含旧版 6 个 profile 选装连接器快照，故不把它们计入 alpha.1 正式覆盖数；第三方动态清单与 5 个静态精翻模板保留。
+- **可复现构建**：新增 `tools/build-alpha-release.mjs`，从冻结原件/译文生成并校验 `data/releases/0.4.0-alpha.1/{manifest.json,catalog.json}`；每个条目绑定实际 alpha.1 原版 SHA-256 与完整译文 SHA-256。
+
+### 验证
+- `npm run check` 通过；Node 测试 **59/59** 通过（新增 alpha.1 数据代与宿主声明测试；旧 rc.1–rc.5 指纹测试保持）。
+- 隔离 alpha.1 新 profile 安装无兼容豁免；Host 路由、三个功能标签及设置弹层在真实浏览器中无错误；状态识别 `runtimeVersion=0.4.0-alpha.1`、官方 `source=92, changed=0, missing=0`。
+- 在隔离安装的 `app.asar` 副本上实际应用 92 项得到 `zh=92`，完整还原后与原版 SHA-256 一致；用已中文化的隔离副本实际启动 DSH 0.4.0-alpha.1，路由、设置与界面加载正常。测试后已恢复隔离安装为原始文件，未修改本机日常安装或真实 profile。
+
+### 说明与限制
+- alpha.1 的改动面已按官方 Release Note 与 `docs/upgrade-guide/v0.4.0-alpha.1/` 核对：除上述 Cordis 关联键外，本站使用的 Host 导出、`ctx.on/once/effect`、`connection.fetch.register`、`systemPrompt`、`llm/stream`、`sessionQuery` 与客户端 slots 未发现需要改写的破坏；不涉及 `agentCarrier`、子代理结构化输出、workflow/Ralph 注册或工作区存储迁移。
+- 官方提示词只翻自然语言说明、预设注释可见文案及必要的模型可见提示；代码、标识符、协议字段、工具/选项名保留。机器启发式与中文改写仍不能保证推理全程中文；注入策略与统计边界同 1.4.0。
+- 后续 DSH 预发布/正式版若再次改动官方原件，需新增对应冻结数据代并实测后再扩大 `engines.dsh`；不会对未验证版本作兼容承诺。
+
 ## 1.4.0 — 2026-12-24
 
 正式整合 **上下文洞察 + 字符语言统计 + 提示词注入**，把前期的实验分支成果并入稳定发行线。

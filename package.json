@@ -1,6 +1,6 @@
 {
   "name": "dsh-cot-cn-constraint",
-  "version": "1.4.0",
+  "version": "1.4.1",
   "private": false,
   "type": "module",
   "description": "提示词中文约束与上下文洞察整合版：把 DeepSeek Harness 的提示词、动态注入的上下文、工具/技能说明、运行时提醒及第三方说明中文化并自动翻译运行时注入内容；新增提示词注入层（固定强段、llm/stream 尾部临时便签、按需语言纠正，临时提醒不落盘、不进历史）；合入 dsh-context 的上下文洞察、时间线、浏览器、编队与自定义插件设置，并新增按步骤/轮次的拉丁字母、汉字、其它字符占比统计。提高模型推理保持中文的概率，但不能保证全程不转英文。 · Integrated prompt localization and context insights for DeepSeek Harness: prompt/context/tool/skill/third-party translation, runtime-injected text translation, and a prompt-injection layer with fixed guidance, ephemeral llm/stream reminders, and on-demand Chinese corrections without persisting reminders. Includes dsh-context insights, timelines, browsers, fleet view, consolidated settings, and per-step/per-turn character-script statistics. Raises the likelihood of Chinese reasoning but cannot guarantee it.",
@@ -54,16 +54,16 @@
   ],
   "scripts": {
     "build": "node tools/build.mjs",
-    "check": "node --check index.js && node --check lib/host.js && node --check lib/client.js && node --check lib/apply.mjs && node --check lib/autotranslate.mjs && node --check lib/third-party.mjs && node --check lib/runtime-translate.mjs && node --check lib/lang-stats.mjs && node --check lib/prompt-injection.mjs && node --check lib/experimental-settings.mjs && node --check lib/context/index.js && node --check lib/helper.cjs",
+    "check": "node --check index.js && node --check lib/host.js && node --check lib/client.js && node --check lib/apply.mjs && node --check lib/dataset.mjs && node --check lib/autotranslate.mjs && node --check lib/third-party.mjs && node --check lib/runtime-translate.mjs && node --check lib/lang-stats.mjs && node --check lib/prompt-injection.mjs && node --check lib/experimental-settings.mjs && node --check lib/context/index.js && node --check lib/helper.cjs",
     "test": "node --test test/",
     "build:context-experiment": "node tools/build-context-experiment.mjs"
   },
   "engines": {
-    "dsh": ">=0.3.0-rc.1 <=0.3.0-rc.5",
+    "dsh": ">=0.3.0-rc.1 <=0.4.0-alpha.1",
     "node": ">=22"
   },
   "dependencies": {
-    "@deepseek-ai/dsh-session": "0.3.0-rc.5",
+    "@deepseek-ai/dsh-session": "0.4.0-alpha.1",
     "@deepseek-ai/schemastery": "^3.20.1",
     "zod": "^4.6.6"
   },
@@ -88,7 +88,8 @@
         "0.2.0-rc.2+": "compatible",
         "0.2.1-rc.2+": "compatible",
         "0.2.2-rc.1+": "compatible",
-        "0.3.0-rc.1+": "compatible"
+        "0.3.0-rc.1+": "compatible",
+        "0.4.0-alpha.1+": "compatible"
       }
     }
   }

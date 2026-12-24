@@ -147,7 +147,7 @@ export function useHistoryFace(): SessionPageFace['page'] | undefined {
 }
 
 export function watchHistoryFaces(ctx: ClientCtx): void {
-  ctx.inject(['remote', 'remote.session'], c => {
+  ctx.inject(['remote', 'remote:session'], c => {
     try {
       const session = (c as ClientCtx & { remote?: { session?: SessionPageFace } }).remote?.session
       setPageFace(session !== undefined ? readPageOf(session) : undefined)
