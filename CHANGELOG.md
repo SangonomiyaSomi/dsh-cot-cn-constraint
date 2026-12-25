@@ -1,5 +1,24 @@
 # Changelog
 
+## 1.4.2 — 2026-12-25
+
+将内置上下文洞察模块从 `dsh-context@0.99.1` 升级至上游正式版 **`dsh-context@0.100.0`**（Apache-2.0，bowenliang123），保留本插件的统一入口、提示词注入、语言统计与 DSH 0.4.0-alpha.1 整合适配。
+
+### 上游更新
+- **上下文浏览器技能与技能目录重构**：已加载技能和技能目录更新改为结构化条目，新增独立技能详情视图、目录搜索，以及原始／目录与 Markdown／原文切换。
+- **编队性能与时间线标记**：Fleet 时间线新增合并批量读取路由 `POST api/dsh-context/fleet-series`，将有界读取取代原先最多 72 路并发冷查询以降低请求数、宿主准入与折叠压力；标记增加方向配色、更清晰的悬停和可预期的点击／Esc 选择。
+- **统计与交互细节**：PTC 工具调用统计纳入内部调用并区分程序载体；`ctx.tools.include` 注册的工具显示来源；Token／耗时卡片悬停层级、增量轮廓与概览卡片样式更新；新增打开上下文侧栏的键盘快捷键。
+- **上游构建变化**：`dsh-context` 0.100.0 的构建由 tsdown 改为 Bun 脚本 `scripts/build.ts`，样式改由运行时样式表注册并保留旧宿主回退；上游不再输出 `lib/index.d.ts`。
+
+### 整合与构建
+- **三方合并保留本地定制**：以官方 `v0.100.0` 源码替换 `experimental/dsh-context/src/`，再按 `v0.99.1` 基线叠加本地 28 个修改／新增文件；仅 `client/index.ts` 的一处导入冲突人工解决，保留上游 `installFallbackStyles` 和本地三标签入口，不恢复本地改版已移除的原生侧边栏入口。`cotPromptManager`、`charStatsView`、`promptInjectionView`、`pluginSettingsDialog`、统一设置与 `remote:desktopFiles`／`remote:session` 迁移均保留。
+- **产物同步**：更新 `tools/build-context-experiment.mjs` 使用嵌入目录的 Bun 运行时执行上游构建，再同步 `lib/client.js` 与 `lib/context/index.js`；两者文件头均为 `dsh-cot-cn-constraint v0.100.0`。旧版残留 `lib/context/index.d.ts` 与 `tsdown.config.ts` 移除，第三方声明同步更新。
+- **升级说明**：插件版本升至 `1.4.2`；`engines.dsh`、`@deepseek-ai/dsh-session` 与官方提示词冻结数据保持 v1.4.1 已验证配置，未改变提示词清单或宿主范围。上游 `0.100.0` 声明的验证基线为 rc.5；本插件在其上继续保留 alpha.1 的适配层。
+
+### 验证
+- `npm run check`、`git diff --check` 通过，Node 测试 **64 / 64** 通过（新增上下文升级与定制保留测试）。
+- 在全新隔离 profile（DSH 0.3.0-rc.5）中无豁免安装本地打包的 `1.4.2`；真实浏览器打开统一管理界面、提示词注入、上下文洞察与设置弹层，控制台错误 0；Host 路由、旧 rc 数据代和静态资源正常。
+
 ## 1.4.1 — 2026-12-25
 
 适配 **DSH 0.4.0-alpha.1**，同步宿主声明、运行时依赖与官方提示词数据；继续保留 DSH `0.3.0-rc.1`～`0.3.0-rc.5` 的原有支持。

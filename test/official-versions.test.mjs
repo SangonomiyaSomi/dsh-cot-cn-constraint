@@ -86,7 +86,7 @@ test('分版本译文数据自洽：主数据为 rc.5，旧版原件、译文、
   assert.equal(editions.formatVersion, 1)
   assert.equal(editions.variants.length, 9)
   const pkg = JSON.parse(fs.readFileSync(path.join(ROOT, 'package.json'), 'utf8'))
-  assert.equal(pkg.version, '1.4.1')
+  assert.equal(pkg.version, '1.4.2')
   // rc.1–rc.5 旧代数据与专属译文保持不动；alpha.1 使用独立冻结的数据代。
   assert.equal(pkg.engines.dsh, '>=0.3.0-rc.1 <=0.4.0-alpha.1')
   let localizedTotal = 0
