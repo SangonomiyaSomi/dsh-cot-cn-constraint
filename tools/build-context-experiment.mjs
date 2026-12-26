@@ -1,4 +1,4 @@
-// 合并构建：在 experimental/dsh-context 中运行上游 0.100.0 的 Bun 构建脚本，并将产物同步到本包的 lib。
+// 合并构建：在 experimental/dsh-context 中运行上游 0.100.1 的 Bun 构建脚本，并将产物同步到本包的 lib。
 // 首次构建前需在该目录安装依赖（pnpm install --ignore-scripts）；不发布、不提交。
 import { copyFileSync, existsSync, mkdirSync } from 'node:fs'
 import { spawnSync } from 'node:child_process'

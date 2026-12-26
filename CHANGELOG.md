@@ -1,5 +1,24 @@
 # Changelog
 
+## 1.4.3 — 2026-12-26
+
+将内置上下文洞察模块从 `dsh-context@0.100.0` 升级至上游正式版 **`dsh-context@0.100.1`**（Apache-2.0，bowenliang123），保留本插件的统一入口、提示词注入、语言统计、自定义设置弹层与 DSH 双代提示词数据，并采用上游更完整的 DSH `0.4.0-alpha.1+` 适配。
+
+### 上游更新
+- **恢复 DSH `0.4.0-alpha.1+` 历史内容与头部加载**：历史页按形状选择 `remote.session.events` 或旧版 `remote.session.page`，修复新宿主上按需历史内容、系统提示词与工具 schema 读取；聊天窗口节点兼容无旧快照时的 `ChatNodeStore.values()`，压缩摘要只按 `source.kind === 'compact-checkpoint'` 配对。
+- **关联服务改为多代安全查询**：`watchRemoteChild` 只注入 `remote`，同时查询 `remote:<name>` 与 `remote.<name>` 并监听 `internal/service` 激活变化，既支持新版冒号关联键，也不依赖旧版的兼容层。上游同时正式声明并测试 `>=0.4.0-alpha.1`，覆盖此前所有发行线。
+- **Fleet 与计费读取健壮性**：Fleet timeline、snapshot 与 heads 路由在每次读取时解析 `sessionPersistence`，避免服务延迟激活后一直错过缓存预检与持久化救援；Token 估算先确认块字段是字符串，非字符串字段回退空串，避免异常消息块产生 `NaN` 并污染缓存序列化。
+- **界面与工程维护**：Token 与耗时横条同步淡入，遵循 `prefers-reduced-motion`；本地推荐卡拆出独立视图供 watch 预览；源码关闭方括号空格以缩小格式体积。同步上游新版 `scripts/build.ts` 与 `scripts/localRecoms.ts`。
+
+### 整合与构建
+- **保留本地定制**：以上游 `v0.100.1` 的 `src/` 为新底座，叠加仍有效的本地修改与新增文件（语言统计、提示词注入、自定义插件设置弹层、统一管理入口、三主标签、热设置等）。`dshFaces.ts` 与 `historyPage.ts` 的旧冒号键手写改写由上游 `watchRemoteChild` 新实现取代；`contextView.tsx` 继续保留编队标签只受 `fleetTab()` 控制的本地单行定制。
+- **重建产物**：`tools/build-context-experiment.mjs` 用嵌入目录的 Bun 1.5.0 执行新版构建，重新生成并同步 `lib/client.js`（`1,656,753` 字节，SHA-256 `D2CF8441C818815794ED6CEF5DC88050BB621EE5B39B1F1456DEDDB32AA7D08F`）与 `lib/context/index.js`（`260,466` 字节，SHA-256 `4BCEFC2D51106EDB486936E4CF5E7037FEFA02D47F5FCBC582FB87A255CDD2B6`），文件头均为 `dsh-cot-cn-constraint v0.100.1`。
+- **升级范围**：根插件版本升至 `1.4.3`，嵌入包元数据为 `0.100.1`；`engines.dsh`、根运行时依赖、官方提示词数据代与浏览器扩展入口逻辑均未改变。
+
+### 验证
+- `npm run check`、`git diff --check` 通过，Node 测试 **64 / 64** 通过；升级测试覆盖上游 0.100.1 新历史/服务/Fleet/计费实现、上游产物版本、本地定制保留与无冲突残留。
+- Bun 实际重建并同步产物成功；在隔离 profile 中安装本地打包的 `1.4.3` 并完成真实浏览器与宿主路由冒烟，具体环境与范围见 GitHub Release 说明。
+
 ## 1.4.2 — 2026-12-25
 
 将内置上下文洞察模块从 `dsh-context@0.99.1` 升级至上游正式版 **`dsh-context@0.100.0`**（Apache-2.0，bowenliang123），保留本插件的统一入口、提示词注入、语言统计与 DSH 0.4.0-alpha.1 整合适配。

@@ -153,7 +153,7 @@ test('插件安装显示元数据：中文 locale 标题为「模型思维链中
   const pkg = readJson(path.join(ROOT, 'package.json'))
   assert.equal(pkg.name, 'dsh-cot-cn-constraint', '正式包身份应与仓库、bundle 行和发布包一致')
   assert.equal(pkg.private, false)
-  assert.equal(pkg.version, '1.4.2')
+  assert.equal(pkg.version, '1.4.3')
   for (const runtimeDep of ['@deepseek-ai/dsh-session', '@deepseek-ai/schemastery', 'zod']) {
     assert.ok(typeof pkg.dependencies?.[runtimeDep] === 'string', `发布包须直接声明运行时依赖 ${runtimeDep}`)
   }
