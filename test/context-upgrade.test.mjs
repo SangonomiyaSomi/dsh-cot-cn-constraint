@@ -1,4 +1,4 @@
-// v1.4.3：嵌入的 dsh-context 升级到 0.100.1，同时验证上游的 alpha.1 修复与本地整合标记都保留。
+// v1.4.3 起嵌入的 dsh-context 为 0.100.1（v1.4.4 继续沿用），同时验证上游的 alpha.1 修复与本地整合标记都保留。
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import fs from 'node:fs'
@@ -21,7 +21,7 @@ test('嵌入的 dsh-context 源码、包元数据与构建工具均升级至 0.1
   for (const versioned of ['@tailwindcss/node', '@tailwindcss/oxide']) assert.equal(embeddedPkg.devDependencies[versioned], '4.3.5')
   assert.ok(fs.existsSync(path.join(EMBEDDED, 'scripts', 'build.ts')))
   assert.ok(!fs.existsSync(path.join(EMBEDDED, 'tsdown.config.ts')), '上游 0.100.0 已用 Bun 构建替换 tsdown')
-  assert.equal(rootPkg.version, '1.4.3')
+  assert.equal(rootPkg.version, '1.4.4')
   assert.ok(rootPkg.dependencies['@deepseek-ai/dsh-session'])
 })
 

@@ -67,16 +67,17 @@ test('alpha.1 每个官方条目都绑定实际原版与完整译文哈希，无
   assert.equal(sha256(fs.readFileSync(path.join(RELEASE, 'runtime', 'injected.json'))), sha256(fs.readFileSync(path.join(DATA, 'runtime', 'injected.json'))))
 })
 
-test('新增进展汇报与 PTC SDK 提示已有中文正文，主机与依赖声明覆盖 alpha.1', () => {
+test('新增进展汇报与 PTC SDK 提示已有中文正文，主机与依赖声明覆盖 alpha.1 与 rc.1', () => {
   const progress = fs.readFileSync(path.join(RELEASE, 'files', 'asar', ...byPath('/dsh-progress-updates/lib/index.js').path.split('/')), 'utf8')
   const sdk = fs.readFileSync(path.join(RELEASE, 'files', 'asar', ...byPath('/dsh-tool-registry-ptc/lib/types/ts-types.js').path.split('/')), 'utf8')
   assert.match(progress, /[\u4e00-\u9fff]/u)
   assert.match(sdk, /[\u4e00-\u9fff]/u)
   const pkg = JSON.parse(fs.readFileSync(path.join(ROOT, 'package.json'), 'utf8'))
-  assert.equal(pkg.version, '1.4.3')
-  assert.equal(pkg.engines.dsh, '>=0.3.0-rc.1 <=0.4.0-alpha.1')
-  assert.equal(pkg.dependencies['@deepseek-ai/dsh-session'], '0.4.0-alpha.1')
+  assert.equal(pkg.version, '1.4.4')
+  assert.equal(pkg.engines.dsh, '>=0.3.0-rc.1 <=0.4.0-rc.1')
+  assert.equal(pkg.dependencies['@deepseek-ai/dsh-session'], '0.4.0-rc.1')
   assert.equal(pkg.dsh.compatibility.dshReleases['0.4.0-alpha.1+'], 'compatible')
+  assert.equal(pkg.dsh.compatibility.dshReleases['0.4.0-rc.1+'], 'compatible')
   const client = fs.readFileSync(path.join(ROOT, 'lib', 'client.js'), 'utf8')
   // 0.100.1 起由上游 watchRemoteChild 同时查询冒号与点号服务键，并监听 internal/service；不再硬编码单个键。
   assert.ok(client.includes('internal/service'))
