@@ -1,5 +1,37 @@
 # Changelog
 
+## 1.4.5 — 2026-12-29
+
+将内置上下文洞察模块升级至 **`dsh-context@0.101.2`**，并将「提示词注入」模块的全部设置（包括总开关）改为**默认全部关闭**，提醒用户按需开启。
+
+### 为什么把提示词注入的默认设置全部关闭
+- **影响思维链观感**：原来的推荐设置（总开关开启、固定强段 + 每次请求的中性便签 + 尾部守卫 + 滚动纠正）可能导致模型的思维链经常以类似“继续以简体中文思考”的提示语开头，反复出现的提醒句式占据推理开头，影响观感。
+- **影响代码任务表现**：原来的推荐设置可能使模型在执行代码工作时造成性能下降，并可能加速思维链崩坏（推理更容易失稳、漂移）。代码、路径、标识符和英文工具结果本就较多，持续追加的中文提醒可能干扰技术推理。
+- 因此 v1.4.5 默认不注入任何固定强段、尾部临时便签或语言纠正，避免在用户没有明确选择的情况下改变模型输入。这些能力仍然保留：请在「思维链管理 → 提示词注入」阅读说明后按需逐项开启，不确定时建议保持关闭。
+- 默认值只影响新设置或未保存的字段；旧版曾写入 `ui-settings.json` 的显式值不会被强制重置。如希望立即全部关闭，可点击面板中的「恢复默认（全部关闭）」（该按钮会一次性还原六项设置）。
+
+### 提示词注入：全部设置默认关闭
+- **默认值统一**：服务端热设置 `lib/experimental-settings.mjs`、注入引擎 `lib/prompt-injection.mjs` 的兜底与客户端初始状态统一为 `promptInjection: 'off'`、`trailingReminder: 'off'`、`trailingNeutral: 'off'`、`correctionBudget: '0'`、`tailGuard: 'off'`、`adaptiveBudget: 'off'`；`DEFAULT_MAX_PER_TURN` 改为 `0`。
+- **引擎行为**：`applyPromptInjection` 在无配置时不再激活固定强段、不再追加尾部消息、不再触发纠正；仅当 `promptInjection: 'on'`（或旧调用方显式 `enabled: true` 且未设置 `promptInjection`）时启用。尾部守卫与滚动预算也只在各自显式设为 `on` 时生效。另修复了函数式热配置下 `trailingReminder` 判断读取旧对象的问题，现在关闭尾部提醒会真正原样透传。
+- **界面提醒与恢复**：「提示词注入」标签页在头部下方新增醒目的「默认全部关闭，请按需开启」提示；原「恢复推荐设置」改为「恢复默认（全部关闭）」，一键把六项设置还原为关闭／0；移除选项中的“推荐”标注，更新机制、成本与副作用说明，不再宣称默认开启。三层机制与所有可调项保留，方便按项启用。
+
+### 内置 dsh-context 升级至 0.101.2（Apache-2.0，bowenliang123）
+- **上游 0.101.0：DSH `0.4.0-rc.1` 基线**：`dsh-context@0.101.0` 将 `0.4.0-rc.1`（Cordis 4.3.0）设为固定的 `0.4` 稳定基线，移除 alpha 标签；引擎与 peer 范围改为 `>=0.2.0-rc.2 || >=0.2.1-rc.2 || >=0.2.2-rc.1 || >=0.3.0-rc.5 || >=0.4.0-rc.1`，并固定 Cordis／schemastery 的稳定版本范围；在五个固定 RC（`0.2.0-rc.2`、`0.2.1-rc.2`、`0.2.2-rc.1`、`0.3.0-rc.5`、`0.4.0-rc.1`）上验证折叠、历史、压缩与客户端接缝。
+- **上游 0.101.0：界面与统计**：会话面板上下文卡的增量条与时间线步骤 DNA 增量条按时间拆分为 0.5px 细分的连续色块；增量悬停提示保留输入类别代表并补充注入内容细节；上下文条依据宿主有效压缩策略推导自动压缩阈值与预留区（新增 `src/host/reservePolicy.ts`）；系统提示块脚注显示估算 Token 数；代码块 banner 不再遮挡提示词工具栏；`/context` 选择时先消耗令牌并防护多余 Enter；编队通道打开主上下文标签；工作区文件预览改用绝对地址。
+- **上游 0.101.0：稳定性与冷回填**：取消路由 action／错误响应体，修复 Electron 渲染进程共享内存与文件描述符泄漏导致的白块与冻结；冷回填折叠阈值降到 8k 事件并移入 worker，完成后等待 overview 缓存落盘，且首次启动即从插件自有缓存重载折叠；对极端数值与原型链键做防护；移除旧缓存 sweep 与旧注册表测试替身；`scripts/build.ts` 的 watch 日志带时间戳、颜色与产物体积。
+- **上游 0.101.1**：时间线 Delta 详情保留请求实际 Prompt／输出 Token、缓存命中、输出速度与活跃时长；跨 Agent 协作与编队时间线联动悬停；系统提示块斑马纹；分类百分比改用主标签色；统一“输出速度／Output Speed”术语。
+- **上游 0.101.2**：Token Stats 环形图未归属分段与图例改用已定义的 `--color-slate-400` 主题色，修复圆弧未描边与图例点透明；新增回归测试。
+- **合并与构建**：以官方 `v0.101.2`（提交 `f784e60ecfc0676f5843f1aa9b3c0a9d3a25366e`）的 `src/` 为新底座，保留本地 4 个新增文件与 9 个上游未变文件的本地定制；对 3 个双方均改动的界面文件（`contextPanel.tsx`、`fleetView.tsx`、`overviewPanel.tsx`）做语义合并并保留「仪表板」标题、本地设置弹层与上游令牌环修复；8 个语言包叠加本地键，`shared/types.ts` 叠加本地设置类型与新上游类型；同步上游新版 `scripts/build.ts`、`scripts/localRecoms.ts` 及新增 `scripts/watchLog.mjs`／`watchLog.d.mts`、`package.json` 的引擎与 peer 声明、`pnpm-workspace.yaml`。嵌入包 `name` 保持 `dsh-cot-cn-constraint`、`version` 升至 `0.101.2`；由嵌入的 Bun 1.5.0 重新生成并同步 `lib/client.js` 与 `lib/context/index.js`（文件头均为 `dsh-cot-cn-constraint v0.101.2`）。
+- **根声明**：根 `package.json` 版本升至 `1.4.5`，描述同步提示词注入默认关闭；宿主声明范围仍为 `>=0.3.0-rc.1 <=0.4.0-rc.1`，`@deepseek-ai/dsh-session` 仍为 `0.4.0-rc.1`。上游 0.101.x 明确验证的稳定基线为上述五个 RC；本次在 `0.4.0-rc.1` 上实测，alpha.1 与旧 rc.1–rc.4 沿用历史验证，不宣称已在 rc.1 上重测它们。
+
+### 验证
+- **隔离环境**：按版本槽规则使用 `D:\DeepSeek Harness\VENV\0.4.0`（DSH 完整构建 `0.4.0-rc.1`）。`ensure-isolated-env.ps1 -Version 0.4.0-rc.1` 返回 `Action=reused`；`invoke-isolated-dsh.ps1 -Version 0.4.0-rc.1 --version` 输出 `0.4.0-rc.1`。为不触碰该槽位其他任务的 `web` profile 与状态，本次在槽位内独立目录 `verify-dsh-cot-cn-constraint-v145` 下建立全新的隔离 `DSH_HOME`／`DSH_PROFILE_DIR`／`USERPROFILE`／`HOME`／`APPDATA`／`LOCALAPPDATA`／`TEMP`，复用槽位运行时与 pnpm 目录；在全新 `web` profile 无版本豁免安装本地 `dsh-cot-cn-constraint-1.4.5.tgz`，安装后为 `dsh-cot-cn-constraint@1.4.5` 与 `@deepseek-ai/dsh-session@0.4.0-rc.1`。
+- **测试**：隔离槽位的 Node.js **v24.22.3** 下 `npm run check` 通过、`npm test` **76 / 76** 通过；系统 Node.js **v26.12.1** 回归 **76 / 76** 通过；`git diff --check` 通过。新增 v1.4.5 测试覆盖服务端/客户端默认值全关、界面提醒与恢复按钮、文档原因说明；提示词注入测试覆盖默认透传、仅开总开关只启用固定强段、按需开启后生效、旧调用方显式 `enabled: true` 兼容与热配置读取；既有 rc.1 数据代、官方选装、翻译与统计测试保持。
+- **构建产物**：`lib/client.js` **1,670,416 字节**，SHA-256 `4c34897e0153210ee5bfd9ca4acf1193afc97aec43f9c8e81b7d03b7cd93b6c6`；`lib/context/index.js` **264,804 字节**，SHA-256 `ca47e84c09abec047a115d687be8085efbd9cf7638f50d7f330b782c9e338e07`；两者文件头均为 `dsh-cot-cn-constraint v0.101.2`，与 `experimental/dsh-context/lib` 同步一致；扫描 322 个内嵌源/脚本文本无三方合并标记，8 个语言包 JSON 可解析，构建产物无冲突标记。
+- **隔离加载与 API**：在版本槽内以 `web --no-open --port 3911` 启动（仅 `127.0.0.1`，测试后已停止并确认端口无监听）后：首页 HTTP 200；`GET /api/dsh-cot-cn-constraint/status` 返回 `ok=true`、`runtimeVersion=0.4.0-rc.1`；`dataset` 指向隔离 profile 的 `data/releases/0.4.0-rc.1`，`resources` 位于 `VENV\0.4.0\resources`，`profile`／`stateDir`／`backupRoot` 均在本次隔离目录内。官方核心 92 项分类计数为初始系统提示词 17、动态上下文 27、工具信息 36、技能说明 12，全部为 `source`、`changed=0`、`missing=0`；官方选装 6 项因全新隔离 profile 未安装对应官方包显示缺失（`official.counts.missing=6`），清单合计 98 项官方 + 5 项第三方静态模板。全新 profile 的 `GET /settings` 返回 `contextTab=show, languageStatsTab=show`，提示词注入六项为 `promptInjection=off, trailingReminder=off, trailingNeutral=off, correctionBudget=0, tailGuard=off, adaptiveBudget=off`。再通过 `POST /settings` 将六项全部按需开启后读回正确，随后逐项恢复新默认值读回全部关闭，验证了热设置启用与恢复路径；隔离状态文件只写入隔离 `dsh-user` 的 `.dsh/dsh-cot-cn-constraint`，真实 `~/.dsh` 未被本次隔离实例写入。
+- **真实无头 Edge 浏览器冒烟**：用独立临时用户目录与 CDP 真实鼠标事件打开隔离实例，点击首页提示后进入「思维链管理 → 提示词注入」：面板顶部显示「默认全部关闭，请按需开启」提示；状态徽标为「○ 注入已关闭」「固定层 停用」「尾部便签 关闭」「尾部守卫 关闭」，当前选项显示关闭／off 值；「恢复默认（全部关闭）」按钮存在且在全新默认状态下为禁用；全程控制台错误 **0**。
+- **未在隔离环境覆盖**：未运行真实模型会话，未实测模型思维链开头观感或代码任务性能变化（默认关闭仅是停止插件主动注入）；未调用 `/apply` 改写隔离安装的 `app.asar` 并重启；未在本轮重测 alpha.1 与旧 rc 的安装／运行；这些需要实机验证。
+
 ## 1.4.4 — 2026-12-27
 
 适配 **DSH 0.4.0-rc.1**：新增独立冻结的官方提示词数据代，更新宿主声明与运行时依赖，并按 rc.1 发布说明与升级指南逐项核对变更面。

@@ -1,6 +1,5 @@
 {
   "tab.context": "上下文",
-  "tab.dashboard": "仪表板",
   "tab.fleet": "编队",
   "sidebar.guideDescription": "查看上下文的构成、统计、演变。",
   "shortcut.open": "打开上下文",
@@ -127,8 +126,6 @@
   "settings.group.entry": "入口与可见性",
   "settings.group.view": "视图默认值",
   "settings.group.prompt": "系统提示词",
-  "settings.contextTab": "上下文标签页",
-  "settings.languageStatsTab": "语言统计标签页",
   "placement.tab": "标签页",
   "placement.sidebar": "侧边栏",
   "placement.all": "全部",
@@ -212,7 +209,7 @@
   "detail.actual": "实际 {n}",
   "detail.output": "输出 {n}",
   "detail.cache": "缓存 {n}%",
-  "detail.tps": "吞吐率 {n} tok/s",
+  "detail.tps": "输出速度 {n} tok/s",
   "detail.tpsTip": "输出 tokens ÷ 生成时长（首 token 到消息落库），与内置轨迹同口径；超过 1,000 tok/s 的突发不显示。",
   "detail.durationTip": "步骤开始到结束，扣除等待你决策或回答的时间。",
   "brief.turn": "用户",
@@ -701,12 +698,6 @@
   "browser.diff.deleted": "删除",
   "browser.diff.added": "新增",
   "browser.diff.unchanged": "未变更",
-  "browser.change.added": "新增",
-  "browser.change.updated": "更新",
-  "browser.change.cleared": "清空",
-  "browser.change.reordered": "重排",
-  "browser.change.removed": "退役",
-  "browser.change.unchanged": "未变",
   "browser.systemCurrent": "当前生效",
   "browser.systemVersionsNote": "本次请求包含 {n} 个系统提示词版本：最新版生效，旧版保留用于前缀缓存。",
   "browser.noContent": "完整内容不在当前加载的消息窗口内（在聊天页加载更早历史后可查看）",
@@ -940,5 +931,8 @@
   "ov.time.now": "刚刚",
   "ov.time.m": "{n} 分钟前",
   "ov.time.h": "{n} 小时前",
-  "ov.time.d": "{n} 天前"
+  "ov.time.d": "{n} 天前",
+  "tab.dashboard": "仪表板",
+  "settings.contextTab": "上下文标签页",
+  "settings.languageStatsTab": "语言统计标签页"
 }

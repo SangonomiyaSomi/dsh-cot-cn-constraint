@@ -163,7 +163,7 @@ function prefsOf(value: unknown): Prefs {
     ...(onOff(v.promptInjection) !== undefined ? { promptInjection: onOff(v.promptInjection) } : {}),
     ...(v.trailingReminder === 'stream' || v.trailingReminder === 'off' ? { trailingReminder: v.trailingReminder } : {}),
     ...(v.trailingNeutral === 'short' || v.trailingNeutral === 'full' || v.trailingNeutral === 'off' ? { trailingNeutral: v.trailingNeutral } : {}),
-    ...(v.correctionBudget !== undefined && v.correctionBudget !== null && v.correctionBudget !== '' && Number.isFinite(Number(v.correctionBudget)) ? { correctionBudget: normalizeCorrectionBudget(v.correctionBudget, 3) } : {}),
+    ...(v.correctionBudget !== undefined && v.correctionBudget !== null && v.correctionBudget !== '' && Number.isFinite(Number(v.correctionBudget)) ? { correctionBudget: normalizeCorrectionBudget(v.correctionBudget, 0) } : {}),
     ...(onOff(v.tailGuard) !== undefined ? { tailGuard: onOff(v.tailGuard) } : {}),
     ...(onOff(v.adaptiveBudget) !== undefined ? { adaptiveBudget: onOff(v.adaptiveBudget) } : {}),
   }
@@ -190,12 +190,13 @@ export function createContextSettings(): ContextSettings {
     balanceSource: 'account',
     promptPrefix: '',
     promptSuffix: '',
-    promptInjection: 'on',
-    trailingReminder: 'stream',
-    trailingNeutral: 'short',
-    correctionBudget: '3',
-    tailGuard: 'on',
-    adaptiveBudget: 'on',
+    // 提示词注入的全部设置（含总开关）默认关闭，须由用户按需开启。
+    promptInjection: 'off',
+    trailingReminder: 'off',
+    trailingNeutral: 'off',
+    correctionBudget: '0',
+    tailGuard: 'off',
+    adaptiveBudget: 'off',
     writable: false,
   }
   let scope: SettingsScopeLike | undefined

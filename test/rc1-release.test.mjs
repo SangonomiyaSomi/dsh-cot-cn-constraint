@@ -248,15 +248,15 @@ test('时间线可自定义的「任务编写提示词」与「所有层级报�
 
 test('宿主声明与依赖覆盖 rc.1，并继续保留旧范围；dsh-context 未声明任何已被 rc.1 移除的表面', () => {
   const pkg = readJson(path.join(ROOT, 'package.json'))
-  assert.equal(pkg.version, '1.4.4')
+  assert.equal(pkg.version, '1.4.5')
   assert.equal(pkg.engines.dsh, '>=0.3.0-rc.1 <=0.4.0-rc.1')
   assert.equal(pkg.engines.node, '>=22')
   assert.equal(pkg.dependencies['@deepseek-ai/dsh-session'], '0.4.0-rc.1')
   assert.equal(pkg.dsh.compatibility.dshReleases['0.4.0-alpha.1+'], 'compatible')
   assert.equal(pkg.dsh.compatibility.dshReleases['0.4.0-rc.1+'], 'compatible')
-  // 嵌入的 dsh-context 0.100.1 继续使用 rc.1 仍提供的系统提示/历史/关联服务表面。
+  // 嵌入的 dsh-context 0.101.2 以 rc.1 为稳定基线，继续使用 rc.1 仍提供的系统提示/历史/关联服务表面。
   const embeddedPkg = readJson(path.join(ROOT, 'experimental', 'dsh-context', 'package.json'))
-  assert.equal(embeddedPkg.version, '0.100.1')
+  assert.equal(embeddedPkg.version, '0.101.2')
   const host = fs.readFileSync(path.join(ROOT, 'lib', 'host.js'), 'utf8')
   assert.ok(host.includes("'systemPrompt'") && host.includes('ctx.inject([\'systemPrompt\']'))
   const dataset = fs.readFileSync(path.join(ROOT, 'lib', 'dataset.mjs'), 'utf8')

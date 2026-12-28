@@ -23,6 +23,8 @@ const CSS = `
 .pi-cardtitle{margin:0;font-size:14.5px;font-weight:650}
 .pi-small{font-size:11.5px;color:var(--dsw-alias-label-tertiary)}
 .pi-note{font-size:12px;color:var(--dsw-alias-label-secondary);margin:4px 0 8px;line-height:1.65}
+.pi-callout{border:1px solid color-mix(in srgb,#c98a18 36%,transparent);border-radius:10px;background:color-mix(in srgb,#c98a18 8%,transparent);padding:10px 14px;font-size:12.5px;line-height:1.7;color:var(--dsw-alias-label-secondary)}
+.pi-callout strong{color:var(--dsw-alias-label-primary);font-weight:650}
 .pi-btn{border:1px solid var(--dsw-alias-border-l1);border-radius:8px;padding:4px 11px;background:transparent;color:inherit;cursor:pointer;font:inherit;font-size:12px}
 .pi-btn:hover:enabled{background:var(--dsw-alias-interactive-bg-hover)}
 .pi-btn:disabled{opacity:.45;cursor:default}
@@ -62,24 +64,24 @@ function InjectionSettings(props: { settings: ContextSettings; state: SettingsSt
     setNote('')
     settings.set(field, value)
   }
+  const defaults: ReadonlyArray<readonly [SettingsField, string | number]> = [
+    ['promptInjection', 'off'], ['trailingReminder', 'off'], ['trailingNeutral', 'off'],
+    ['correctionBudget', '0'], ['tailGuard', 'off'], ['adaptiveBudget', 'off'],
+  ]
   const reset = (): void => {
     if (disabled) return
-    const defaults: ReadonlyArray<readonly [SettingsField, string | number]> = [
-      ['promptInjection', 'on'], ['trailingReminder', 'stream'], ['trailingNeutral', 'short'],
-      ['correctionBudget', '3'], ['tailGuard', 'on'], ['adaptiveBudget', 'on'],
-    ]
     for (const [field, value] of defaults) {
-      const current = state[field as keyof SettingsState]
-      if (current !== value) settings.set(field, value)
+      const current = String(state[field as keyof SettingsState])
+      if (current !== String(value)) settings.set(field, value)
     }
-    setNote('已恢复推荐设置')
+    setNote('已恢复默认设置：全部关闭')
   }
-  const dirty = state.promptInjection !== 'on' || state.trailingReminder !== 'stream' || state.trailingNeutral !== 'short' || state.correctionBudget !== '3' || state.tailGuard !== 'on' || state.adaptiveBudget !== 'on'
+  const dirty = defaults.some(([field, value]) => String(state[field as keyof SettingsState]) !== String(value))
   return (
     <>
       <div className="pi-cardhead">
         <h3 className="pi-cardtitle">注入控制</h3>
-        <button type="button" className="pi-btn" disabled={disabled || !dirty} onClick={reset}>恢复推荐设置</button>
+        <button type="button" className="pi-btn" disabled={disabled || !dirty} onClick={reset}>恢复默认（全部关闭）</button>
       </div>
       <p className="pi-note">以下都是 DSH 热偏好：改动即时生效并写回当前 profile，不需要重启，也不修改既有会话日志。{statusLabel(state)}{note !== '' ? ` · ${note}` : ''}</p>
       <PrefRow label="提示词注入" desc="总开关。关闭后三层面板全部停用，模型请求原样透传；不会影响提示词管理、自动翻译或上下文洞察。" value={state.promptInjection} disabled={disabled}
@@ -87,12 +89,12 @@ function InjectionSettings(props: { settings: ContextSettings; state: SettingsSt
       <PrefRow label="尾部临时提醒" desc="通过 llm/stream 仅在本次请求克隆的 messages 末尾追加；不写入原请求、不落盘、不进 UI、不增长历史。off 只保留固定强段。" value={state.trailingReminder} disabled={disabled || state.promptInjection === 'off'}
         options={[{ id: 'stream', label: 'stream — 启用尾部提醒' }, { id: 'off', label: 'off — 只保留固定强段' }]} onPick={id => { put('trailingReminder', id) }} />
       <PrefRow label="中性便签模式" desc="每个主循环请求的尾部基础提醒；触发纠正时会在同一条临时便签里再接一段强化版【语言纠正】。" value={state.trailingNeutral} disabled={disabled || state.promptInjection === 'off' || state.trailingReminder === 'off'}
-        options={[{ id: 'short', label: 'short — 压缩版（推荐）' }, { id: 'full', label: 'full — 完整版' }, { id: 'off', label: 'off — 不加中性便签' }]} onPick={id => { put('trailingNeutral', id) }} />
+        options={[{ id: 'short', label: 'short — 压缩版' }, { id: 'full', label: 'full — 完整版' }, { id: 'off', label: 'off — 不加中性便签' }]} onPick={id => { put('trailingNeutral', id) }} />
       <div className="lc-settings-group-title" style={{ marginTop: '18px' }}>检测与纠正节奏 <span className="pi-small" style={{ fontWeight: 400 }}>按长程分析改进</span></div>
       <PrefRow label="尾部守卫" desc="开启时同时运行原生整块检测与末 60 个语言信号检测；只有整块判中文、而末 60 信号汉字占比已低于 0.30 时追加升级。关闭后退回上游 detector v2，仅看整块平均分。" value={state.tailGuard} disabled={disabled || state.promptInjection === 'off'}
-        options={[{ id: 'on', label: '开启 — 整块 + 尾部守卫（推荐）' }, { id: 'off', label: '关闭 — 仅上游整块检测' }]} onPick={id => { put('tailGuard', id) }} />
+        options={[{ id: 'on', label: '开启 — 整块 + 尾部守卫' }, { id: 'off', label: '关闭 — 仅上游整块检测' }]} onPick={id => { put('tailGuard', id) }} />
       <PrefRow label="长任务滚动预算" desc={`开启时，纠正预算表示最近 24 个有 reasoning 的步骤内最多追加几次纠正（对应上游 maxPerTurn 语义的改进）；更早的额度随步骤滚出窗口而恢复，不再在整个 turn 永久耗尽。关闭则保留上游 1.2.0 的每 turn 硬上限（用于对照）。`} value={state.adaptiveBudget} disabled={disabled || state.promptInjection === 'off'}
-        options={[{ id: 'on', label: '开启 — 24 步滚动额度（推荐）' }, { id: 'off', label: '关闭 — 旧版每 turn 硬上限' }]} onPick={id => { put('adaptiveBudget', id) }} />
+        options={[{ id: 'on', label: '开启 — 24 步滚动额度' }, { id: 'off', label: '关闭 — 旧版每 turn 硬上限' }]} onPick={id => { put('adaptiveBudget', id) }} />
       <PrefRow label="滚动纠正预算" desc={state.adaptiveBudget === 'on' ? `当前：最多 ${state.correctionBudget} 次 / 最近 24 步；设为 0 可禁用纠正、只保留固定段与中性便签。` : `当前：旧版语义，整个 turn 最多 ${state.correctionBudget} 次；连续英文隔步，新 turn 重置。`} value={state.correctionBudget} disabled={disabled || state.promptInjection === 'off'} options={[]} onPick={() => {}}
         trailing={<span className="pi-num"><input type="number" min={0} max={50} step={1} value={state.correctionBudget} disabled={disabled || state.promptInjection === 'off'} aria-label="滚动纠正预算" onChange={event => { const raw = Number(event.target.value); if (Number.isFinite(raw)) put('correctionBudget', String(Math.max(0, Math.min(50, Math.round(raw))))) }} /><span className="pi-unit">次</span></span>} />
       <div className="pi-kpis">
@@ -132,6 +134,9 @@ export function makePromptInjectionView(_kit: ViewKit, settings: ContextSettings
               <span className={`pi-pill ${tailOn ? 'pi-pill-on' : 'pi-pill-off'}`}>尾部便签 {tailOn ? (state.trailingNeutral === 'off' ? '仅纠正' : state.trailingNeutral) : '关闭'}</span>
               <span className={`pi-pill ${state.tailGuard === 'on' && on ? 'pi-pill-on' : 'pi-pill-off'}`}>尾部守卫 {state.tailGuard === 'on' && on ? '开启' : '关闭'}</span>
             </div>
+          </div>
+          <div className="pi-callout" role="note">
+            <strong>默认全部关闭，请按需开启。</strong>「提示词注入」的全部设置（包括总开关）默认均为关闭，不会自动改动模型请求。请阅读下方说明，仅在确实需要时逐项开启；不确定时建议保持关闭。
           </div>
           <div className="pi-grid">
             <div className="pi-stack">
@@ -177,7 +182,7 @@ export function makePromptInjectionView(_kit: ViewKit, settings: ContextSettings
               <section className="pi-card" aria-label="相对上游的改进">
                 <h3 className="pi-cardtitle">相较 dsh-zh-yayan@1.2.0 的实验改进</h3>
                 <ul className="pi-list">
-                  <li><span className="pi-good">长任务</span><strong>滚动预算：</strong>预算为 <code>correctionBudget</code>（概念上替代上游的 <code>maxPerTurn</code> 硬计数），默认 3；默认含义改为<strong>最近 24 个有效步骤内最多 3 次</strong>，旧额度会滑出窗口，持续长 turn 可再次获得纠正，不再是全 turn 只能用完三次。关闭「长任务滚动预算」可复现上游硬上限。</li>
+                  <li><span className="pi-good">长任务</span><strong>滚动预算：</strong>预算为 <code>correctionBudget</code>（概念上替代上游的 <code>maxPerTurn</code> 硬计数），默认 0 表示不纠正；开启纠正并启用「长任务滚动预算」时，含义为<strong>最近 24 个有效步骤内最多 N 次</strong>，旧额度会滑出窗口，持续长 turn 可再次获得纠正，不再是全 turn 只能用完三次。关闭「长任务滚动预算」则按上游每 turn 硬上限执行。</li>
                   <li><span className="pi-good">检测</span><strong>尾部守卫：</strong>在原生整块平均分之外增加末 60 语言信号的独立判断，原生仍判中文时也会触发 <code>tailDrift</code>。可单独关闭对照旧 detector。</li>
                   <li><span className="pi-good">文案</span><strong>纠正目标更完整：</strong>保留「从第一个字起」但新增要求把整段技术规划、方案比较、步骤与检查项都续写为中文；明确检测到的是英文或中文起笔后英文收尾，不再只笼统说上一步用了英文。</li>
                   <li><span className="pi-good">整合</span><strong>可热调且不污染历史：</strong>总开关与检测/预算策略都在此标签页调整，沿用 DSH volatile 配置；临时便签仍不进 session、不触发 runtime-context 快照。上游固定文本、尾部便签与防重入 <code>Symbol.for(&quot;dsh.zh-yayan.injectSkip&quot;)</code> 保留。</li>
@@ -186,9 +191,9 @@ export function makePromptInjectionView(_kit: ViewKit, settings: ContextSettings
               <section className="pi-card" aria-label="成本与局限">
                 <h3 className="pi-cardtitle">成本、观测口径与局限</h3>
                 <ul className="pi-list">
-                  <li><strong>提示词成本：</strong>固定强段每个请求都发送（上游估算约 93 tokens）；尾部 short 约 17 tokens/请求、full 约 46 tokens/请求（上游估算）。纠正只在触发时计入，强化版比上游 56 字更长，实际 tokens 依分词器而定。临时便签不进入历史，因此不会逐步累积。</li>
+                  <li><strong>提示词成本：</strong>默认全部关闭时不会产生上述提示词成本。开启后固定强段每个请求都会发送（上游估算约 93 tokens）；尾部 short 约 17 tokens/请求、full 约 46 tokens/请求（上游估算）。纠正只在触发时计入，强化版比上游 56 字更长，实际 tokens 依分词器而定。临时便签不进入历史，因此不会逐步累积。</li>
                   <li><strong>“有效”不等于最终答复语言：</strong>应比较原生判英块占比、尾部漂移漏报量、纠正后的恢复时长与复发率，以及是否减少技术推理的英文接管；最终回答中文可能只是翻译回中文，不能单独作为推理保持中文的证据。</li>
-                  <li><strong>副作用：</strong>尾部提醒是临时的，重放/恢复请求时不含这些 tokens；检测是概率启发式，代码、专有名词和引文可能影响分数；强化提醒可能仍只带来短时复位。此实验版默认开启新策略，建议以 <code>tailGuard</code>、<code>adaptiveBudget</code>、<code>trailingNeutral</code> 做对照。</li>
+                  <li><strong>副作用：</strong>尾部提醒是临时的，重放/恢复请求时不含这些 tokens；检测是概率启发式，代码、专有名词和引文可能影响分数；强化提醒可能仍只带来短时复位。「提示词注入」的全部设置（含总开关）默认关闭，请按需逐项开启，并可用 <code>tailGuard</code>、<code>adaptiveBudget</code>、<code>trailingNeutral</code> 做对照。</li>
                   <li><strong>隐私：</strong>仅内存保留最近一次匿名分数与每会话计数，不输出或落盘思维链正文、会话标题或工具结果。没有启用上游开发者用的 <code>traceFile</code>。</li>
                 </ul>
                 <div className="pi-credit">致谢：提示词注入的理念、原始三层设计与 1.2.0 版实现来自 <strong>ArthurZhu1992 / dsh-zh-yayan</strong>（MIT，© 2026 ArthurZhu1992）。本实验版在原实现基础上融合、重构并试验性改进；上游仍是独立可安装插件。详细版本、许可与致谢见仓库 README.md 与 THIRD-PARTY-NOTICES.md。</div>

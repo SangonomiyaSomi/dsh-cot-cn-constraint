@@ -1,4 +1,4 @@
-// v1.4.3 起嵌入的 dsh-context 为 0.100.1（v1.4.4 继续沿用），同时验证上游的 alpha.1 修复与本地整合标记都保留。
+// v1.4.5 起嵌入的 dsh-context 升级至 0.101.2（含 0.101.0 的 DSH 0.4.0-rc.1 基线与 0.101.1/0.101.2 修复），同时验证本地整合标记保留。
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import fs from 'node:fs'
@@ -11,17 +11,23 @@ const read = (...parts) => fs.readFileSync(path.join(...parts), 'utf8')
 const embeddedPkg = JSON.parse(read(EMBEDDED, 'package.json'))
 const rootPkg = JSON.parse(read(ROOT, 'package.json'))
 
-test('嵌入的 dsh-context 源码、包元数据与构建工具均升级至 0.100.1', () => {
+test('嵌入的 dsh-context 源码、包元数据与构建工具均升级至 0.101.2', () => {
   assert.equal(embeddedPkg.name, 'dsh-cot-cn-constraint')
-  assert.equal(embeddedPkg.version, '0.100.1')
+  assert.equal(embeddedPkg.version, '0.101.2')
   assert.equal(embeddedPkg.author, 'bowenliang123')
   assert.equal(embeddedPkg.license, 'Apache-2.0')
   assert.equal(embeddedPkg.scripts.build, 'bun scripts/build.ts')
   assert.equal(embeddedPkg.dependencies.zod, '^4.6.6')
+  assert.ok(embeddedPkg.engines.dsh.includes('>=0.4.0-rc.1'))
+  assert.ok(embeddedPkg.peerDependencies['@deepseek-ai/dsh-session'].includes('>=0.4.0-rc.1'))
+  assert.ok(!embeddedPkg.engines.dsh.includes('alpha'), '上游 0.101.x 已从引擎声明中移除 alpha 标签')
+  assert.ok(embeddedPkg.peerDependencies['@deepseek-ai/cordis'].includes('^4.0.4'))
   for (const versioned of ['@tailwindcss/node', '@tailwindcss/oxide']) assert.equal(embeddedPkg.devDependencies[versioned], '4.3.5')
   assert.ok(fs.existsSync(path.join(EMBEDDED, 'scripts', 'build.ts')))
+  assert.ok(fs.existsSync(path.join(EMBEDDED, 'scripts', 'watchLog.mjs')))
+  assert.ok(read(EMBEDDED, 'scripts', 'build.ts').includes("from './watchLog.mjs'"))
   assert.ok(!fs.existsSync(path.join(EMBEDDED, 'tsdown.config.ts')), '上游 0.100.0 已用 Bun 构建替换 tsdown')
-  assert.equal(rootPkg.version, '1.4.4')
+  assert.equal(rootPkg.version, '1.4.5')
   assert.ok(rootPkg.dependencies['@deepseek-ai/dsh-session'])
 })
 
@@ -50,9 +56,19 @@ test('上游 0.100.0 与 0.100.1 的语义改动已纳入源码：技能详情�
   assert.ok(read(EMBEDDED, 'src', 'host', 'fleetSeries.ts').includes('sessionPersistence'), 'Fleet 路由应按读取解析 sessionPersistence')
   assert.ok(read(EMBEDDED, 'src', 'host', 'pricing.ts').includes('typeof'), '计费估算应检查非字符串块字段')
   assert.ok(read(EMBEDDED, 'src', 'client', 'components', 'recomCardView.tsx').includes('export function RecomCardView'))
+  // 0.101.0–0.101.2：DSH 0.4.0-rc.1 基线、压缩预留策略、按步骤拆分色块与令牌环颜色修复等上游新实现。
+  assert.ok(fs.existsSync(path.join(EMBEDDED, 'src', 'host', 'reservePolicy.ts')), '缺少上游 0.101.0 的压缩预留策略')
+  assert.ok(!fs.existsSync(path.join(EMBEDDED, 'src', 'host', 'sweep.ts')), '上游 0.101.0 已移除旧缓存 sweep')
+  const reserve = read(EMBEDDED, 'src', 'host', 'reservePolicy.ts')
+  assert.ok(reserve.includes('createReserveSource') && reserve.includes('CompactReservePolicy'))
+  const types = read(EMBEDDED, 'src', 'shared', 'types.ts')
+  assert.ok(types.includes('CompactReservePolicy') && types.includes('PanelBlock'), '上游 0.101.x 新类型应保留')
+  const overview = read(EMBEDDED, 'src', 'client', 'components', 'overviewPanel.tsx')
+  assert.ok(overview.includes("'var(--color-slate-400)'"), '0.101.2 的令牌环未归属分段颜色修复应保留')
+  assert.ok(overview.includes('makeContextSettingsDialog'), '本地设置弹层应叠加在 0.101.2 概览面板上')
 })
 
-test('本地整合定制在 0.100.1 合并后保留：三主标签、语言统计、设置弹层与提示词注入', () => {
+test('本地整合定制在 0.101.2 合并后保留：三主标签、语言统计、设置弹层与提示词注入', () => {
   for (const rel of [
     'src/client/cotPromptManager.ts',
     'src/client/components/charStatsView.tsx',
@@ -75,18 +91,18 @@ test('本地整合定制在 0.100.1 合并后保留：三主标签、语言统�
   assert.ok(contextView.includes("const hasFamilyView = settings.fleetTab() === 'show'"), '保留本地编队标签独立显示逻辑')
 })
 
-test('同步到发布物的客户端与上下文宿主来自 0.100.1 构建并保留本地标记', () => {
+test('同步到发布物的客户端与上下文宿主来自 0.101.2 构建并保留本地标记', () => {
   const client = read(ROOT, 'lib', 'client.js')
   const host = read(ROOT, 'lib', 'context', 'index.js')
-  assert.match(client, /dsh-cot-cn-constraint v0\.100\.1/)
-  assert.match(host, /dsh-cot-cn-constraint v0\.100\.1/)
+  assert.match(client, /dsh-cot-cn-constraint v0\.101\.2/)
+  assert.match(host, /dsh-cot-cn-constraint v0\.101\.2/)
   for (const marker of ['生成文本语言统计', '提示词注入', '统一管理提示词中文化', '上下文洞察']) assert.ok(client.includes(marker), '客户端缺少本地定制标记: ' + marker)
   assert.ok(client.includes('internal/service'))
   assert.ok(client.includes('remote:${') && client.includes('remote.${'))
   assert.ok(client.includes('fleet-series'), '客户端应包含上游 Fleet 批处理能力')
   assert.ok(host.includes('fleet-series'), '宿主应包含上游 Fleet 批处理路由')
   assert.ok(!client.includes('<<<<<<<') && !host.includes('<<<<<<<'), '构建产物不得包含冲突标记')
-  assert.ok(!fs.existsSync(path.join(ROOT, 'lib', 'context', 'index.d.ts')), '0.100.x 上游不再发布旧版 index.d.ts')
+  assert.ok(!fs.existsSync(path.join(ROOT, 'lib', 'context', 'index.d.ts')), '0.10x 上游不再发布旧版 index.d.ts')
 })
 
 test('嵌入源码和构建脚本中没有残留的三方合并标记', () => {

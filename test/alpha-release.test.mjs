@@ -73,7 +73,7 @@ test('新增进展汇报与 PTC SDK 提示已有中文正文，主机与依赖�
   assert.match(progress, /[\u4e00-\u9fff]/u)
   assert.match(sdk, /[\u4e00-\u9fff]/u)
   const pkg = JSON.parse(fs.readFileSync(path.join(ROOT, 'package.json'), 'utf8'))
-  assert.equal(pkg.version, '1.4.4')
+  assert.equal(pkg.version, '1.4.5')
   assert.equal(pkg.engines.dsh, '>=0.3.0-rc.1 <=0.4.0-rc.1')
   assert.equal(pkg.dependencies['@deepseek-ai/dsh-session'], '0.4.0-rc.1')
   assert.equal(pkg.dsh.compatibility.dshReleases['0.4.0-alpha.1+'], 'compatible')

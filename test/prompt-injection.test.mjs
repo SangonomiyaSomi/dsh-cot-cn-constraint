@@ -9,10 +9,11 @@ import {
 const zh = '我们需要继续仔细检查技术方案并核对每一步的实际结果，保持完整的中文规划。'.repeat(4)
 const en = 'We need to inspect the current implementation carefully and plan the next concrete changes before running any verification command. '.repeat(3)
 const eventOf = (text) => ({ type: 'assistant/message', data: { message: { content: [{ type: 'reasoning', text }] } } })
+const ENABLED = { promptInjection: 'on', trailingReminder: 'stream', trailingNeutral: 'short', correctionBudget: '3', tailGuard: 'on', adaptiveBudget: 'on' }
 
 test('保留 yayan 1.2.0 的固定强段、尾部便签及整块 detector v2 语义', () => {
   assert.equal(ZH_THRESHOLD, 0.30)
-  assert.equal(DEFAULT_MAX_PER_TURN, 3)
+  assert.equal(DEFAULT_MAX_PER_TURN, 0, '纠正预算默认 0：全部注入设置默认关闭')
   assert.ok(STRONG_TEXT.includes('reasoning 全程用简体中文') && STRONG_TEXT.includes('发现自己在用英文，立即改回中文'))
   assert.equal(TRAILING_TEXT_SHORT, '【思考语言】reasoning 全程用简体中文思考。')
   assert.ok(TRAILING_TEXT.length > TRAILING_TEXT_SHORT.length)
@@ -126,7 +127,7 @@ function harness(config = {}) {
 }
 
 test('llm/stream 注入：固定层文本随总开关变化，尾部临时 user 消息不修改原请求且可防重入', async () => {
-  const h = harness({})
+  const h = harness(ENABLED)
   assert.equal(h.sections.length, 1)
   assert.equal(h.sections[0].name, 'zh-yayan:strong')
   assert.equal(h.sections[0].text(), STRONG_TEXT)
@@ -149,7 +150,7 @@ test('llm/stream 注入：固定层文本随总开关变化，尾部临时 user 
 })
 
 test('按需纠正、隔步、尾部漂移与热配置读取；关闭总开关或 stream 仅透传', () => {
-  let cfg = { promptInjection: { get: () => 'on' }, trailingNeutral: { get: () => 'short' }, maxPerTurn: { get: () => 3 } }
+  let cfg = { promptInjection: { get: () => 'on' }, trailingReminder: { get: () => 'stream' }, trailingNeutral: { get: () => 'short' }, tailGuard: { get: () => 'on' }, maxPerTurn: { get: () => 3 } }
   const h = harness(cfg)
   h.emit('session/event', { id: 's2' }, eventOf(en))
   const options = { sessionId: 's2', messages: [] }
@@ -176,7 +177,7 @@ test('按需纠正、隔步、尾部漂移与热配置读取；关闭总开关�
 test('llm.stream 抛错时回退 next，且不误扣纠正额度', () => {
   let calls = 0
   const trackerRef = []
-  const h = harness({})
+  const h = harness(ENABLED)
   h.ctx.llm.stream = () => { calls++; throw new Error('boom') }
   h.emit('session/event', { id: 's3' }, eventOf(en))
   const fallback = { pass: true }
@@ -188,7 +189,7 @@ test('llm.stream 抛错时回退 next，且不误扣纠正额度', () => {
 })
 
 test('合并运行时从可热更新的设置函数读取滚动预算：0 禁止纠正，改大即时生效', () => {
-  let current = { promptInjection: 'on', trailingNeutral: 'short', correctionBudget: '0' }
+  let current = { promptInjection: 'on', trailingReminder: 'stream', trailingNeutral: 'short', correctionBudget: '0' }
   const h = harness(() => current)
   h.emit('session/event', { id: 'hot' }, eventOf(en))
   const options = { sessionId: 'hot', messages: [] }
@@ -200,4 +201,27 @@ test('合并运行时从可热更新的设置函数读取滚动预算：0 禁止
   current = { ...current, trailingNeutral: 'off', tailGuard: 'off', promptInjection: 'off' }
   assert.equal(h.sections[0].text(), '')
   assert.deepEqual(h.stream(options), { passThrough: true })
+})
+
+test('默认全部关闭：未配置时不注入强段或尾部消息，按需逐项开启后才生效', () => {
+  const off = harness({})
+  assert.equal(off.sections[0].text(), '')
+  off.emit('session/event', { id: 'off' }, eventOf(en))
+  const options = { sessionId: 'off', messages: [{ role: 'user', content: '任务' }] }
+  assert.deepEqual(off.stream(options), { passThrough: true }, '默认关闭时原样透传')
+  assert.equal(off.calls.length, 0, '默认关闭时不调用底层流、不追加任何消息')
+
+  const masterOnly = harness({ promptInjection: 'on' })
+  assert.equal(masterOnly.sections[0].text(), STRONG_TEXT, '只开启总开关时仅固定强段生效')
+  masterOnly.emit('session/event', { id: 'master' }, eventOf(en))
+  assert.deepEqual(masterOnly.stream({ sessionId: 'master', messages: [] }), { passThrough: true }, '尾部提醒未开启时仍原样透传')
+
+  const optedIn = harness({ promptInjection: 'on', trailingReminder: 'stream', trailingNeutral: 'short' })
+  optedIn.emit('session/event', { id: 'optin' }, eventOf(en))
+  optedIn.stream({ sessionId: 'optin', messages: [] })
+  assert.equal(optedIn.calls.length, 1)
+  assert.equal(optedIn.calls[0].messages.at(-1).content[0].text, TRAILING_TEXT_SHORT, '仅显式开启的设置生效；纠正预算仍默认 0')
+
+  const legacyFlag = harness({ enabled: true })
+  assert.equal(legacyFlag.sections[0].text(), STRONG_TEXT, '旧调用方显式 enabled:true 且未设置 promptInjection 时仍可启用固定层')
 })
