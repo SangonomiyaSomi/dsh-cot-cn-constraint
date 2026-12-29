@@ -2,7 +2,7 @@
 
 ## 1.4.6 — 2026-12-29
 
-提示词管理改为「先暂存多项修改，再点一次应用并重启或取消」的批量交互；第三方插件说明不再提供静态精翻与分插件开关，统一由「自动检测并翻译」接管；删除全部 alpha 冻结数据与相关声明，仅保留非 alpha 数据。内置上下文洞察保持 `dsh-context@0.101.2`，提示词注入全部设置（含总开关）默认关闭并提醒按需开启保持不变。
+提示词管理改为「先暂存多项修改，再点一次应用并重启或取消」的批量交互；第三方插件说明不再提供静态精翻与分插件开关，统一由「自动检测并翻译」接管；删除全部 alpha 测试版冻结数据与相关声明，仅保留 rc 正式版数据。内置上下文洞察保持 `dsh-context@0.101.2`，提示词注入全部设置（含总开关）默认关闭并提醒按需开启保持不变。
 
 ### 提示词管理：自动翻译统一接管第三方说明，移除旧开关
 - **移除「第三方插件说明中文化」总开关**：提示词管理页不再渲染这个总开关，也不再为 `dsh-pet`、`billion-context`、`dsh-win-pwsh7` 等旧硬编码第三方插件显示任何单独开关或静态条目。活动 `manifest.json` / `catalog.json` 不再包含第三方静态模板：根数据清单为 99 项（93 核心 + 6 官方选装），`0.4.0-rc.1` 冻结清单为 98 项（92 核心 + 6 官方选装）；两者的 `groups` 都只保留 `official`。
@@ -16,9 +16,11 @@
 - **原子预检**：批量计划中若有重复项、清单外条目、非官方条目、缺失或已变化文件、非布尔 `autoTranslate`，整批拒绝且不产生备份或部分写入；仅切换自动翻译时只保存设置（开启）或还原自动译文（关闭），不触碰 `app.asar`。
 - **实现**：`experimental/dsh-context/src/client/cotPromptManager.ts` 新增草稿状态、`buildDraftChanges`、`applyDraft`、`cancelDraft`、`applyAutoOnly`、暂存式开关、只读「自动管理」标签、暂存操作栏与批量确认遮罩，移除旧第三方总开关与逐项立即重启；`lib/host.js` 新增 `handleBatchApply` 并让 `/apply` 接受 `{ changes: [{ location, path, target }], autoTranslate? }`；`lib/apply.mjs` 新增 `--mode batch --plan-file` 与 `applyBatch`，`lib/apply.ps1` 传递批处理计划；备份元数据使用 `target: 'mixed'`。旧的 `/auto` 与整组开关接口继续兼容。重建并同步 `lib/client.js`（1,675,273 字节，SHA-256 `bedb346e26b50a28ae89501f2352045a4289d5074558a708b6ae79c198d214bc`）与 `lib/context/index.js`（264,804 字节，SHA-256 `93f70e9ab59aceedba0e8ebfac5af6a7712df633516da26ff1c91cd69e1250e6`），文件头均为 `dsh-cot-cn-constraint v0.101.2`。
 
-### 数据代与宿主声明：移除全部 alpha
+### 数据代与宿主声明：移除全部 alpha 测试版数据
+
+DSH 带 `rc` 编号的版本即正式版，`alpha` 是测试版；v1.4.6 移除的全部是 alpha 测试版数据，保留的冻结数据均为 rc 正式版数据。
 - 删除 `data/releases/0.4.0-alpha.1/`、`tools/build-alpha-release.mjs` 与 `test/alpha-release.test.mjs`；`lib/dataset.mjs` 不再引用或映射任何 alpha 版本，只承认 `data/releases/0.4.0-rc.1/` 冻结数据代，其余版本回退旧 rc 根数据。`tools/build-rc1-release.mjs` 改为只校验并重建 rc.1 的 98 项官方条目，不再依赖 alpha 数据。
-- `package.json` 版本升至 `1.4.6`；`engines.dsh` 更新为 `>=0.3.0-rc.1 <0.4.0-0 || 0.4.0-rc.1`，明确排除全部 `0.4.0-alpha.*` 与其他预发布版本，只接受 `0.4.0-rc.1`（以及旧 `0.3.0-rc.1`～`0.3.0` 发行线）；`dsh.compatibility.dshReleases` 移除 `0.4.0-alpha.1+`，保留 `0.4.0-rc.1+` 与旧 rc 条目。`@deepseek-ai/dsh-session` 保持 `0.4.0-rc.1`。
+- `package.json` 版本升至 `1.4.6`；`engines.dsh` 更新为 `>=0.3.0-rc.1 <0.4.0-0 || 0.4.0-rc.1`，明确排除全部 `0.4.0-alpha.*` 测试版与其他未冻结版本，只接受已冻结的 rc 正式版 `0.4.0-rc.1`（以及旧 `0.3.0-rc.1`～`0.3.0` 发行线）；`dsh.compatibility.dshReleases` 移除 `0.4.0-alpha.1+`，保留 `0.4.0-rc.1+` 与旧 rc 条目。`@deepseek-ai/dsh-session` 保持 `0.4.0-rc.1`。
 - 内置 `dsh-context` 保持 `0.101.2`（Apache-2.0，bowenliang123）；提示词注入六项默认关闭（含总开关）与按需开启提醒保持不变。
 
 ### 文档与测试
