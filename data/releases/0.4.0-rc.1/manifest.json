@@ -1,13 +1,10 @@
 {
   "formatVersion": 2,
   "builtFor": "0.4.0-rc.1",
-  "generatedAt": "2026-12-27T00:56:43.723Z",
+  "generatedAt": "2026-12-29T12:44:17.669Z",
   "groups": {
     "official": {
       "label": "官方提示词"
-    },
-    "third-party": {
-      "label": "第三方插件"
     }
   },
   "files": [
@@ -823,8 +820,8 @@
     },
     {
       "location": "asar",
-      "group": "official",
       "path": "dsh/node_modules/@deepseek-ai/dsh-progress-updates/lib/index.js",
+      "group": "official",
       "category": "initial-system",
       "label": "进展汇报提示（官方）",
       "sourceSha256": "aaa135843011d44c5031742a2f92303188d3f772dbfe83ca5431f2cfb9071c9c",
@@ -832,59 +829,12 @@
     },
     {
       "location": "asar",
-      "group": "official",
       "path": "dsh/node_modules/@deepseek-ai/dsh-tool-registry-ptc/lib/types/ts-types.js",
+      "group": "official",
       "category": "tool-info",
       "label": "PTC SDK 工具说明（官方）",
       "sourceSha256": "e98748b5df42c503e13d68add078faf303ff6ba24cc1c4f6c71ccbe8a0277854",
       "sha256": "4e3c8aaf0f25677d6431054828a7ec5494f340e79bf78778abc6d364746c0201"
-    },
-    {
-      "location": "profile",
-      "path": "node_modules/billion-context/dist/chunks/bili-GMQIBOHH.js",
-      "group": "third-party",
-      "category": "dynamic-context",
-      "label": "billion-context 提示词（第三方）",
-      "sourceSha256": "8e3f75600cc231e03bd40b83a3d28f39974f400f75d7c6c1a6ab3248e93ea028",
-      "sha256": "45430ec4b25d454142574e6d00d718d40a3eb0d5ca54a80b34fa96b6c54aa6ae",
-      "previousSha256": "f11c90d5f72917c85378df90ccd764c10c84d9552b7f24d4d5fb2c2724ab7e96"
-    },
-    {
-      "location": "profile",
-      "path": "node_modules/billion-context/dist/chunks/bili-KKNVCWT4.js",
-      "group": "third-party",
-      "category": "dynamic-context",
-      "label": "billion-context 提示词（第三方）",
-      "sourceSha256": "dc185ae0db77487587b36664ae37951ac5fea07d1938dc6cd9bde55e6ce12740",
-      "sha256": "7347a44e05d23baccc05dc86e582862014831f1afb9be06ebd4758fdd3a5c748"
-    },
-    {
-      "location": "profile",
-      "path": "node_modules/dsh-pet/lib/node-BUxc_9IN.js",
-      "group": "third-party",
-      "category": "dynamic-context",
-      "label": "dsh-pet 工具说明（第三方）",
-      "sourceSha256": "caeb0424da4fd1f0517afddf5bf4080f270ac3c4235b6ad15085481f2ea9933b",
-      "sha256": "e92c6ca8c14441c4d2c412de224aa87bbacf372d76f354fa942a549af5497263"
-    },
-    {
-      "location": "profile",
-      "path": "node_modules/dsh-pet/lib/node-BxVPbfYS.js",
-      "group": "third-party",
-      "category": "dynamic-context",
-      "label": "dsh-pet 工具说明（第三方）",
-      "sourceSha256": "027f6f7b41c403c7259ad2776219ff34a88e57aa36ee6e2774fa1243ab06a531",
-      "sha256": "073e2d0c119630bd625b9827847efb88fd58791ddf3bd07bb24c9f2f1aba5139"
-    },
-    {
-      "location": "profile",
-      "path": "node_modules/dsh-win-pwsh7/index.js",
-      "group": "third-party",
-      "category": "plugin-info",
-      "label": "dsh-win-pwsh7 插件工具说明（第三方）",
-      "sourceSha256": "e4e6fd1213e55c1cdb4c916983670c0183f194a61cd987af56f39fe6a388f5eb",
-      "sha256": "0cec8868d8d7efbd93d264685f3061bce7ae3d2cacd790bffd060cc581c78bc6",
-      "previousSha256": "eed389cc3f01c95c115ae7c58a0a6b5328c8b145536279cbc0b95804863e2cd4"
     },
     {
       "location": "profile",

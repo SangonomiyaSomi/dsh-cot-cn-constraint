@@ -255,6 +255,8 @@ $applyScript = [string]$handoff.applyScript
 $applyArgs = @($applyScript)
 if ($operation -eq 'set-one') {
   $applyArgs += @('--mode', 'set-one', '--target', $target, '--location', $fileLocation, '--path', $filePath, '--json')
+} elseif ($operation -eq 'batch') {
+  $applyArgs += @('--mode', 'batch', '--plan-file', $HandoffPath, '--json')
 } elseif ($operation -eq 'auto-apply') {
   $applyArgs += @('--mode', 'auto-apply', '--json')
 } elseif ($operation -eq 'auto-restore') {

@@ -1,11 +1,11 @@
-// DSH 0.4.0-rc.1 冻结数据代：与旧 rc 根数据、alpha.1 数据代隔离；原件/译文哈希、分类覆盖、rc.1 变更文案与代际路由。
+// DSH 0.4.0-rc.1 冻结数据代：与旧 rc 根数据隔离；原件/译文哈希、分类覆盖、rc.1 变更文案与代际路由；alpha.1 数据代已移除。
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import fs from 'node:fs'
 import path from 'node:path'
 import crypto from 'node:crypto'
 import { fileURLToPath } from 'node:url'
-import { ALPHA1_RUNTIME, RC1_RUNTIME, RC1_RELEASE, RELEASE_DATASETS, detectRuntimeVersion, resolveDataset, resolveResources } from '../lib/dataset.mjs'
+import { RC1_RUNTIME, RC1_RELEASE, RELEASE_DATASETS, detectRuntimeVersion, resolveDataset, resolveResources } from '../lib/dataset.mjs'
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..')
 const DATA = path.join(ROOT, 'data')
@@ -14,12 +14,10 @@ const PREVIOUS = path.join(DATA, 'releases', '0.4.0-alpha.1')
 const sha256 = (buf) => crypto.createHash('sha256').update(buf).digest('hex')
 const readJson = (file) => JSON.parse(fs.readFileSync(file, 'utf8'))
 const manifest = readJson(path.join(RELEASE, 'manifest.json'))
-const oldManifest = readJson(path.join(PREVIOUS, 'manifest.json'))
 const catalog = readJson(path.join(RELEASE, 'catalog.json'))
 const official = manifest.files.filter((f) => f.group === 'official')
 const optionalOfficial = official.filter((f) => f.category === 'subagent-connectors')
 const coreOfficial = official.filter((f) => f.category !== 'subagent-connectors')
-const oldByPath = new Map(oldManifest.files.map((f) => [f.path, f]))
 const byPath = (suffix) => official.find((f) => f.path.endsWith(suffix))
 const zhOf = (suffix) => {
   const f = byPath(suffix)
@@ -27,39 +25,40 @@ const zhOf = (suffix) => {
   return fs.readFileSync(path.join(RELEASE, 'files', 'asar', ...f.path.split('/')), 'utf8')
 }
 
-test('rc.1 使用独立数据代，alpha.1 与旧 rc 根清单保持原样，未知版本不回退到冻结代', () => {
-  assert.equal(ALPHA1_RUNTIME, '0.4.0-alpha.1')
+test('rc.1 使用独立冻结数据代，alpha.1 已移除，旧 rc 根清单保留且未知版本不回退到冻结代', () => {
   assert.equal(RC1_RUNTIME, '0.4.0-rc.1')
   assert.equal(RC1_RELEASE, '0.4.0-rc.1')
-  assert.deepEqual(RELEASE_DATASETS, { '0.4.0-alpha.1': '0.4.0-alpha.1', '0.4.0-rc.1': '0.4.0-rc.1' })
+  assert.deepEqual(RELEASE_DATASETS, { '0.4.0-rc.1': '0.4.0-rc.1' })
+  assert.equal(fs.existsSync(PREVIOUS), false, 'alpha.1 冻结数据代必须已删除')
   assert.equal(manifest.formatVersion, 2)
   assert.equal(manifest.builtFor, '0.4.0-rc.1')
   assert.equal(coreOfficial.length, 92, '核心官方提示保持 92 项')
   assert.equal(optionalOfficial.length, 6, '官方选装分类恢复 6 项')
   assert.equal(official.length, 98)
-  assert.equal(manifest.files.length, 103, 'rc.1 全量清单 = 92 核心 + 6 官方选装 + 5 第三方静态模板')
-  assert.equal(manifest.files.filter((f) => f.group === 'third-party').length, 5)
+  assert.equal(manifest.files.length, 98, 'rc.1 全量清单 = 92 核心 + 6 官方选装（不再含第三方静态模板）')
+  assert.equal(manifest.files.filter((f) => f.group === 'third-party').length, 0)
+  assert.deepEqual(Object.keys(manifest.groups), ['official'])
+  assert.deepEqual(catalog.groups.map((g) => g.id), ['official'])
   assert.equal(resolveDataset(DATA, '0.4.0-rc.1'), RELEASE)
-  assert.equal(resolveDataset(DATA, '0.4.0-alpha.1'), PREVIOUS)
+  assert.equal(resolveDataset(DATA, '0.4.0-alpha.1'), DATA, '已移除的 alpha.1 不应再路由到任何冻结目录')
   assert.equal(resolveDataset(DATA, '0.3.0-rc.5'), DATA)
   assert.equal(resolveDataset(DATA, '0.4.0-rc.2'), DATA, '未验证的后续预发布版不得套用 rc.1 译文')
   assert.equal(resolveDataset(DATA, '0.4.0'), DATA)
   assert.equal(resolveDataset(DATA, null), DATA)
   assert.equal(resolveDataset(DATA, '__proto__'), DATA)
-  assert.equal(oldManifest.builtFor, '0.4.0-alpha.1')
-  assert.equal(oldManifest.files.length, 97, 'alpha.1 冻结清单不得被 rc.1 改动')
   const legacy = readJson(path.join(DATA, 'manifest.json'))
   assert.equal(legacy.builtFor, '0.3.0-rc.5')
-  assert.equal(legacy.files.length, 104)
+  assert.equal(legacy.files.length, 99)
+  assert.equal(legacy.files.filter((f) => f.group === 'third-party').length, 0)
   assert.equal(typeof resolveResources, 'function')
   assert.equal(typeof detectRuntimeVersion, 'function')
 })
 
-test('rc.1 核心官方清单与 alpha.1 同构，并恢复带独立开关标记的官方选装分类', () => {
+test('rc.1 核心官方清单分类稳定，并保留带独立开关标记的官方选装分类', () => {
   const counts = {}
   for (const f of official) counts[f.category] = (counts[f.category] || 0) + 1
   assert.deepEqual(counts, { 'initial-system': 17, 'dynamic-context': 27, 'tool-info': 36, 'skill-guide': 12, 'subagent-connectors': 6 })
-  assert.deepEqual(coreOfficial.map((f) => f.path).sort(), oldManifest.files.filter((f) => f.group === 'official').map((f) => f.path).sort())
+  assert.equal(new Set(coreOfficial.map((f) => f.path)).size, 92)
   assert.ok(optionalOfficial.every((f) => f.location === 'profile'), '官方选装分类应全部是 profile 位置')
   assert.deepEqual(optionalOfficial.map((f) => f.label), [
     '子智能体工具（官方 profile）', 'Linear 连接器（官方）', 'Notion 连接器（官方）',
@@ -78,41 +77,25 @@ test('rc.1 核心官方清单与 alpha.1 同构，并恢复带独立开关标记
   }
 })
 
-test('rc.1 每个核心官方条目绑定实际 rc.1 原件与译文哈希：73 项复用、19 项随变更重建', () => {
-  let sameSource = 0
-  let sameZh = 0
-  let rebuilt = 0
-  for (const f of coreOfficial) {
-    assert.equal(f.location, 'asar')
+test('rc.1 每个官方条目绑定冻结原件与译文哈希；第三方插件说明不再作为静态条目存在', () => {
+  for (const f of coreOfficial) assert.equal(f.location, 'asar')
+  for (const f of manifest.files) {
+    assert.ok(f.group === 'official')
     assert.match(f.sourceSha256, /^[0-9a-f]{64}$/)
     assert.match(f.sha256, /^[0-9a-f]{64}$/)
-    const source = fs.readFileSync(path.join(RELEASE, 'source', 'asar', ...f.path.split('/')))
-    const zh = fs.readFileSync(path.join(RELEASE, 'files', 'asar', ...f.path.split('/')))
+    const source = fs.readFileSync(path.join(RELEASE, 'source', f.location, ...f.path.split('/')))
+    const zh = fs.readFileSync(path.join(RELEASE, 'files', f.location, ...f.path.split('/')))
     assert.equal(sha256(source), f.sourceSha256, 'rc.1 原件哈希: ' + f.path)
     assert.equal(sha256(zh), f.sha256, 'rc.1 译文哈希: ' + f.path)
     assert.notEqual(f.sha256, f.sourceSha256, '译文不得等于英文原版: ' + f.path)
     const text = zh.toString('utf8')
     assert.ok(!/\uFFFD/u.test(text), '译文含损坏字符: ' + f.path)
     assert.ok(!/^(?:<<<<<<<|=======|>>>>>>>|\|\|\|\|\|\|\|)/mu.test(text), '译文残留三方合并标记: ' + f.path)
-    const old = oldByPath.get(f.path)
-    assert.ok(old, 'rc.1 核心条目不应超出 alpha.1 已验证范围: ' + f.path)
-    if (f.sourceSha256 === old.sourceSha256) {
-      sameSource++
-      assert.equal(f.sha256, old.sha256, '原件未变的条目应直接复用 alpha.1 译文: ' + f.path)
-      sameZh++
-    } else {
-      rebuilt++
-      assert.notEqual(f.sha256, old.sha256, '原件变更的条目必须重建译文: ' + f.path)
-    }
   }
-  assert.equal(sameSource, 73, 'rc.1 与 alpha.1 相比应有 73 项原件未变')
-  assert.equal(sameZh, 73)
-  assert.equal(rebuilt, 19, 'rc.1 应有 19 项变更条目重建译文')
-  for (const f of manifest.files.filter((x) => x.group === 'third-party')) {
-    assert.deepEqual(f, oldByPath.get(f.path), '第三方静态条目应沿用 alpha.1 冻结数据')
-    assert.equal(sha256(fs.readFileSync(path.join(RELEASE, 'files', f.location, ...f.path.split('/')))), f.sha256)
+  assert.equal(manifest.files.filter((x) => x.group === 'third-party').length, 0)
+  for (const plugin of ['billion-context', 'dsh-pet', 'dsh-win-pwsh7']) {
+    assert.equal(fs.existsSync(path.join(RELEASE, 'files', 'profile', 'node_modules', plugin)), false, '第三方静态译文文件应已移除: ' + plugin)
   }
-  assert.equal(sha256(fs.readFileSync(path.join(RELEASE, 'runtime', 'injected.json'))), sha256(fs.readFileSync(path.join(PREVIOUS, 'runtime', 'injected.json'))))
 })
 
 test('rc.1 官方选装分类已恢复：profile 位置、同版本官方包原件、中文译文与独立开关标记', () => {
@@ -236,7 +219,7 @@ test('rc.1 变更的配置、技能与代码均以新版原件为骨架，旧译
 
 test('时间线可自定义的「任务编写提示词」与「所有层级报告要求」保留英文默认值，不纳入内置翻译', () => {
   const timeline = zhOf('/dsh-timeline/lib/index.js')
-  // rc.1 与 alpha.1 的 dsh-timeline 字节一致；两项默认文案可在时间线设置中自定义，内置译文刻意保留原文。
+  // 两项默认文案可在时间线设置中自定义，内置译文刻意保留原文。
   assert.ok(timeline.includes('"taskPrompt": "Use short, outcome-based titles. Break deliverables into checkable child actions.'))
   assert.ok(timeline.includes('"summaryPrompt": "Focus on what changed and why it matters to the user\'s goal.'))
   assert.ok(timeline.includes('taskPrompt: Schema.string().max(PROMPT_LIMIT).role("textarea")'))
@@ -246,13 +229,13 @@ test('时间线可自定义的「任务编写提示词」与「所有层级报�
   assert.ok(timeline.includes('在进行实质性的多步工作之前，复用目标的任务树，或使用 timeline_tree 启动一个任务树。'))
 })
 
-test('宿主声明与依赖覆盖 rc.1，并继续保留旧范围；dsh-context 未声明任何已被 rc.1 移除的表面', () => {
+test('宿主声明与依赖覆盖 rc.1，明确排除 alpha.1，并继续保留旧 rc 范围；dsh-context 未声明任何已被 rc.1 移除的表面', () => {
   const pkg = readJson(path.join(ROOT, 'package.json'))
-  assert.equal(pkg.version, '1.4.5')
-  assert.equal(pkg.engines.dsh, '>=0.3.0-rc.1 <=0.4.0-rc.1')
+  assert.equal(pkg.version, '1.4.6')
+  assert.equal(pkg.engines.dsh, '>=0.3.0-rc.1 <0.4.0-0 || 0.4.0-rc.1')
   assert.equal(pkg.engines.node, '>=22')
   assert.equal(pkg.dependencies['@deepseek-ai/dsh-session'], '0.4.0-rc.1')
-  assert.equal(pkg.dsh.compatibility.dshReleases['0.4.0-alpha.1+'], 'compatible')
+  assert.equal(pkg.dsh.compatibility.dshReleases['0.4.0-alpha.1+'], undefined)
   assert.equal(pkg.dsh.compatibility.dshReleases['0.4.0-rc.1+'], 'compatible')
   // 嵌入的 dsh-context 0.101.2 以 rc.1 为稳定基线，继续使用 rc.1 仍提供的系统提示/历史/关联服务表面。
   const embeddedPkg = readJson(path.join(ROOT, 'experimental', 'dsh-context', 'package.json'))

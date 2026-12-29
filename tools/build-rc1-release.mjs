@@ -1,9 +1,8 @@
-// 生成已冻结的 DSH 0.4.0-rc.1 提示词数据代（data/releases/0.4.0-rc.1）。
-// 旧 rc.1–rc.5 的包根 data/ 与 0.4.0-alpha.1 数据代保持不变。
-// 核心官方提示词原件取自官方 0.4.0-rc.1 安装程序的 app.asar，译文由 alpha.1 译文三方合并并补译变更文案得到；
-// 官方选装「子智能体工具与连接器」为 profile 中的官方插件，原件取自 npm 上同版本的 @deepseek-ai/*@0.4.0-rc.1 官方包，
-// 译文由旧 rc 译文与 rc.1 原件三方合并得到（飞书技能说明原件未变，直接复用译文；子智能体工具复用 rc.1 核心译文）。
-// 此脚本只校验原件/译文并生成 manifest.json 与 catalog.json，不联网、不改安装。
+// 校验并重建已冻结的 DSH 0.4.0-rc.1 提示词数据代（data/releases/0.4.0-rc.1）。
+// 当前 manifest.json 中的官方条目作为冻结描述清单（官方核心提示词 + 官方选装「子智能体工具与连接器」）；
+// 本脚本只核对冻结原件/译文与哈希并重建 manifest.json 与 catalog.json，不联网、不改安装。
+// 0.4.0-alpha.1 冻结数据代已移除；旧 rc.1–rc.5 继续使用包根 data/。
+// 第三方插件说明不再提供静态精翻或独立开关，统一由运行时“自动检测并翻译”接管。
 // 用法：node tools/build-rc1-release.mjs
 import fs from 'node:fs'
 import path from 'node:path'
@@ -13,23 +12,23 @@ import { fileURLToPath } from 'node:url'
 const HERE = path.dirname(fileURLToPath(import.meta.url))
 const ROOT = path.resolve(HERE, '..')
 const DATA = path.join(ROOT, 'data')
-const RELEASES = path.join(DATA, 'releases')
-const PREVIOUS = path.join(RELEASES, '0.4.0-alpha.1')
-const RELEASE = path.join(RELEASES, '0.4.0-rc.1')
+const RELEASE = path.join(DATA, 'releases', '0.4.0-rc.1')
 const SOURCE = path.join(RELEASE, 'source')
 const FILES = path.join(RELEASE, 'files')
+const MANIFEST = path.join(RELEASE, 'manifest.json')
+const CATALOG = path.join(RELEASE, 'catalog.json')
 const RUNTIME = '0.4.0-rc.1'
 const sha256 = (buf) => crypto.createHash('sha256').update(buf).digest('hex')
 const exists = (p) => fs.existsSync(p)
-// 官方选装分类沿用旧根数据已有的 6 个条目与顺序。rc.1 中 dsh-tool-subagent 已内置为核心，但官方仍发布同版本包，
-// 保留该选装条目与旧行为一致（仅当 profile 实际安装了对应官方包时才会生效）。
+const readJson = (p) => JSON.parse(fs.readFileSync(p, 'utf8'))
+const writeJson = (p, v) => fs.writeFileSync(p, JSON.stringify(v, null, 2) + '\n', 'utf8')
 const OPTIONAL_OFFICIAL = [
-  { path: 'node_modules/@deepseek-ai/dsh-tool-subagent/lib/index.js', label: '子智能体工具（官方 profile）' },
-  { path: 'node_modules/@deepseek-ai/dsh-linear/lib/index.js', label: 'Linear 连接器（官方）' },
-  { path: 'node_modules/@deepseek-ai/dsh-notion/lib/index.js', label: 'Notion 连接器（官方）' },
-  { path: 'node_modules/@deepseek-ai/dsh-tencent-docs/lib/index.js', label: '腾讯文档连接器（官方）' },
-  { path: 'node_modules/@deepseek-ai/dsh-feishu/lib/index.js', label: '飞书连接器（官方）' },
-  { path: 'node_modules/@deepseek-ai/dsh-feishu/skills/feishu/SKILL.md', label: '飞书连接器技能说明（官方）' },
+  'node_modules/@deepseek-ai/dsh-tool-subagent/lib/index.js',
+  'node_modules/@deepseek-ai/dsh-linear/lib/index.js',
+  'node_modules/@deepseek-ai/dsh-notion/lib/index.js',
+  'node_modules/@deepseek-ai/dsh-tencent-docs/lib/index.js',
+  'node_modules/@deepseek-ai/dsh-feishu/lib/index.js',
+  'node_modules/@deepseek-ai/dsh-feishu/skills/feishu/SKILL.md',
 ]
 
 function makeLineSegments(aStr, bStr) {
@@ -58,89 +57,69 @@ function makeLineSegments(aStr, bStr) {
 }
 
 function main() {
-  if (!exists(path.join(PREVIOUS, 'manifest.json'))) throw new Error('缺少 0.4.0-alpha.1 冻结清单')
+  if (!exists(MANIFEST)) throw new Error('缺少 rc.1 冻结描述清单 manifest.json')
   if (!exists(SOURCE) || !exists(FILES)) throw new Error('缺少 rc.1 冻结原件/译文')
-  const previous = JSON.parse(fs.readFileSync(path.join(PREVIOUS, 'manifest.json'), 'utf8'))
-  const previousCatalog = JSON.parse(fs.readFileSync(path.join(PREVIOUS, 'catalog.json'), 'utf8'))
-  const previousOfficialGroup = previousCatalog.groups.find((g) => g.id === 'official')
-  const previousThirdPartyGroup = previousCatalog.groups.find((g) => g.id === 'third-party')
-  if (!previousOfficialGroup || !previousThirdPartyGroup) throw new Error('alpha.1 分类目录结构不符')
-  // 选装分类模板（label、optional、excludeFromAll 等）沿用仍保留它的旧根数据目录；alpha.1 数据代本身不动。
-  const legacyOfficialGroup = JSON.parse(fs.readFileSync(path.join(DATA, 'catalog.json'), 'utf8')).groups.find((g) => g.id === 'official')
-  const legacyOptional = legacyOfficialGroup && legacyOfficialGroup.categories.find((c) => c.id === 'subagent-connectors')
-  if (!legacyOptional) throw new Error('旧根 catalog 缺少官方选装分类模板: subagent-connectors')
+  const frozen = readJson(MANIFEST)
+  if (!Array.isArray(frozen.files)) throw new Error('rc.1 manifest.json 缺少 files')
+  const descriptors = frozen.files
+  if (descriptors.some((f) => f.group !== 'official')) throw new Error('rc.1 活动数据代只能包含官方条目；第三方说明由自动翻译运行时接管')
+  for (const p of OPTIONAL_OFFICIAL) {
+    if (!descriptors.some((f) => f.path === p)) throw new Error('缺少 rc.1 官方选装条目描述: ' + p)
+  }
+  const oldCatalog = exists(CATALOG) ? readJson(CATALOG) : { groups: [] }
+  const officialGroup = oldCatalog.groups.find((g) => g.id === 'official') || { id: 'official', label: '官方提示词', categories: [] }
+  if (oldCatalog.groups.some((g) => g.id === 'third-party')) throw new Error('rc.1 catalog.json 不应再包含静态第三方分组')
 
   const files = []
   const catalog = []
-  const counts = {}
-  for (const f of previous.files) {
-    if (f.group === 'official') {
-      const rel = path.join(f.location, ...f.path.split('/'))
-      const srcPath = path.join(SOURCE, rel)
-      const zhPath = path.join(FILES, rel)
-      if (!exists(srcPath) || !exists(zhPath)) throw new Error(`缺少 rc.1 原版或译文: ${f.path}`)
-      const sb = fs.readFileSync(srcPath)
-      const zb = fs.readFileSync(zhPath)
-      if (sha256(sb) === sha256(zb)) throw new Error(`rc.1 条目仍是未翻译的英文原文: ${f.path}`)
-      const segments = makeLineSegments(sb.toString('utf8'), zb.toString('utf8')).filter((s) => s.old !== s.new)
-      catalog.push({ ...f, sourceSize: sb.length, zhSize: zb.length, segments })
-      files.push({ ...f, sourceSha256: sha256(sb), sha256: sha256(zb) })
-      counts[f.category] = (counts[f.category] || 0) + 1
-    } else {
-      // 第三方静态条目沿用已冻结的旧数据，原样复制到新数据代。
-      files.push(f)
-      const old = previousThirdPartyGroup.categories.flatMap((x) => x.files).find((x) => x.location === f.location && x.path === f.path)
-      if (!old) throw new Error('alpha.1 目录缺少第三方条目: ' + f.path)
-      catalog.push(JSON.parse(JSON.stringify(old)))
-    }
-  }
-  // rc.1 恢复官方选装分类：profile 位置的官方插件原件与译文在 data/releases/0.4.0-rc.1/{source,files}/profile 下。
-  for (const o of OPTIONAL_OFFICIAL) {
-    const f = { location: 'profile', path: o.path, group: 'official', category: legacyOptional.id, label: o.label }
-    const rel = path.join('profile', ...o.path.split('/'))
+  for (const f of descriptors) {
+    if (f.group !== 'official') continue
+    const rel = path.join(f.location, ...f.path.split('/'))
     const srcPath = path.join(SOURCE, rel)
     const zhPath = path.join(FILES, rel)
-    if (!exists(srcPath) || !exists(zhPath)) throw new Error(`缺少 rc.1 官方选装原版或译文: ${o.path}`)
+    if (!exists(srcPath) || !exists(zhPath)) throw new Error(`缺少 rc.1 原版或译文: ${f.path}`)
     const sb = fs.readFileSync(srcPath)
     const zb = fs.readFileSync(zhPath)
-    if (sha256(sb) === sha256(zb)) throw new Error(`rc.1 官方选装条目仍是未翻译的原文: ${o.path}`)
+    if (sha256(sb) === sha256(zb)) throw new Error(`rc.1 条目仍是未翻译的英文原文: ${f.path}`)
     const segments = makeLineSegments(sb.toString('utf8'), zb.toString('utf8')).filter((s) => s.old !== s.new)
-    if (segments.length === 0) throw new Error(`rc.1 官方选装条目缺少中文分段: ${o.path}`)
-    catalog.push({ ...f, sourceSize: sb.length, zhSize: zb.length, segments })
-    files.push({ ...f, sourceSha256: sha256(sb), sha256: sha256(zb) })
-    counts[f.category] = (counts[f.category] || 0) + 1
+    catalog.push({ location: f.location, path: f.path, label: f.label, category: f.category, sourceSize: sb.length, zhSize: zb.length, segments })
+    files.push({ location: f.location, path: f.path, group: 'official', category: f.category, label: f.label, sourceSha256: sha256(sb), sha256: sha256(zb) })
   }
-  const generatedAt = new Date().toISOString()
+
+  const categories = []
+  const known = new Set()
+  for (const c of officialGroup.categories || []) {
+    known.add(c.id)
+    const list = catalog.filter((x) => x.category === c.id)
+    if (list.length) {
+      categories.push({
+        id: c.id, label: c.label,
+        ...(c.optional ? { optional: true } : {}),
+        ...(c.excludeFromAll ? { excludeFromAll: true } : {}),
+        files: list,
+      })
+    }
+  }
+  for (const id of [...new Set(catalog.map((x) => x.category))]) {
+    if (known.has(id)) continue
+    categories.push({ id, label: id, files: catalog.filter((x) => x.category === id) })
+  }
   const manifest = {
     formatVersion: 2,
     builtFor: RUNTIME,
-    generatedAt,
-    groups: previous.groups,
+    generatedAt: new Date().toISOString(),
+    groups: { official: frozen.groups?.official || { label: officialGroup.label || '官方提示词' } },
     files,
-  }
-  fs.writeFileSync(path.join(RELEASE, 'manifest.json'), JSON.stringify(manifest, null, 2) + '\n', 'utf8')
-  const categories = []
-  for (const c of previousOfficialGroup.categories) {
-    const list = catalog.filter((x) => x.group === 'official' && x.category === c.id)
-    if (list.length) categories.push({ id: c.id, label: c.label, files: list })
-  }
-  const optionalFiles = catalog.filter((x) => x.group === 'official' && x.category === legacyOptional.id)
-  if (optionalFiles.length && !categories.some((c) => c.id === legacyOptional.id)) {
-    categories.push({ ...legacyOptional, files: optionalFiles })
   }
   const catalogDoc = {
     formatVersion: 1,
-    generatedAt,
-    groups: [
-      { id: 'official', label: previousOfficialGroup.label, categories },
-      { id: 'third-party', label: previousThirdPartyGroup.label, categories: previousThirdPartyGroup.categories },
-    ],
+    generatedAt: manifest.generatedAt,
+    groups: [{ id: 'official', label: officialGroup.label || '官方提示词', categories }],
   }
-  fs.writeFileSync(path.join(RELEASE, 'catalog.json'), JSON.stringify(catalogDoc, null, 2) + '\n', 'utf8')
-  const official = files.filter((f) => f.group === 'official').length
-  const thirdParty = files.filter((f) => f.group === 'third-party').length
-  console.log(`rc.1 release data ok: official=${official}, thirdparty=${thirdParty}, total=${files.length}`)
-  for (const c of categories) console.log(`  ${c.label}: ${c.files.length}`)
+  writeJson(MANIFEST, manifest)
+  writeJson(CATALOG, catalogDoc)
+  console.log(`rc.1 release data ok: official=${files.length}, thirdparty=0, total=${files.length}`)
+  for (const c of categories) console.log(`  ${c.label}: ${c.files.length}${c.optional ? ' (optional)' : ''}${c.excludeFromAll ? ' (excludeFromAll)' : ''}`)
 }
 
 main()

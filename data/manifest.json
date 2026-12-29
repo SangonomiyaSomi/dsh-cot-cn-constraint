@@ -1,13 +1,10 @@
 {
   "formatVersion": 2,
   "builtFor": "0.3.0-rc.5",
-  "generatedAt": "2026-12-23T15:41:26.980Z",
+  "generatedAt": "2026-12-29T12:44:02.189Z",
   "groups": {
     "official": {
       "label": "官方提示词"
-    },
-    "third-party": {
-      "label": "第三方插件"
     }
   },
   "files": [
@@ -1081,53 +1078,6 @@
       "label": "Git worktree 工具（官方）",
       "sourceSha256": "6ead8d687f13da359bad0a3aeab9f8a1d6bed097e5c06bf14ad64cf987f85f55",
       "sha256": "13d54495b31c7c494bdd454b679aaacd333edf7b9d13d7d053644ca371b4418c"
-    },
-    {
-      "location": "profile",
-      "path": "node_modules/billion-context/dist/chunks/bili-GMQIBOHH.js",
-      "group": "third-party",
-      "category": "dynamic-context",
-      "label": "billion-context 提示词（第三方）",
-      "sourceSha256": "8e3f75600cc231e03bd40b83a3d28f39974f400f75d7c6c1a6ab3248e93ea028",
-      "sha256": "45430ec4b25d454142574e6d00d718d40a3eb0d5ca54a80b34fa96b6c54aa6ae",
-      "previousSha256": "f11c90d5f72917c85378df90ccd764c10c84d9552b7f24d4d5fb2c2724ab7e96"
-    },
-    {
-      "location": "profile",
-      "path": "node_modules/billion-context/dist/chunks/bili-KKNVCWT4.js",
-      "group": "third-party",
-      "category": "dynamic-context",
-      "label": "billion-context 提示词（第三方）",
-      "sourceSha256": "dc185ae0db77487587b36664ae37951ac5fea07d1938dc6cd9bde55e6ce12740",
-      "sha256": "7347a44e05d23baccc05dc86e582862014831f1afb9be06ebd4758fdd3a5c748"
-    },
-    {
-      "location": "profile",
-      "path": "node_modules/dsh-pet/lib/node-BUxc_9IN.js",
-      "group": "third-party",
-      "category": "dynamic-context",
-      "label": "dsh-pet 工具说明（第三方）",
-      "sourceSha256": "caeb0424da4fd1f0517afddf5bf4080f270ac3c4235b6ad15085481f2ea9933b",
-      "sha256": "e92c6ca8c14441c4d2c412de224aa87bbacf372d76f354fa942a549af5497263"
-    },
-    {
-      "location": "profile",
-      "path": "node_modules/dsh-pet/lib/node-BxVPbfYS.js",
-      "group": "third-party",
-      "category": "dynamic-context",
-      "label": "dsh-pet 工具说明（第三方）",
-      "sourceSha256": "027f6f7b41c403c7259ad2776219ff34a88e57aa36ee6e2774fa1243ab06a531",
-      "sha256": "073e2d0c119630bd625b9827847efb88fd58791ddf3bd07bb24c9f2f1aba5139"
-    },
-    {
-      "location": "profile",
-      "path": "node_modules/dsh-win-pwsh7/index.js",
-      "group": "third-party",
-      "category": "plugin-info",
-      "label": "dsh-win-pwsh7 插件工具说明（第三方）",
-      "sourceSha256": "e4e6fd1213e55c1cdb4c916983670c0183f194a61cd987af56f39fe6a388f5eb",
-      "sha256": "0cec8868d8d7efbd93d264685f3061bce7ae3d2cacd790bffd060cc581c78bc6",
-      "previousSha256": "eed389cc3f01c95c115ae7c58a0a6b5328c8b145536279cbc0b95804863e2cd4"
     }
   ]
 }

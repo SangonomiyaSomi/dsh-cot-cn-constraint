@@ -1,5 +1,38 @@
 # Changelog
 
+## 1.4.6 — 2026-12-29
+
+提示词管理改为「先暂存多项修改，再点一次应用并重启或取消」的批量交互；第三方插件说明不再提供静态精翻与分插件开关，统一由「自动检测并翻译」接管；删除全部 alpha 冻结数据与相关声明，仅保留非 alpha 数据。内置上下文洞察保持 `dsh-context@0.101.2`，提示词注入全部设置（含总开关）默认关闭并提醒按需开启保持不变。
+
+### 提示词管理：自动翻译统一接管第三方说明，移除旧开关
+- **移除「第三方插件说明中文化」总开关**：提示词管理页不再渲染这个总开关，也不再为 `dsh-pet`、`billion-context`、`dsh-win-pwsh7` 等旧硬编码第三方插件显示任何单独开关或静态条目。活动 `manifest.json` / `catalog.json` 不再包含第三方静态模板：根数据清单为 99 项（93 核心 + 6 官方选装），`0.4.0-rc.1` 冻结清单为 98 项（92 核心 + 6 官方选装）；两者的 `groups` 都只保留 `official`。
+- **由「自动检测并翻译」统一接管所有第三方插件说明**：自动开关成为第三方说明唯一的统一入口；开启后自动检测、翻译并应用当前实际安装的第三方插件说明，关闭时还原自动译文并保留缓存。旧的第三方精翻补丁 `tools/patches/thirdparty-*.json`、根数据与 rc.1 数据中的静态 source/files 目录均已删除。
+- **旧静态译文迁移**：旧版静态精翻不再作为可切换译文提供，仅以 `data/legacy-thirdparty/`（清单 + 5 个英文原件：`billion-context` 2 项、`dsh-pet` 2 项、`dsh-win-pwsh7` 1 项）作为迁移素材。只有 profile 文件哈希仍等于旧静态中文哈希时，才自动登记为自动翻译 applied 记录（原文取自迁移素材并写入自动翻译备份）；自动开关关闭时还原为英文，开启后重新纳入自动检测、缓存与应用；用户或插件已更新的文件不会被迁移或改写。
+- **只读「自动管理」**：第三方自动译文条目只展示与查看原文/译文，统一显示「自动管理」标记，不再有旧的硬编码单独开关，也不再显示未安装旧插件的“缺失”条目。界面与 `lib/third-party.mjs` 的 `builtin` 条目均为空，目录只输出自动翻译分类。
+
+### 提示词管理：多选暂存，应用并重启或取消
+- 官方主开关、选装「子智能体工具与连接器 · 全部开启」、每个官方提示词自己的开关与「自动检测并翻译」开关，点击后**只修改草稿**，不再逐项退出或重启。
+- 有未应用修改时显示「有 N 项修改尚未应用」操作栏：「应用并重启」批量提交多个官方开关（可混用中文化/还原，可跨 asar 与 profile 选装）与可选的自动翻译开关变化，合并为一次退出、一次备份、一次写入和一次重启；「取消」撤销全部未应用修改并恢复生效状态，不写文件、不重启。
+- **原子预检**：批量计划中若有重复项、清单外条目、非官方条目、缺失或已变化文件、非布尔 `autoTranslate`，整批拒绝且不产生备份或部分写入；仅切换自动翻译时只保存设置（开启）或还原自动译文（关闭），不触碰 `app.asar`。
+- **实现**：`experimental/dsh-context/src/client/cotPromptManager.ts` 新增草稿状态、`buildDraftChanges`、`applyDraft`、`cancelDraft`、`applyAutoOnly`、暂存式开关、只读「自动管理」标签、暂存操作栏与批量确认遮罩，移除旧第三方总开关与逐项立即重启；`lib/host.js` 新增 `handleBatchApply` 并让 `/apply` 接受 `{ changes: [{ location, path, target }], autoTranslate? }`；`lib/apply.mjs` 新增 `--mode batch --plan-file` 与 `applyBatch`，`lib/apply.ps1` 传递批处理计划；备份元数据使用 `target: 'mixed'`。旧的 `/auto` 与整组开关接口继续兼容。重建并同步 `lib/client.js`（1,675,273 字节，SHA-256 `bedb346e26b50a28ae89501f2352045a4289d5074558a708b6ae79c198d214bc`）与 `lib/context/index.js`（264,804 字节，SHA-256 `93f70e9ab59aceedba0e8ebfac5af6a7712df633516da26ff1c91cd69e1250e6`），文件头均为 `dsh-cot-cn-constraint v0.101.2`。
+
+### 数据代与宿主声明：移除全部 alpha
+- 删除 `data/releases/0.4.0-alpha.1/`、`tools/build-alpha-release.mjs` 与 `test/alpha-release.test.mjs`；`lib/dataset.mjs` 不再引用或映射任何 alpha 版本，只承认 `data/releases/0.4.0-rc.1/` 冻结数据代，其余版本回退旧 rc 根数据。`tools/build-rc1-release.mjs` 改为只校验并重建 rc.1 的 98 项官方条目，不再依赖 alpha 数据。
+- `package.json` 版本升至 `1.4.6`；`engines.dsh` 更新为 `>=0.3.0-rc.1 <0.4.0-0 || 0.4.0-rc.1`，明确排除全部 `0.4.0-alpha.*` 与其他预发布版本，只接受 `0.4.0-rc.1`（以及旧 `0.3.0-rc.1`～`0.3.0` 发行线）；`dsh.compatibility.dshReleases` 移除 `0.4.0-alpha.1+`，保留 `0.4.0-rc.1+` 与旧 rc 条目。`@deepseek-ai/dsh-session` 保持 `0.4.0-rc.1`。
+- 内置 `dsh-context` 保持 `0.101.2`（Apache-2.0，bowenliang123）；提示词注入六项默认关闭（含总开关）与按需开启提醒保持不变。
+
+### 文档与测试
+- 更新 `README.md`、`package.json` 描述、`locale/{zh,en}.json` 与 `THIRD-PARTY-NOTICES.md`，说明自动翻译统一接管、暂存式批量应用/取消、旧静态精翻迁移素材与 alpha 数据清理。
+- 更新既有测试的版本、清单计数、引擎范围与第三方视图断言；重写第三方测试，覆盖自动翻译统一接管、旧静态精翻迁移（哈希匹配才迁移、关闭还原、开启重新扫描、自定义文件不改写）与只读条目；新增 `test/v146-release.test.mjs` 覆盖批量应用（混合 target、asar + profile 选装、一次备份）、原子拒绝、仅切换自动翻译（开启保存设置/关闭还原）、数据代清理、界面构建标记与文档说明。
+
+### 验证
+- `npm run check`、`git diff --check` 通过；全量测试 **78 / 78** 通过（隔离槽位 Node.js v24.22.3 与系统 Node.js v26.12.1 均通过）。新增 `test/v146-release.test.mjs` 6 项；批量引擎用合成 `app.asar` 集成测试覆盖混合目标一次备份与原子拒绝，旧静态第三方译文迁移用临时沙盒覆盖。
+- 在 `VENV\0.4.0` 槽位（DSH `0.4.0-rc.1`，`ensure-isolated-env.ps1 -Version 0.4.0-rc.1` 返回 `reused`）的独立隔离目录 `verify-dsh-cot-cn-constraint-v146` 中，于全新隔离 `web` profile 无豁免安装本地 `1.4.6` tgz。隔离安装副本版本为 `1.4.6`、`engines.dsh` 为新范围；`data/releases` 仅含 `0.4.0-rc.1`，并含 `data/legacy-thirdparty` 迁移素材。
+- 隔离 rc.1 Web（验证后已停止）：`GET /` 200；`/status` 的 `runtimeVersion=0.4.0-rc.1`，`dataset` 指向隔离 profile 安装副本的 `data/releases/0.4.0-rc.1`，`profile`、`resources`、`stateDir`、`backupRoot` 全在 `VENV` 隔离目录；官方计数 `source=92, changed=0, missing=0`（6 项官方选装因全新 profile 未安装而缺失），`third-party` 仅自动视图且为 0 条、没有静态条目；`/catalog` 官方 98 项（17+27+36+12+6）、第三方 0 项；默认 `/settings` 仍为提示词注入六项全关；`/content` 可读取 rc.1 的 CUA 中文译文。
+- 无头 Edge（CDP 真实鼠标点击，独立临时用户目录）：提示词管理面板不再有「第三方插件说明中文化」总开关或任何静态第三方插件开关，「自动检测并翻译」统一接管卡片可见；点击「官方提示词中文化」后出现草稿栏「有 92 项修改尚未应用」，再点击「自动检测并翻译」变为「有 93 项修改尚未应用」，两开关草稿均显示为开启，「应用并重启」「取消」可用；点击「取消」后草稿栏消失、两开关恢复关闭、提示「已取消未应用的修改」，Host 仍为 `zh=0, source=92, changed=0, missing=6`、`auto.enabled=false`、无交接文件、日志未新增操作记录，未退出也未写入；全程控制台错误 0。
+- 未覆盖：隔离环境没有实际点击「应用并重启」（避免改写共享槽位的 `app.asar`）；批量写入/一次备份/原子拒绝/自动翻译开关的引擎行为由集成测试验证，自动译文只读条目由临时沙盒单元测试验证，未在隔离实例实际联网生成自动译文；未运行真实模型会话。
+
+
 ## 1.4.5 — 2026-12-29
 
 将内置上下文洞察模块升级至 **`dsh-context@0.101.2`**，并将「提示词注入」模块的全部设置（包括总开关）改为**默认全部关闭**，提醒用户按需开启。

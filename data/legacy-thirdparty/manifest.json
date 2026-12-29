@@ -1,0 +1,53 @@
+{
+  "formatVersion": 1,
+  "description": "旧版内置第三方精翻的迁移素材：只用于识别已经被旧静态译文修改的 profile 文件并由自动翻译接管，不再作为可单独切换的内置翻译提供。",
+  "entries": [
+    {
+      "path": "node_modules/billion-context/dist/chunks/bili-GMQIBOHH.js",
+      "label": "billion-context 提示词（第三方）",
+      "plugin": "billion-context",
+      "originalSha256": "8e3f75600cc231e03bd40b83a3d28f39974f400f75d7c6c1a6ab3248e93ea028",
+      "appliedSha256": "45430ec4b25d454142574e6d00d718d40a3eb0d5ca54a80b34fa96b6c54aa6ae",
+      "previousSha256": "f11c90d5f72917c85378df90ccd764c10c84d9552b7f24d4d5fb2c2724ab7e96",
+      "originalFile": "source/node_modules/billion-context/dist/chunks/bili-GMQIBOHH.js",
+      "items": 87
+    },
+    {
+      "path": "node_modules/billion-context/dist/chunks/bili-KKNVCWT4.js",
+      "label": "billion-context 提示词（第三方）",
+      "plugin": "billion-context",
+      "originalSha256": "dc185ae0db77487587b36664ae37951ac5fea07d1938dc6cd9bde55e6ce12740",
+      "appliedSha256": "7347a44e05d23baccc05dc86e582862014831f1afb9be06ebd4758fdd3a5c748",
+      "originalFile": "source/node_modules/billion-context/dist/chunks/bili-KKNVCWT4.js",
+      "items": 8
+    },
+    {
+      "path": "node_modules/dsh-pet/lib/node-BUxc_9IN.js",
+      "label": "dsh-pet 工具说明（第三方）",
+      "plugin": "dsh-pet",
+      "originalSha256": "caeb0424da4fd1f0517afddf5bf4080f270ac3c4235b6ad15085481f2ea9933b",
+      "appliedSha256": "e92c6ca8c14441c4d2c412de224aa87bbacf372d76f354fa942a549af5497263",
+      "originalFile": "source/node_modules/dsh-pet/lib/node-BUxc_9IN.js",
+      "items": 11
+    },
+    {
+      "path": "node_modules/dsh-pet/lib/node-BxVPbfYS.js",
+      "label": "dsh-pet 工具说明（第三方）",
+      "plugin": "dsh-pet",
+      "originalSha256": "027f6f7b41c403c7259ad2776219ff34a88e57aa36ee6e2774fa1243ab06a531",
+      "appliedSha256": "073e2d0c119630bd625b9827847efb88fd58791ddf3bd07bb24c9f2f1aba5139",
+      "originalFile": "source/node_modules/dsh-pet/lib/node-BxVPbfYS.js",
+      "items": 11
+    },
+    {
+      "path": "node_modules/dsh-win-pwsh7/index.js",
+      "label": "dsh-win-pwsh7 插件工具说明（第三方）",
+      "plugin": "dsh-win-pwsh7",
+      "originalSha256": "e4e6fd1213e55c1cdb4c916983670c0183f194a61cd987af56f39fe6a388f5eb",
+      "appliedSha256": "0cec8868d8d7efbd93d264685f3061bce7ae3d2cacd790bffd060cc581c78bc6",
+      "previousSha256": "eed389cc3f01c95c115ae7c58a0a6b5328c8b145536279cbc0b95804863e2cd4",
+      "originalFile": "source/node_modules/dsh-win-pwsh7/index.js",
+      "items": 8
+    }
+  ]
+}

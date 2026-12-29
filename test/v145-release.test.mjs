@@ -51,11 +51,13 @@ test('v1.4.5 提示词注入界面：默认关闭提醒、按需开启说明与�
 
 test('v1.4.5 版本、文档与 Release note 原因说明齐全，嵌入式 dsh-context 为 0.101.2', () => {
   const pkg = JSON.parse(read('package.json'))
-  assert.equal(pkg.version, '1.4.5')
+  assert.equal(pkg.version, '1.4.6')
   assert.equal(JSON.parse(read(EMBEDDED, 'package.json')).version, '0.101.2')
   const changelog = read('CHANGELOG.md')
-  const head = changelog.slice(0, changelog.indexOf('## 1.4.4'))
-  assert.match(head, /^# Changelog\s+## 1\.4\.5 — 2026-12-29/)
+  const start = changelog.indexOf('## 1.4.5')
+  assert.ok(start > 0, 'CHANGELOG 应保留 1.4.5 历史记录')
+  const head = changelog.slice(start, changelog.indexOf('## 1.4.4'))
+  assert.match(head, /^## 1\.4\.5 — 2026-12-29/)
   assert.ok(head.includes('dsh-context@0.101.2') || head.includes('dsh-context` 升级至 `0.101.2') || head.includes('0.101.2'))
   assert.ok(head.includes('继续以简体中文思考'), '应说明旧推荐设置可能让思维链以类似“继续以简体中文思考”开头')
   assert.ok(head.includes('性能下降') && head.includes('加速思维链崩坏'), '应说明可能影响代码任务性能并加速思维链崩坏')

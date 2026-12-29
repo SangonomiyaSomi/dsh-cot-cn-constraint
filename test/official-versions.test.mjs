@@ -82,13 +82,13 @@ const OFFICIAL_EDITION_MATRIX = {
 test('分版本译文数据自洽：主数据为 rc.5，旧版原件、译文、适用版本均可验证', () => {
   assert.equal(manifest.formatVersion, 2)
   assert.equal(manifest.builtFor, '0.3.0-rc.5')
-  assert.equal(manifest.files.length, 104)
+  assert.equal(manifest.files.length, 99)
   assert.equal(editions.formatVersion, 1)
   assert.equal(editions.variants.length, 9)
   const pkg = JSON.parse(fs.readFileSync(path.join(ROOT, 'package.json'), 'utf8'))
-  assert.equal(pkg.version, '1.4.5')
-  // rc.1–rc.5 旧代数据与专属译文保持不动；alpha.1 与 0.4.0-rc.1 使用各自独立冻结的数据代。
-  assert.equal(pkg.engines.dsh, '>=0.3.0-rc.1 <=0.4.0-rc.1')
+  assert.equal(pkg.version, '1.4.6')
+  // rc.1–rc.5 旧代数据与专属译文保持不动；alpha.1 已移除，0.4.0-rc.1 使用独立冻结数据代。
+  assert.equal(pkg.engines.dsh, '>=0.3.0-rc.1 <0.4.0-0 || 0.4.0-rc.1')
   let localizedTotal = 0
   for (const item of manifest.files) {
     assert.equal(sha256(read(`source/${item.location}/${item.path}`)), item.sourceSha256)

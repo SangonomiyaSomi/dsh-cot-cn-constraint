@@ -2,6 +2,8 @@
 
 本仓库是正式发行的整合版 `dsh-cot-cn-constraint`（自 v1.4.0 起）。它在原正式版 `dsh-cot-cn-constraint` 的 MIT 基础上并入以下两项第三方开源成果，并保留了各自的版权、许可与来源说明。
 
+自 v1.4.6 起，本插件不再随包提供任何第三方插件说明的内置静态精翻或硬编码分插件开关；旧版精翻的英文原件与其曾应用的中文哈希只作为 `data/legacy-thirdparty/` 迁移素材保留，由可选的「自动检测并翻译」统一接管。`dsh-context` 版本保持 `0.101.2`。
+
 ## bowenliang123/dsh-context 0.101.2 — Apache-2.0
 
 - 上游项目：[bowenliang123/dsh-context](https://github.com/bowenliang123/dsh-context)，版本 `0.101.2`（上游发布提交 `f784e60ecfc0676f5843f1aa9b3c0a9d3a25366e`，标签 `v0.101.2`；Apache-2.0）。本仓库自 v1.4.0 起整合 `0.99.1`，v1.4.2 升级至 `0.100.0`，v1.4.3 升级至 `0.100.1`，v1.4.5 升级至 `0.101.2`。

@@ -280,14 +280,14 @@ function main() {
     generatedAt: new Date().toISOString(),
     groups: {
       official: { label: '官方提示词' },
-      'third-party': { label: '第三方插件' },
     },
     files: manifestFiles,
   };
   fs.writeFileSync(path.join(DATA, 'manifest.json'), JSON.stringify(manifest, null, 2) + '\n', 'utf8');
 
   const catalogGroups = [];
-  for (const group of ['official', 'third-party']) {
+  // 第三方插件说明由运行时“自动检测并翻译”统一接管，不再冻结为静态清单条目。
+  for (const group of ['official']) {
     const catList = CATEGORIES[group].map(([id, label]) => ({
       id, label,
       ...(id === OPTIONAL_OFFICIAL_CATEGORY ? { optional: true, excludeFromAll: true } : {}),

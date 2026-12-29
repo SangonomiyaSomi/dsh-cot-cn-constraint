@@ -55,6 +55,11 @@ var CSS = [
   '.dsfct-error{border:1px solid rgba(207,34,46,.35);background:rgba(207,34,46,.07);color:var(--dsw-alias-state-error-primary,#cf222e);padding:8px 12px;border-radius:10px;font-size:12.5px;line-height:1.55;white-space:pre-wrap;word-break:break-word}',
   '.dsfct-notice{border:1px solid var(--dsw-alias-border-l1);background:var(--dsw-alias-bg-layer-1);padding:8px 12px;border-radius:10px;font-size:12.5px;line-height:1.55;color:var(--dsw-alias-label-secondary);white-space:pre-wrap;word-break:break-word}',
   '.dsfct-info{font-size:12.5px;color:var(--dsw-alias-label-secondary);line-height:1.6}',
+  '.dsfct-readonly-tag{display:inline-flex;align-items:center;justify-content:center;height:22px;padding:0 8px;border-radius:999px;font-size:11px;line-height:1;background:var(--dsw-alias-interactive-bg-hover,rgba(0,0,0,.06));color:var(--dsw-alias-label-tertiary);white-space:nowrap;flex:none}',
+  '.dsfct-draftbar{position:sticky;bottom:0;z-index:6;display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;padding:12px 16px;border:1px solid var(--dsw-alias-border-l1);border-radius:12px;background:var(--dsw-alias-bg-layer-1);box-shadow:0 -6px 20px rgba(0,0,0,.12)}',
+  '.dsfct-draftbar-text{font-size:13px;line-height:1.5;color:var(--dsw-alias-label-primary);min-width:0}',
+  '.dsfct-draftbar-sub{font-size:12px;color:var(--dsw-alias-label-secondary);margin-top:1px}',
+  '.dsfct-draftbar-actions{display:flex;gap:8px;align-items:center;flex:none}',
   '.dsfct-btn{height:32px;padding:0 14px;border-radius:8px;border:1px solid var(--dsw-alias-border-l1);background:var(--dsw-alias-interactive-bg-hover,rgba(0,0,0,.05));color:var(--dsw-alias-label-primary);font-family:inherit;font-size:13px;cursor:pointer;white-space:nowrap}',
   '.dsfct-btn:hover{background:var(--dsw-alias-interactive-bg-active,rgba(0,0,0,.1))}',
   '.dsfct-btn:disabled{opacity:.5;cursor:default}',
@@ -217,16 +222,65 @@ function stateBadge(state) {
   return { label: '未知', tone: '' }
 }
 
+// 草稿阶段使用：未应用修改存放在 draft（location\0path -> 'zh'|'source'），不立即触发退出重启。
+function actualDesiredTarget(st) {
+  if (!st) return null
+  if (st.state === 'zh') return 'zh'
+  if (st.state === 'previous') return 'previous'
+  if (st.state === 'source') return 'source'
+  return null
+}
+
+function canToggleState(st) {
+  if (!st) return false
+  if (st.origin === 'auto' || st.toggleable === false) return false
+  if (st.state !== 'zh' && st.state !== 'source' && st.state !== 'previous') return false
+  if (st.state === 'source' && st.identical) return false
+  return true
+}
+
+function effectiveStateOf(st, desired) {
+  if (!st) return 'missing'
+  if (desired === 'zh') return 'zh'
+  if (desired === 'source') return st.state === 'zh' || st.state === 'previous' ? 'source' : st.state
+  return st.state
+}
+
+function buildDraftChanges(status, draft) {
+  var changes = []
+  if (!status || !status.groups || !status.groups.official || !draft) return changes
+  var files = status.groups.official.files || []
+  for (var i = 0; i < files.length; i++) {
+    var st = files[i]
+    var key = fileKey(st.location, st.path)
+    if (!Object.prototype.hasOwnProperty.call(draft, key)) continue
+    var target = draft[key]
+    if (target !== 'zh' && target !== 'source') continue
+    if (!canToggleState(st)) continue
+    if (target === actualDesiredTarget(st)) continue
+    changes.push({ location: st.location, path: st.path, target: target, label: st.label || st.path })
+  }
+  return changes
+}
+
 // filterFiles 可选：让官方主开关只看核心官方文件（排除选装分类），或只看选装分类本身。
-function groupState(status, groupId, filterFiles) {
+// draft 可选：用尚未应用的草稿覆盖显示状态/计数，使开关与计数即时反映暂存修改。
+function groupState(status, groupId, filterFiles, draft) {
   var groups = status && status.groups ? status.groups : null
   var g = groups ? groups[groupId] : null
   if (!g) return null
   var allFiles = g.files || []
   var files = filterFiles ? allFiles.filter(filterFiles) : allFiles
+  var effective = []
+  for (var ei = 0; ei < files.length; ei++) {
+    var f = files[ei]
+    var key = fileKey(f.location, f.path)
+    var desired = draft && Object.prototype.hasOwnProperty.call(draft, key) ? draft[key] : null
+    effective.push({ file: f, state: effectiveStateOf(f, desired) })
+  }
   var c = { zh: 0, source: 0, previous: 0, changed: 0, missing: 0 }
-  for (var ci = 0; ci < files.length; ci++) {
-    var st = files[ci].state
+  for (var ci = 0; ci < effective.length; ci++) {
+    var st = effective[ci].state
     if (Object.prototype.hasOwnProperty.call(c, st)) c[st]++
   }
   var zh = c.zh || 0
@@ -240,8 +294,8 @@ function groupState(status, groupId, filterFiles) {
   // 部分开启时：若已没有可继续中文化的原版/旧版译文（剩下的只是已变化/缺失或译文相同的文件），
   // 点击全局开关应把已中文化的部分还原为原版，而不是徒劳地再次尝试开启。
   var pendingSource = 0
-  for (var fi = 0; fi < files.length; fi++) {
-    if (files[fi].state === 'source' && !files[fi].identical) pendingSource++
+  for (var fi = 0; fi < effective.length; fi++) {
+    if (effective[fi].state === 'source' && !effective[fi].file.identical) pendingSource++
   }
   var target = on ? 'source' : (zh > 0 && pendingSource === 0 && previous === 0 ? 'source' : 'zh')
   return {
@@ -503,21 +557,32 @@ function Browser(props) {
                   if (statusGroup.files[i].location === file.location && statusGroup.files[i].path === file.path) { st = statusGroup.files[i]; break }
                 }
               }
-              var b = st ? stateBadge(st.state) : null
-              // 每一个提示词自己的开关：已中文化 → 点击还原为原版；原版 / 旧版译文 → 点击只把这一项中文化。
-              var checked = Boolean(st && st.state === 'zh')
-              // 自动检测并翻译写入的说明由自动开关统一管理，不支持逐条切换。
+              var d = st && Object.prototype.hasOwnProperty.call(props.draft || {}, key) ? props.draft[key] : null
+              var actualTarget = actualDesiredTarget(st)
+              var draftActive = Boolean(d && d !== actualTarget)
+              var effective = st ? effectiveStateOf(st, d) : 'missing'
+              var b = st ? stateBadge(effective) : null
+              // 每一个官方提示词自己的开关：先写入草稿，确认后统一“应用并重启”；不再逐项立即重启。
+              var checked = Boolean(st && effective === 'zh')
+              // 自动检测并翻译写入的第三方说明由自动开关统一管理，不提供旧的硬编码单独开关。
               var autoManaged = Boolean(st && (st.origin === 'auto' || st.toggleable === false))
-              var rowDisabled = Boolean(props.statusLoading) || Boolean(props.busy) || props.desktop === false || !st ||
-                st.state === 'changed' || st.state === 'missing' || (st.state === 'source' && st.identical) || autoManaged
-              var toggleTitle = autoManaged ? '由“自动检测并翻译”自动管理；请用上方的自动开关统一开启或关闭'
+              var rowDisabled = Boolean(props.statusLoading) || Boolean(props.busy) || props.desktop === false || !st || !canToggleState(st)
+              var toggleTitle = draftActive ? '待应用：当前选择为“' + (checked ? '开启' : '关闭') + '”，点击继续切换；确认后点“应用并重启”生效'
                 : !st ? '状态未知'
                 : st.state === 'changed' ? '该提示词已变化（与内置原版、译文都不一致），无法单独切换'
                 : st.state === 'missing' ? '该提示词文件缺失，无法单独切换'
                 : st.state === 'source' && st.identical ? '内置译文与原版相同，无需切换'
-                : st.state === 'zh' ? '点击关闭这一项（还原为原版）'
-                : st.state === 'previous' ? '旧版译文，点击更新为最新中文'
-                : '点击只开启这一项（中文化）'
+                : st.state === 'zh' ? '点击暂存关闭这一项（还原为原版）'
+                : st.state === 'previous' ? '旧版译文，点击暂存更新为最新中文'
+                : '点击暂存开启这一项（中文化）'
+              var rowSwitch = autoManaged
+                ? h('span', { className: 'dsfct-readonly-tag', title: '由“自动检测并翻译”统一管理，不再提供旧的硬编码单独开关' }, '自动管理')
+                : h('button', {
+                    type: 'button', role: 'switch', className: 'dsfct-toggle dsfct-file-toggle',
+                    'aria-checked': checked, 'aria-label': '单独切换：' + (file.label || file.path),
+                    'data-on': checked ? 'true' : 'false', disabled: rowDisabled, title: toggleTitle,
+                    onClick: function (ev) { ev.stopPropagation(); if (onToggleFile && st) onToggleFile(file, st) },
+                  }, h('span', { className: 'dsfct-knob' }))
               return h('div', {
                 key: key, className: 'dsfct-file-row',
                 'data-active': active ? 'true' : 'false',
@@ -528,13 +593,8 @@ function Browser(props) {
                 },
                   h('div', { className: 'dsfct-file-label' }, file.label || file.path),
                   h('div', { className: 'dsfct-file-sub' },
-                    (b ? b.label + ' · ' : '') + file.location + ' · 片段 ' + (file.segments ? file.segments.length : 0))),
-                h('button', {
-                  type: 'button', role: 'switch', className: 'dsfct-toggle dsfct-file-toggle',
-                  'aria-checked': checked, 'aria-label': '单独切换：' + (file.label || file.path),
-                  'data-on': checked ? 'true' : 'false', disabled: rowDisabled, title: toggleTitle,
-                  onClick: function (ev) { ev.stopPropagation(); if (onToggleFile && st) onToggleFile(file, st) },
-                }, h('span', { className: 'dsfct-knob' })))
+                    (b ? b.label + ' · ' : '') + (draftActive ? '待应用 · ' : '') + file.location + ' · 片段 ' + (file.segments ? file.segments.length : 0))),
+                rowSwitch)
             }))
         }))),
     detail)
@@ -586,6 +646,12 @@ function PromptManagerPage(slotProps) {
   var pollState = React.useState(false)
   var autoPoll = pollState[0]
   var setAutoPoll = pollState[1]
+  var draftState = React.useState({})
+  var draft = draftState[0]
+  var setDraft = draftState[1]
+  var autoDraftState = React.useState(null)
+  var autoDraft = autoDraftState[0]
+  var setAutoDraft = autoDraftState[1]
   var aliveRef = React.useRef(true)
   var timersRef = React.useRef([])
 
@@ -643,12 +709,19 @@ function PromptManagerPage(slotProps) {
     refreshLog()
   }, [])
 
-  function sendApply(payload, busyKey, exitInfo) {
+  function clearDraft() {
+    setDraft({})
+    setAutoDraft(null)
+  }
+
+  function sendApply(payload, busyKey, exitInfo, options) {
     if (busy || statusLoading) return
     if (!status || !status.desktop) {
       setError('仅支持 DeepSeek Harness 桌面版（当前环境无法自动退出 DSH）。')
       return
     }
+    var clearOnSuccess = Boolean(options && options.clearDraft)
+    var pollAfter = Boolean(options && options.autoPoll)
     setBusy(busyKey)
     setError('')
     setNotice('')
@@ -666,9 +739,12 @@ function PromptManagerPage(slotProps) {
       }
       if (data.already) {
         setNotice(data.message || '无需更改。')
+        if (clearOnSuccess) clearDraft()
         refreshStatus()
         return
       }
+      if (clearOnSuccess) clearDraft()
+      if (pollAfter) setAutoPoll(true)
       setExiting(exitInfo)
       var t1 = window.setTimeout(function () { if (aliveRef.current) refreshStatus(true) }, 4000)
       var t2 = window.setTimeout(function () {
@@ -686,30 +762,57 @@ function PromptManagerPage(slotProps) {
     })
   }
 
+  // 官方主开关 / 选装主开关：只修改本地草稿，不立即发起退出重启。
   function handleToggle(group, target) {
-    if (busy || statusLoading) return
-    if (group === OPTIONAL_OFFICIAL_CATEGORY) {
-      // 官方选装分类“子智能体工具与连接器”的独立“全部开启”开关。
-      sendApply(
-        { group: 'official', category: OPTIONAL_OFFICIAL_CATEGORY, target: target },
-        OPTIONAL_OFFICIAL_CATEGORY,
-        { kind: 'group', group: 'official', category: OPTIONAL_OFFICIAL_CATEGORY, target: target })
-      return
-    }
-    sendApply({ group: group, target: target }, group, { kind: 'group', group: group, target: target })
+    if (busy || statusLoading || !desktop) return
+    if (group !== 'official' && group !== OPTIONAL_OFFICIAL_CATEGORY) return
+    var files = status && status.groups && status.groups.official && Array.isArray(status.groups.official.files) ? status.groups.official.files : []
+    var scoped = files.filter(function (f) {
+      return group === OPTIONAL_OFFICIAL_CATEGORY ? f.category === OPTIONAL_OFFICIAL_CATEGORY : f.category !== OPTIONAL_OFFICIAL_CATEGORY
+    })
+    setDraft(function (prev) {
+      var next = Object.assign({}, prev)
+      for (var i = 0; i < scoped.length; i++) {
+        var st = scoped[i]
+        if (!canToggleState(st)) continue
+        var key = fileKey(st.location, st.path)
+        var actual = actualDesiredTarget(st)
+        if (target === actual) delete next[key]
+        else next[key] = target
+      }
+      return next
+    })
+    setError('')
+    setNotice('')
   }
 
-  // 单个提示词的开关：只应用这一条，成功后同样退出 DSH、替换并自动重启。
+  // 单个官方提示词开关：同样只暂存在草稿中，可连续修改多项后一次提交或取消。
   function handleToggleFile(file, st) {
-    if (busy || statusLoading) return
-    if (!st || st.state === 'changed' || st.state === 'missing') return
-    if (st.origin === 'auto' || st.toggleable === false) return
-    if (st.state === 'source' && st.identical) return
-    var target = st.state === 'zh' ? 'source' : 'zh'
-    sendApply(
-      { location: file.location, path: file.path, target: target },
-      'single:' + fileKey(file.location, file.path),
-      { kind: 'single', label: file.label || file.path, target: target })
+    if (busy || statusLoading || !desktop) return
+    if (!canToggleState(st)) return
+    var key = fileKey(file.location, file.path)
+    var actual = actualDesiredTarget(st)
+    setDraft(function (prev) {
+      var next = Object.assign({}, prev)
+      var current = Object.prototype.hasOwnProperty.call(prev, key) ? prev[key] : actual
+      var target = current === 'zh' ? 'source' : 'zh'
+      if (target === actual) delete next[key]
+      else next[key] = target
+      return next
+    })
+    setError('')
+    setNotice('')
+  }
+
+  // 自动检测并翻译开关也先暂存；应用时与其它开关一起提交。
+  function handleAutoDraftToggle() {
+    if (busy || statusLoading || !desktop || !auto || autoActive) return
+    var actual = Boolean(auto && auto.enabled)
+    var current = autoDraft === null || autoDraft === actual ? actual : autoDraft
+    var next = !current
+    setAutoDraft(next === actual ? null : next)
+    setError('')
+    setNotice('')
   }
 
   function confirmApply() {
@@ -721,13 +824,22 @@ function PromptManagerPage(slotProps) {
     sendApply(payload, c.category || c.group, { kind: 'group', group: c.group, category: c.category || null, target: c.target })
   }
 
-  function handleAutoToggle() {
+  function cancelDraft() {
+    if (busy) return
+    clearDraft()
+    setConfirmData(null)
+    setError('')
+    setNotice('已取消未应用的修改，所有开关已恢复为当前生效状态。')
+  }
+
+  // 仅自动检测并翻译发生改变时沿用原有后台任务流程（开启后扫描翻译；关闭时还原自动译文并重启）。
+  function applyAutoOnly(enabled) {
     if (busy || statusLoading) return
     if (!status || !status.desktop) {
       setError('仅支持 DeepSeek Harness 桌面版（当前环境无法自动退出 DSH）。')
       return
     }
-    var next = !autoOn
+    var next = enabled === true
     setBusy('auto')
     setError('')
     setNotice('')
@@ -738,6 +850,7 @@ function PromptManagerPage(slotProps) {
     }).then(function (data) {
       if (!aliveRef.current) return
       setBusy('')
+      setAutoDraft(null)
       setAutoPoll(true)
       setNotice(data.message || (next ? '已开启自动检测并翻译。' : '已关闭自动检测并翻译。'))
       refreshStatus(true)
@@ -751,9 +864,31 @@ function PromptManagerPage(slotProps) {
     })
   }
 
-  var officialView = groupState(status, 'official', function (f) { return f.category !== OPTIONAL_OFFICIAL_CATEGORY })
-  var optionalView = groupState(status, 'official', function (f) { return f.category === OPTIONAL_OFFICIAL_CATEGORY })
-  var thirdView = groupState(status, 'third-party')
+  // “应用并重启”：把草稿中的多项官方开关修改与可选的自动翻译切换一次性提交，只退出并重启一次。
+  function applyDraft() {
+    if (busy || statusLoading) return
+    if (!status || !status.desktop) {
+      setError('仅支持 DeepSeek Harness 桌面版（当前环境无法自动退出 DSH）。')
+      return
+    }
+    var changes = buildDraftChanges(status, draft)
+    var actualAuto = Boolean(status && status.auto && status.auto.enabled)
+    var autoChange = autoDraft !== null && autoDraft !== actualAuto
+    if (changes.length === 0 && !autoChange) {
+      clearDraft()
+      return
+    }
+    if (changes.length === 0) {
+      applyAutoOnly(autoDraft)
+      return
+    }
+    var payload = { changes: changes.map(function (c) { return { location: c.location, path: c.path, target: c.target } }) }
+    if (autoChange) payload.autoTranslate = autoDraft
+    sendApply(payload, 'batch', { kind: 'batch', count: changes.length, auto: autoChange ? autoDraft : null }, { clearDraft: true, autoPoll: autoChange === true })
+  }
+
+  var officialView = groupState(status, 'official', function (f) { return f.category !== OPTIONAL_OFFICIAL_CATEGORY }, draft)
+  var optionalView = groupState(status, 'official', function (f) { return f.category === OPTIONAL_OFFICIAL_CATEGORY }, draft)
   var desktop = Boolean(status && status.desktop)
   var auto = status && status.auto ? status.auto : null
   var autoOn = Boolean(auto && auto.enabled)
@@ -767,6 +902,8 @@ function PromptManagerPage(slotProps) {
   else if (autoPhase === 'applying') autoStatusText = '正在应用并重启…'
   else if (autoPhase === 'restoring') autoStatusText = '正在还原并重启…'
   else if (autoPhase === 'error') autoStatusText = autoOn ? '部分未完成' : '已关闭'
+  var autoPending = autoDraft !== null && autoDraft !== autoOn
+  var autoDisplayOn = autoPending ? autoDraft : autoOn
 
   // 自动翻译进行中（或刚点完自动开关）时轮询状态；quiet=true 不会把主界面切成“读取状态中…”。
   React.useEffect(function () {
@@ -787,20 +924,6 @@ function PromptManagerPage(slotProps) {
     loadCatalog()
   }, [autoSig])
 
-  var autoControl = h('div', { className: 'dsfct-auto-control' },
-    h('div', { className: 'dsfct-auto-title' }, '自动检测并翻译'),
-    h('div', { className: 'dsfct-auto-cta' },
-      h('span', { className: 'dsfct-switch-state' }, busy === 'auto' ? '执行中…' : autoStatusText),
-      h('button', {
-        type: 'button', role: 'switch', className: 'dsfct-toggle',
-        'aria-checked': autoOn,
-        'aria-label': '自动检测并翻译',
-        'data-on': autoOn ? 'true' : 'false',
-        disabled: statusLoading || Boolean(busy) || !desktop || !auto,
-        title: '自动检测未覆盖的第三方插件说明并翻译为中文；完成后自动退出 DSH 应用并重启。关闭时会还原自动译文（保留译文缓存）。',
-        onClick: handleAutoToggle,
-      }, h('span', { className: 'dsfct-knob' }))))
-
   var autoInfo = null
   if (auto) {
     var autoCounts = '已应用 ' + (auto.appliedItems || 0) + ' 条（' + (auto.appliedFiles || 0) + ' 个文件） · 已缓存 ' + (auto.translatedSegments || 0) + ' 个片段'
@@ -811,6 +934,25 @@ function PromptManagerPage(slotProps) {
       (!autoOn && auto.cached && !autoActive) ? h('div', { className: 'dsfct-auto-msg' }, '译文缓存已保留；重新开启后可直接复用，无需再次联网翻译。') : null)
   }
 
+  // 第三方插件说明统一由自动检测并翻译接管：不再渲染“第三方插件说明中文化”总开关，也不再列出旧的硬编码第三方开关。
+  var autoCard = h('div', { className: 'dsfct-card dsfct-switch-card' },
+    h('div', { className: 'dsfct-switch-main' },
+      h('div', { className: 'dsfct-switch-name' }, '自动检测并翻译'),
+      h('div', { className: 'dsfct-switch-desc' }, '统一接管所有第三方插件说明：开启后检测当前已安装第三方插件的说明文本（包括旧版内置精翻覆盖的 dsh-pet、billion-context、dsh-win-pwsh7 等），自动翻译为中文并应用；旧的分插件硬编码开关已全部移除。关闭时还原由自动翻译修改的文件，并保留译文缓存。'),
+      autoInfo),
+    h('div', { className: 'dsfct-switch-side' },
+      h('div', { className: 'dsfct-switch-control' },
+        h('div', { className: 'dsfct-switch-state' }, busy === 'auto' ? '执行中…' : autoPending ? ('待应用：' + (autoDraft ? '开启' : '关闭')) : autoStatusText),
+        h('button', {
+          type: 'button', role: 'switch', className: 'dsfct-toggle',
+          'aria-checked': autoDisplayOn,
+          'aria-label': '自动检测并翻译',
+          'data-on': autoDisplayOn ? 'true' : 'false',
+          disabled: statusLoading || Boolean(busy) || !desktop || !auto || autoActive,
+          title: '统一管理所有第三方插件说明的自动检测、翻译与应用；先暂存，点“应用并重启”后生效；关闭时会还原自动译文（保留译文缓存）。',
+          onClick: handleAutoDraftToggle,
+        }, h('span', { className: 'dsfct-knob' })))))
+
   var switches = h('div', { className: 'dsfct-switches' },
     h(SwitchCard, {
       groupId: 'official',
@@ -818,13 +960,6 @@ function PromptManagerPage(slotProps) {
       desc: '官方初始系统提示词、动态上下文注入、工具信息与技能说明（app.asar 内的官方包）。不含选装的子智能体工具与连接器，它们在下方有独立的“全部开启”开关。',
       view: officialView, statusLoading: statusLoading, busy: busy, desktop: desktop, onToggle: handleToggle,
     }),
-    h(SwitchCard, {
-      groupId: 'third-party',
-      title: '第三方插件说明中文化',
-      desc: '当前已安装的第三方插件中可中文化的说明片段：内置精翻与自动检测翻译的说明都在这里统一列出；已卸载或已不存在的插件条目会自动移除。',
-      view: thirdView, statusLoading: statusLoading, busy: busy, desktop: desktop, onToggle: handleToggle,
-      extraControl: autoControl,
-    }, autoInfo),
     optionalView && optionalView.total > 0 ? h(SwitchCard, {
       groupId: OPTIONAL_OFFICIAL_CATEGORY,
       title: '子智能体工具与连接器',
@@ -832,6 +967,17 @@ function PromptManagerPage(slotProps) {
       desc: '选装的官方插件：子智能体工具，以及 Linear、Notion、腾讯文档、飞书等连接器。仅在对应插件已安装时生效；不计入上方“官方提示词中文化”的计数，这里用独立的“全部开启”开关统一管理。',
       view: optionalView, statusLoading: statusLoading, busy: busy, desktop: desktop, onToggle: handleToggle,
     }) : null)
+
+  var pendingChanges = buildDraftChanges(status, draft)
+  var autoChangePending = autoDraft !== null && autoDraft !== autoOn
+  var pendingTotal = pendingChanges.length + (autoChangePending ? 1 : 0)
+  var draftBar = pendingTotal > 0 ? h('div', { className: 'dsfct-draftbar', role: 'region', 'aria-label': '未应用的开关修改' },
+    h('div', { className: 'dsfct-draftbar-text' },
+      h('strong', null, '有 ' + pendingTotal + ' 项修改尚未应用'),
+      h('div', { className: 'dsfct-draftbar-sub' }, '可继续调整多个开关；确认后一次应用并重启，或取消恢复为当前生效状态。')),
+    h('div', { className: 'dsfct-draftbar-actions' },
+      h('button', { type: 'button', className: 'dsfct-btn', disabled: Boolean(busy) || statusLoading, onClick: cancelDraft }, '取消'),
+      h('button', { type: 'button', className: 'dsfct-btn dsfct-btn-primary', disabled: Boolean(busy) || statusLoading, onClick: applyDraft }, busy ? '正在应用…' : '应用并重启'))) : null
 
   var logBlock = null
   if (logOpen) {
@@ -863,6 +1009,12 @@ function PromptManagerPage(slotProps) {
     if (overlayInfo.kind === 'single') {
       overlayTitle = '正在退出 DSH 并切换该提示词…'
       overlaySub = '将把「' + overlayInfo.label + '」' + (overlayInfo.target === 'source' ? '还原为原版' : '中文化') + '；替换前自动备份，完成后自动重新启动 DSH。'
+    } else if (overlayInfo.kind === 'batch') {
+      overlayTitle = '正在退出 DSH 并应用 ' + overlayInfo.count + ' 项修改…'
+      var autoNote = ''
+      if (overlayInfo.auto === true) autoNote = '；同时开启自动检测并翻译（重启后自动翻译将接管所有第三方插件说明，翻译并应用完成后可能需要再次重启）'
+      else if (overlayInfo.auto === false) autoNote = '；同时关闭自动检测并翻译，并还原由自动翻译修改的第三方插件文件'
+      overlaySub = '助手会将所有已确认的开关修改一次应用' + autoNote + '；替换前自动备份，完成后自动重新启动 DSH。'
     } else if (overlayInfo.kind === 'auto') {
       if (overlayInfo.operation === 'restoring') {
         overlayTitle = '正在退出 DSH 并还原自动译文…'
@@ -945,10 +1097,12 @@ function PromptManagerPage(slotProps) {
     error ? h('div', { className: 'dsfct-error' }, error) : null,
     notice ? h('div', { className: 'dsfct-notice' }, notice) : null,
     switches,
+    autoCard,
+    draftBar,
     h('div', { className: 'dsfct-card dsfct-info' },
-      '切换任一开关后，DSH 会退出；助手在 DSH 退出后执行校验与替换（替换前自动备份到 ~/.dsh/dsh-cot-cn-constraint/backups），完成后自动重启 DSH。全局开关遇到已变化或缺失的文件时会先询问是否跳过，应用其余文件后保持“部分开启”；下方内容清单里每个提示词也都有自己的单独开关。官方主开关只覆盖核心提示词，选装的“子智能体工具与连接器”使用自己的“全部开启”开关。第三方插件清单按当前实际安装的插件动态生成：卸载插件后，对应条目、已应用计数和不再使用的译文缓存会自动清理，不会再显示“缺失”。重启后请新建会话以加载新的系统提示词。'),
+      '先修改任意多个开关，再点“应用并重启”一次提交；点“取消”会撤销所有未应用的修改。应用时 DSH 退出，助手在退出后统一校验并替换（替换前自动备份到 ~/.dsh/dsh-cot-cn-constraint/backups），完成后自动重启一次。官方主开关只覆盖核心提示词，选装的“子智能体工具与连接器”使用自己的“全部开启”开关；下方内容清单里每个官方提示词也都有自己的开关。第三方插件说明不再提供旧的分插件硬编码开关，统一由“自动检测并翻译”接管：开启后自动检测并翻译当前已安装第三方插件的说明，关闭时还原自动译文并保留缓存。重启后请新建会话以加载新的系统提示词。'),
     catalogError ? h('div', { className: 'dsfct-error' }, '读取内容清单失败：' + catalogError) : null,
-    catalog ? h(Browser, { catalog: catalog, status: status, onToggleFile: handleToggleFile, statusLoading: statusLoading, busy: busy, desktop: desktop }) : h('div', { className: 'dsfct-card dsfct-muted' }, '正在加载内容清单…'),
+    catalog ? h(Browser, { catalog: catalog, status: status, onToggleFile: handleToggleFile, statusLoading: statusLoading, busy: busy, desktop: desktop, draft: draft }) : h('div', { className: 'dsfct-card dsfct-muted' }, '正在加载内容清单…'),
     h('div', { className: 'dsfct-card' },
       h('button', {
         type: 'button', className: 'dsfct-btn',

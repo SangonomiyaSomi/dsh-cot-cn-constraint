@@ -212,13 +212,14 @@ test('自动译文被插件更新/外部修改后，还原不会覆盖新内容�
   assert.equal(Object.keys(loadApplied(s.stateDir).files).length, 0)
 })
 
-test('内置第三方清单已覆盖的文件不参与自动扫描', () => {
+test('旧硬编码第三方精翻已移除：自动扫描不再跳过任何第三方插件说明', () => {
   const s = makeSandbox()
   const dataDir = path.join(s.root, 'data-covered')
   fs.mkdirSync(dataDir, { recursive: true })
   fs.writeFileSync(path.join(dataDir, 'manifest.json'), JSON.stringify({ formatVersion: 2, files: [{ group: 'third-party', location: 'profile', path: 'node_modules/fake-plugin/index.js' }] }))
   const scan = scanCandidates({ profileDir: s.profileDir, dataDir })
-  assert.equal(scan.candidates.length, 0)
+  assert.ok(scan.candidates.length > 0, '即使旧清单曾声明覆盖，也要由自动翻译统一接管')
+  assert.ok(scan.candidates.every((c) => c.rel === 'node_modules/fake-plugin/index.js'))
 })
 
 test('设置与状态文件：默认关闭、持久化开关、自动状态阶段', () => {
