@@ -27,7 +27,7 @@ test('嵌入的 dsh-context 源码、包元数据与构建工具均升级至 0.1
   assert.ok(fs.existsSync(path.join(EMBEDDED, 'scripts', 'watchLog.mjs')))
   assert.ok(read(EMBEDDED, 'scripts', 'build.ts').includes("from './watchLog.mjs'"))
   assert.ok(!fs.existsSync(path.join(EMBEDDED, 'tsdown.config.ts')), '上游 0.100.0 已用 Bun 构建替换 tsdown')
-  assert.equal(rootPkg.version, '1.4.6')
+  assert.equal(rootPkg.version, '0.4.1-alpha.1')
   assert.ok(rootPkg.dependencies['@deepseek-ai/dsh-session'])
 })
 

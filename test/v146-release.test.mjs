@@ -272,12 +272,11 @@ test('仅切换自动翻译（无官方开关修改）：不触碰 app.asar，�
 
 test('v1.4.6 版本、数据代、合并的 dsh-context 与迁移素材：仅保留 rc.1 冻结与非 alpha 数据', () => {
   const pkg = JSON.parse(read('package.json'))
-  assert.equal(pkg.version, '1.4.6')
-  assert.equal(pkg.engines.dsh, '>=0.3.0-rc.1 <0.4.0-0 || 0.4.0-rc.1')
-  assert.equal(pkg.engines.node, '>=22')
-  assert.equal(pkg.dependencies['@deepseek-ai/dsh-session'], '0.4.0-rc.1')
-  assert.equal(pkg.dsh.compatibility.dshReleases['0.4.0-rc.1+'], 'compatible')
-  assert.equal(Object.keys(pkg.dsh.compatibility.dshReleases).some((k) => k.includes('alpha')), false)
+  assert.equal(pkg.version, '0.4.1-alpha.1')
+  assert.equal(pkg.engines.dsh, '0.4.1-alpha.1')
+  assert.equal(pkg.engines.node, '^24.22.3 || >=26.13.1')
+  assert.equal(pkg.dependencies['@deepseek-ai/dsh-session'], '0.4.1-alpha.1')
+  assert.deepEqual(pkg.dsh.compatibility.dshReleases, { '0.4.1-alpha.1': 'compatible' })
   const embedded = JSON.parse(read('experimental', 'dsh-context', 'package.json'))
   assert.equal(embedded.name, 'dsh-cot-cn-constraint')
   assert.equal(embedded.version, '0.101.2')
@@ -285,7 +284,7 @@ test('v1.4.6 版本、数据代、合并的 dsh-context 与迁移素材：仅保
   assert.equal(fs.existsSync(path.join(DATA, 'releases', '0.4.0-alpha.1')), false)
   assert.equal(fs.existsSync(path.join(ROOT, 'tools', 'build-alpha-release.mjs')), false)
   assert.equal(fs.existsSync(path.join(ROOT, 'test', 'alpha-release.test.mjs')), false)
-  assert.deepEqual(fs.readdirSync(path.join(DATA, 'releases')), ['0.4.0-rc.1'])
+  assert.deepEqual(fs.readdirSync(path.join(DATA, 'releases')).sort(), ['0.4.0-rc.1', '0.4.1-alpha.1'])
   const leg = new Set((pkg.files || []).map((x) => x))
   assert.ok(leg.has('data') && leg.has('lib'))
   assert.equal(fs.readFileSync(path.join(DATA, 'manifest.json'), 'utf8').includes('0.4.0-alpha'), false)
@@ -305,7 +304,8 @@ test('v1.4.6 版本、数据代、合并的 dsh-context 与迁移素材：仅保
   assert.ok(client.startsWith('/**'))
   assert.ok(client.includes('dsh-cot-cn-constraint v0.101.2'))
   const ds = read('lib', 'dataset.mjs')
-  assert.equal(ds.includes('alpha'), false, 'dataset.mjs 不再包含 alpha 数据代')
+  assert.equal(ds.includes('0.4.0-alpha'), false, '旧 0.4.0-alpha 数据代路由保持移除')
+  assert.ok(ds.includes('0.4.1-alpha.1'), '测试分支仅新增与 DSH 同步的 0.4.1-alpha.1 测试版数据代')
   const ctxHost = read('lib', 'context', 'index.js')
   assert.ok(ctxHost.includes('dsh-cot-cn-constraint v0.101.2'))
 })
@@ -355,7 +355,7 @@ test('v1.4.6 文档：README、CHANGELOG 说明统一自动翻译、批量应用
     assert.ok(head.includes(phrase), 'CHANGELOG 1.4.6 应说明：' + phrase)
   }
   const readme = read('README.md')
-  assert.ok(/版本[：:]?\s*\*?\*?1\.4\.6|v1\.4\.6/.test(readme), 'README 应标注 1.4.6')
+  assert.ok(/版本[：:]?\s*\*?\*?0\.4\.1-alpha\.1|v0\.4\.1-alpha\.1/.test(readme), 'README 应标注测试版 0.4.1-alpha.1')
   for (const phrase of ['统一接管', '应用并重启', '取消', '默认全部关闭', '按需开启', 'alpha.1', 'legacy-thirdparty']) {
     assert.ok(readme.includes(phrase), 'README 应说明：' + phrase)
   }

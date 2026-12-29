@@ -890,6 +890,7 @@ function PromptManagerPage(slotProps) {
   var officialView = groupState(status, 'official', function (f) { return f.category !== OPTIONAL_OFFICIAL_CATEGORY }, draft)
   var optionalView = groupState(status, 'official', function (f) { return f.category === OPTIONAL_OFFICIAL_CATEGORY }, draft)
   var desktop = Boolean(status && status.desktop)
+  var readOnlyNpm = Boolean(status && status.runtimeLayout === 'npm')
   var auto = status && status.auto ? status.auto : null
   var autoOn = Boolean(auto && auto.enabled)
   var autoState = auto && auto.state ? auto.state : { phase: 'off' }
@@ -957,7 +958,9 @@ function PromptManagerPage(slotProps) {
     h(SwitchCard, {
       groupId: 'official',
       title: '官方提示词中文化',
-      desc: '官方初始系统提示词、动态上下文注入、工具信息与技能说明（app.asar 内的官方包）。不含选装的子智能体工具与连接器，它们在下方有独立的“全部开启”开关。',
+      desc: readOnlyNpm
+        ? '官方初始系统提示词、动态上下文注入、工具信息与技能说明（DSH 0.4.1-alpha.1 测试版读取官方 npm 包树，仅只读校验）。不含选装的子智能体工具与连接器，它们在下方有独立的“全部开启”开关。'
+        : '官方初始系统提示词、动态上下文注入、工具信息与技能说明（app.asar 内的官方包）。不含选装的子智能体工具与连接器，它们在下方有独立的“全部开启”开关。',
       view: officialView, statusLoading: statusLoading, busy: busy, desktop: desktop, onToggle: handleToggle,
     }),
     optionalView && optionalView.total > 0 ? h(SwitchCard, {
@@ -1093,14 +1096,19 @@ function PromptManagerPage(slotProps) {
   },
     statusError ? h('div', { className: 'dsfct-error' }, '读取状态失败：' + statusError) : null,
     !statusLoading && status && !desktop ? h('div', { className: 'dsfct-error' },
-      '当前不是 DeepSeek Harness 桌面版（或无法识别主进程），开关已被禁用；仍可浏览内容清单。') : null,
+      readOnlyNpm
+        ? '当前以 DSH 0.4.1-alpha.1 的 npm 运行时启动（测试版只读模式）：官方提示词仅只读识别，官方提示词开关与需要重启的自动翻译暂不可用；提示词注入、上下文洞察、语言统计等仍可使用。完整中文化与自动翻译应用请使用正式版桌面安装包。'
+        : '当前不是 DeepSeek Harness 桌面版（或无法识别主进程），开关已被禁用；仍可浏览内容清单。') : null,
     error ? h('div', { className: 'dsfct-error' }, error) : null,
     notice ? h('div', { className: 'dsfct-notice' }, notice) : null,
     switches,
     autoCard,
     draftBar,
-    h('div', { className: 'dsfct-card dsfct-info' },
-      '先修改任意多个开关，再点“应用并重启”一次提交；点“取消”会撤销所有未应用的修改。应用时 DSH 退出，助手在退出后统一校验并替换（替换前自动备份到 ~/.dsh/dsh-cot-cn-constraint/backups），完成后自动重启一次。官方主开关只覆盖核心提示词，选装的“子智能体工具与连接器”使用自己的“全部开启”开关；下方内容清单里每个官方提示词也都有自己的开关。第三方插件说明不再提供旧的分插件硬编码开关，统一由“自动检测并翻译”接管：开启后自动检测并翻译当前已安装第三方插件的说明，关闭时还原自动译文并保留缓存。重启后请新建会话以加载新的系统提示词。'),
+    readOnlyNpm
+      ? h('div', { className: 'dsfct-card dsfct-info' },
+        '当前是 DSH 0.4.1-alpha.1 的 npm 运行时测试版：官方提示词按冻结数据代逐项只读校验，不能在此运行时内改写官方 npm 包或 app.asar；官方提示词开关与需要退出重启的自动翻译暂不可用。提示词注入（默认全部关闭，按需热设置）、上下文洞察、语言统计与设置仍可使用。需要完整提示词中文化与第三方自动翻译应用时，请使用正式版桌面插件。')
+      : h('div', { className: 'dsfct-card dsfct-info' },
+        '先修改任意多个开关，再点“应用并重启”一次提交；点“取消”会撤销所有未应用的修改。应用时 DSH 退出，助手在退出后统一校验并替换（替换前自动备份到 ~/.dsh/dsh-cot-cn-constraint/backups），完成后自动重启一次。官方主开关只覆盖核心提示词，选装的“子智能体工具与连接器”使用自己的“全部开启”开关；下方内容清单里每个官方提示词也都有自己的开关。第三方插件说明不再提供旧的分插件硬编码开关，统一由“自动检测并翻译”接管：开启后自动检测并翻译当前已安装第三方插件的说明，关闭时还原自动译文并保留缓存。重启后请新建会话以加载新的系统提示词。'),
     catalogError ? h('div', { className: 'dsfct-error' }, '读取内容清单失败：' + catalogError) : null,
     catalog ? h(Browser, { catalog: catalog, status: status, onToggleFile: handleToggleFile, statusLoading: statusLoading, busy: busy, desktop: desktop, draft: draft }) : h('div', { className: 'dsfct-card dsfct-muted' }, '正在加载内容清单…'),
     h('div', { className: 'dsfct-card' },

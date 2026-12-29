@@ -5,11 +5,12 @@ import fs from 'node:fs'
 import path from 'node:path'
 import crypto from 'node:crypto'
 import { fileURLToPath } from 'node:url'
-import { RC1_RUNTIME, RC1_RELEASE, RELEASE_DATASETS, detectRuntimeVersion, resolveDataset, resolveResources } from '../lib/dataset.mjs'
+import { RC1_RUNTIME, RC1_RELEASE, PRERELEASE_RUNTIME, PRERELEASE_RELEASE, RELEASE_DATASETS, detectRuntimeVersion, detectRuntimeLayout, findNpmRuntimePackagesRoot, resolveDataset, resolveNpmPackagesRoot, resolveResources } from '../lib/dataset.mjs'
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..')
 const DATA = path.join(ROOT, 'data')
 const RELEASE = path.join(DATA, 'releases', '0.4.0-rc.1')
+const RELEASE_ALPHA = path.join(DATA, 'releases', '0.4.1-alpha.1')
 const PREVIOUS = path.join(DATA, 'releases', '0.4.0-alpha.1')
 const sha256 = (buf) => crypto.createHash('sha256').update(buf).digest('hex')
 const readJson = (file) => JSON.parse(fs.readFileSync(file, 'utf8'))
@@ -25,11 +26,14 @@ const zhOf = (suffix) => {
   return fs.readFileSync(path.join(RELEASE, 'files', 'asar', ...f.path.split('/')), 'utf8')
 }
 
-test('rc.1 使用独立冻结数据代，alpha.1 已移除，旧 rc 根清单保留且未知版本不回退到冻结代', () => {
+test('rc.1 使用独立冻结数据代，旧 0.4.0-alpha.1 已移除，测试分支的 0.4.1-alpha.1 独立冻结，旧 rc 根清单保留且未知版本不回退到冻结代', () => {
   assert.equal(RC1_RUNTIME, '0.4.0-rc.1')
   assert.equal(RC1_RELEASE, '0.4.0-rc.1')
-  assert.deepEqual(RELEASE_DATASETS, { '0.4.0-rc.1': '0.4.0-rc.1' })
+  assert.equal(PRERELEASE_RUNTIME, '0.4.1-alpha.1')
+  assert.equal(PRERELEASE_RELEASE, '0.4.1-alpha.1')
+  assert.deepEqual(RELEASE_DATASETS, { '0.4.0-rc.1': '0.4.0-rc.1', '0.4.1-alpha.1': '0.4.1-alpha.1' })
   assert.equal(fs.existsSync(PREVIOUS), false, 'alpha.1 冻结数据代必须已删除')
+  assert.equal(fs.existsSync(RELEASE_ALPHA), true, '测试版 0.4.1-alpha.1 应使用独立冻结目录')
   assert.equal(manifest.formatVersion, 2)
   assert.equal(manifest.builtFor, '0.4.0-rc.1')
   assert.equal(coreOfficial.length, 92, '核心官方提示保持 92 项')
@@ -40,9 +44,10 @@ test('rc.1 使用独立冻结数据代，alpha.1 已移除，旧 rc 根清单保
   assert.deepEqual(Object.keys(manifest.groups), ['official'])
   assert.deepEqual(catalog.groups.map((g) => g.id), ['official'])
   assert.equal(resolveDataset(DATA, '0.4.0-rc.1'), RELEASE)
+  assert.equal(resolveDataset(DATA, '0.4.1-alpha.1'), RELEASE_ALPHA)
   assert.equal(resolveDataset(DATA, '0.4.0-alpha.1'), DATA, '已移除的 alpha.1 不应再路由到任何冻结目录')
   assert.equal(resolveDataset(DATA, '0.3.0-rc.5'), DATA)
-  assert.equal(resolveDataset(DATA, '0.4.0-rc.2'), DATA, '未验证的后续预发布版不得套用 rc.1 译文')
+  assert.equal(resolveDataset(DATA, '0.4.0-rc.2'), DATA, '未冻结的数据代不得套用 rc.1 或测试版译文')
   assert.equal(resolveDataset(DATA, '0.4.0'), DATA)
   assert.equal(resolveDataset(DATA, null), DATA)
   assert.equal(resolveDataset(DATA, '__proto__'), DATA)
@@ -52,6 +57,9 @@ test('rc.1 使用独立冻结数据代，alpha.1 已移除，旧 rc 根清单保
   assert.equal(legacy.files.filter((f) => f.group === 'third-party').length, 0)
   assert.equal(typeof resolveResources, 'function')
   assert.equal(typeof detectRuntimeVersion, 'function')
+  assert.equal(typeof detectRuntimeLayout, 'function')
+  assert.equal(typeof resolveNpmPackagesRoot, 'function')
+  assert.equal(typeof findNpmRuntimePackagesRoot, 'function')
 })
 
 test('rc.1 核心官方清单分类稳定，并保留带独立开关标记的官方选装分类', () => {
@@ -229,14 +237,15 @@ test('时间线可自定义的「任务编写提示词」与「所有层级报�
   assert.ok(timeline.includes('在进行实质性的多步工作之前，复用目标的任务树，或使用 timeline_tree 启动一个任务树。'))
 })
 
-test('宿主声明与依赖覆盖 rc.1，明确排除 alpha.1，并继续保留旧 rc 范围；dsh-context 未声明任何已被 rc.1 移除的表面', () => {
+test('测试分支宿主声明与依赖只面向 DSH 0.4.1-alpha.1，不宣称稳定版兼容；dsh-context 未声明任何已被宿主要求移除的表面', () => {
   const pkg = readJson(path.join(ROOT, 'package.json'))
-  assert.equal(pkg.version, '1.4.6')
-  assert.equal(pkg.engines.dsh, '>=0.3.0-rc.1 <0.4.0-0 || 0.4.0-rc.1')
-  assert.equal(pkg.engines.node, '>=22')
-  assert.equal(pkg.dependencies['@deepseek-ai/dsh-session'], '0.4.0-rc.1')
+  assert.equal(pkg.version, '0.4.1-alpha.1')
+  assert.equal(pkg.engines.dsh, '0.4.1-alpha.1')
+  assert.equal(pkg.engines.node, '^24.22.3 || >=26.13.1')
+  assert.equal(pkg.dependencies['@deepseek-ai/dsh-session'], '0.4.1-alpha.1')
   assert.equal(pkg.dsh.compatibility.dshReleases['0.4.0-alpha.1+'], undefined)
-  assert.equal(pkg.dsh.compatibility.dshReleases['0.4.0-rc.1+'], 'compatible')
+  assert.equal(pkg.dsh.compatibility.dshReleases['0.4.0-rc.1+'], undefined)
+  assert.equal(pkg.dsh.compatibility.dshReleases['0.4.1-alpha.1'], 'compatible')
   // 嵌入的 dsh-context 0.101.2 以 rc.1 为稳定基线，继续使用 rc.1 仍提供的系统提示/历史/关联服务表面。
   const embeddedPkg = readJson(path.join(ROOT, 'experimental', 'dsh-context', 'package.json'))
   assert.equal(embeddedPkg.version, '0.101.2')
@@ -244,4 +253,5 @@ test('宿主声明与依赖覆盖 rc.1，明确排除 alpha.1，并继续保留�
   assert.ok(host.includes("'systemPrompt'") && host.includes('ctx.inject([\'systemPrompt\']'))
   const dataset = fs.readFileSync(path.join(ROOT, 'lib', 'dataset.mjs'), 'utf8')
   assert.ok(dataset.includes("'0.4.0-rc.1'"))
+  assert.ok(dataset.includes("'0.4.1-alpha.1'"))
 })

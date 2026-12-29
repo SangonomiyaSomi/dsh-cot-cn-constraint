@@ -51,7 +51,7 @@ test('v1.4.5 提示词注入界面：默认关闭提醒、按需开启说明与�
 
 test('v1.4.5 版本、文档与 Release note 原因说明齐全，嵌入式 dsh-context 为 0.101.2', () => {
   const pkg = JSON.parse(read('package.json'))
-  assert.equal(pkg.version, '1.4.6')
+  assert.equal(pkg.version, '0.4.1-alpha.1')
   assert.equal(JSON.parse(read(EMBEDDED, 'package.json')).version, '0.101.2')
   const changelog = read('CHANGELOG.md')
   const start = changelog.indexOf('## 1.4.5')
