@@ -49,10 +49,10 @@ test('v1.4.5 提示词注入界面：默认关闭提醒、按需开启说明与�
   assert.ok(clientBundle.includes('已恢复默认设置：全部关闭'))
 })
 
-test('v1.4.5 版本、文档与 Release note 原因说明齐全，嵌入式 dsh-context 为 0.101.2', () => {
+test('v1.4.5 版本、文档与 Release note 原因说明齐全，文档同步当前嵌入式 dsh-context 版本', () => {
   const pkg = JSON.parse(read('package.json'))
-  assert.equal(pkg.version, '1.4.6')
-  assert.equal(JSON.parse(read(EMBEDDED, 'package.json')).version, '0.101.2')
+  assert.equal(pkg.version, '1.4.7')
+  assert.equal(JSON.parse(read(EMBEDDED, 'package.json')).version, '0.101.3')
   const changelog = read('CHANGELOG.md')
   const start = changelog.indexOf('## 1.4.5')
   assert.ok(start > 0, 'CHANGELOG 应保留 1.4.5 历史记录')
@@ -63,8 +63,8 @@ test('v1.4.5 版本、文档与 Release note 原因说明齐全，嵌入式 dsh-
   assert.ok(head.includes('性能下降') && head.includes('加速思维链崩坏'), '应说明可能影响代码任务性能并加速思维链崩坏')
   assert.ok(head.includes('默认全部关闭') && head.includes('按需开启'), '应说明全部设置默认关闭并按需开启')
   const readme = read('README.md')
-  assert.ok(readme.includes('0.101.2'))
+  assert.ok(readme.includes('0.101.3'))
   assert.ok(readme.includes('默认全部关闭') && readme.includes('按需开启'))
   const notices = read('THIRD-PARTY-NOTICES.md')
-  assert.ok(notices.includes('0.101.2'))
+  assert.ok(notices.includes('0.101.3'))
 })

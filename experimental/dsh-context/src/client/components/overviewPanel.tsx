@@ -37,6 +37,7 @@ import {makeOverviewTally, type TallyCardKind} from './overviewTally'
 import {makeOverviewTokens} from './overviewTokens'
 import {makeOverviewUsage} from './overviewUsage'
 import {makeContextSettingsDialog} from './pluginSettingsDialog'
+import {useStatsCardLink} from './statsLink'
 import {makeStatsTiming} from './statsTiming'
 import {makeUpdatePill} from './updatePill'
 import {useLazyMount} from './useLazyMount'
@@ -104,6 +105,7 @@ export function makeOverviewPanel(ctx: ClientCtx, kit: ViewKit, settings: Contex
     const [page, setPage] = useState(0)
     const [retrying, setRetrying] = useState(false)
     const [settingsOpen, setSettingsOpen] = useState(false)
+    const cardLink = useStatsCardLink()
     const {zoneProps, bubble} = useHoverTip()
     const [bodyRef, bodyMounted] = useLazyMount()
 
@@ -387,8 +389,8 @@ export function makeOverviewPanel(ctx: ClientCtx, kit: ViewKit, settings: Contex
                   </div>
                 </div>
                 <div className="lc-ov-stats">
-                  <OverviewTokens tokens={tokenParts} pending={summaryLoading} />
-                  <StatsTiming timing={teamTiming} popHover={false} />
+                  <OverviewTokens tokens={tokenParts} pending={summaryLoading} linkKey={cardLink.tokenLink} onLink={cardLink.onTokenHover} />
+                  <StatsTiming timing={teamTiming} linkKey={cardLink.timingLink} onLink={cardLink.onTimingHover} />
                 </div>
                 <div className="lc-ov-body" ref={bodyRef}>
                   {bodyMounted ? (

@@ -1,9 +1,9 @@
 {
   "name": "dsh-cot-cn-constraint",
-  "version": "1.4.6",
+  "version": "1.4.7",
   "private": false,
   "type": "module",
-  "description": "提示词中文约束与上下文洞察整合版：把 DeepSeek Harness 的官方提示词、动态注入的上下文、工具/技能说明与运行时提醒中文化并自动翻译运行时注入内容；第三方插件说明不再提供静态硬编码开关，统一由「自动检测并翻译」检测、翻译并应用；提示词开关支持先暂存多项修改，再点「应用并重启」一次提交或点「取消」撤销；提示词注入层全部设置默认关闭，请在「提示词注入」中按需开启；合入 dsh-context@0.101.2 的上下文洞察、时间线、浏览器、编队与自定义插件设置，并新增按步骤/轮次的字符占比统计。提高模型推理保持中文的概率，但不能保证全程不转英文。 · Integrated prompt localization and context insights for DeepSeek Harness: official prompt, context, skill and runtime translation, third-party descriptions translated exclusively through opt-in automatic translation, and batched prompt switches applied together with one restart or cancelled as a group. The opt-in prompt-injection layer is off by default. Includes dsh-context 0.101.2 insights, timelines, browsers, fleet view, consolidated settings, and character-script statistics. Raises the likelihood of Chinese reasoning but cannot guarantee it.",
+  "description": "提示词中文约束与上下文洞察整合版：把 DeepSeek Harness 的官方提示词、动态注入的上下文、工具/技能说明与运行时提醒中文化并自动翻译运行时注入内容；第三方插件说明不再提供静态硬编码开关，统一由「自动检测并翻译」检测、翻译并应用；提示词开关支持先暂存多项修改，再点「应用并重启」一次提交或点「取消」撤销；提示词注入层全部设置默认关闭，请在「提示词注入」中按需开启；合入 dsh-context@0.101.3 的上下文洞察、时间线、浏览器、编队与自定义插件设置，并新增按步骤/轮次的字符占比统计。提高模型推理保持中文的概率，但不能保证全程不转英文。 · Integrated prompt localization and context insights for DeepSeek Harness: official prompt, context, skill and runtime translation, third-party descriptions translated exclusively through opt-in automatic translation, and batched prompt switches applied together with one restart or cancelled as a group. The opt-in prompt-injection layer is off by default. Includes dsh-context 0.101.3 insights, timelines, browsers, fleet view, consolidated settings, and character-script statistics. Raises the likelihood of Chinese reasoning but cannot guarantee it.",
   "keywords": [
     "dsh-plugin",
     "dsh",
@@ -59,11 +59,11 @@
     "build:context-experiment": "node tools/build-context-experiment.mjs"
   },
   "engines": {
-    "dsh": ">=0.3.0-rc.1 <0.4.0-0 || 0.4.0-rc.1",
+    "dsh": ">=0.3.0-rc.1 <0.4.0-0 || 0.4.0-rc.1 || 0.4.0-rc.2",
     "node": ">=22"
   },
   "dependencies": {
-    "@deepseek-ai/dsh-session": "0.4.0-rc.1",
+    "@deepseek-ai/dsh-session": "0.4.0-rc.2",
     "@deepseek-ai/schemastery": "^3.20.1",
     "zod": "^4.6.6"
   },
@@ -89,7 +89,8 @@
         "0.2.1-rc.2+": "compatible",
         "0.2.2-rc.1+": "compatible",
         "0.3.0-rc.1+": "compatible",
-        "0.4.0-rc.1+": "compatible"
+        "0.4.0-rc.1+": "compatible",
+        "0.4.0-rc.2+": "compatible"
       }
     }
   }

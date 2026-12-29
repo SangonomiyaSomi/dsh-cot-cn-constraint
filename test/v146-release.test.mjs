@@ -272,15 +272,15 @@ test('仅切换自动翻译（无官方开关修改）：不触碰 app.asar，�
 
 test('v1.4.6 版本、数据代、合并的 dsh-context 与迁移素材：仅保留 rc.1 冻结与非 alpha 数据', () => {
   const pkg = JSON.parse(read('package.json'))
-  assert.equal(pkg.version, '1.4.6')
-  assert.equal(pkg.engines.dsh, '>=0.3.0-rc.1 <0.4.0-0 || 0.4.0-rc.1')
+  assert.equal(pkg.version, '1.4.7')
+  assert.equal(pkg.engines.dsh, '>=0.3.0-rc.1 <0.4.0-0 || 0.4.0-rc.1 || 0.4.0-rc.2')
   assert.equal(pkg.engines.node, '>=22')
-  assert.equal(pkg.dependencies['@deepseek-ai/dsh-session'], '0.4.0-rc.1')
+  assert.equal(pkg.dependencies['@deepseek-ai/dsh-session'], '0.4.0-rc.2')
   assert.equal(pkg.dsh.compatibility.dshReleases['0.4.0-rc.1+'], 'compatible')
   assert.equal(Object.keys(pkg.dsh.compatibility.dshReleases).some((k) => k.includes('alpha')), false)
   const embedded = JSON.parse(read('experimental', 'dsh-context', 'package.json'))
   assert.equal(embedded.name, 'dsh-cot-cn-constraint')
-  assert.equal(embedded.version, '0.101.2')
+  assert.equal(embedded.version, '0.101.3')
   assert.ok(embedded.engines.dsh.includes('>=0.4.0-rc.1'))
   assert.equal(fs.existsSync(path.join(DATA, 'releases', '0.4.0-alpha.1')), false)
   assert.equal(fs.existsSync(path.join(ROOT, 'tools', 'build-alpha-release.mjs')), false)
@@ -303,11 +303,11 @@ test('v1.4.6 版本、数据代、合并的 dsh-context 与迁移素材：仅保
   for (const patch of ['thirdparty-billion.json', 'thirdparty-pet.json', 'thirdparty-pwsh7.json']) assert.equal(fs.existsSync(path.join(ROOT, 'tools', 'patches', patch)), false)
   const client = read('lib', 'client.js')
   assert.ok(client.startsWith('/**'))
-  assert.ok(client.includes('dsh-cot-cn-constraint v0.101.2'))
+  assert.ok(client.includes('dsh-cot-cn-constraint v0.101.3'))
   const ds = read('lib', 'dataset.mjs')
   assert.equal(ds.includes('alpha'), false, 'dataset.mjs 不再包含 alpha 数据代')
   const ctxHost = read('lib', 'context', 'index.js')
-  assert.ok(ctxHost.includes('dsh-cot-cn-constraint v0.101.2'))
+  assert.ok(ctxHost.includes('dsh-cot-cn-constraint v0.101.3'))
 })
 
 test('v1.4.6 提示词管理界面：不再有第三方静态总开关，多选暂存、应用并重启、取消与只读自动管理标记进入构建产物', () => {
@@ -349,15 +349,17 @@ test('v1.4.6 提示词管理界面：不再有第三方静态总开关，多选�
 
 test('v1.4.6 文档：README、CHANGELOG 说明统一自动翻译、批量应用/取消与 alpha 清理', () => {
   const changelog = read('CHANGELOG.md')
-  assert.match(changelog, /^# Changelog\s+## 1\.4\.6 — 2026-12-29/)
-  const head = changelog.slice(0, changelog.indexOf('## 1.4.5'))
+  const start = changelog.indexOf('## 1.4.6')
+  assert.ok(start > 0, 'CHANGELOG 应保留 1.4.6 历史记录')
+  const head = changelog.slice(start, changelog.indexOf('## 1.4.5'))
+  assert.match(head, /^## 1\.4\.6 — 2026-12-29/)
   for (const phrase of ['第三方插件说明中文化', '自动检测并翻译', '统一接管', '硬编码', 'dsh-pet', '应用并重启', '取消', '暂存', 'alpha.1', 'data/releases/0.4.0-alpha.1', '0.4.0-rc.1', 'legacy-thirdparty']) {
     assert.ok(head.includes(phrase), 'CHANGELOG 1.4.6 应说明：' + phrase)
   }
   const readme = read('README.md')
-  assert.ok(/版本[：:]?\s*\*?\*?1\.4\.6|v1\.4\.6/.test(readme), 'README 应标注 1.4.6')
+  assert.ok(/版本[：:]?\s*\*?\*?1\.4\.7|v1\.4\.7/.test(readme), 'README 应标注 1.4.7')
   for (const phrase of ['统一接管', '应用并重启', '取消', '默认全部关闭', '按需开启', 'alpha.1', 'legacy-thirdparty']) {
     assert.ok(readme.includes(phrase), 'README 应说明：' + phrase)
   }
-  assert.ok(read('THIRD-PARTY-NOTICES.md').includes('0.101.2'))
+  assert.ok(read('THIRD-PARTY-NOTICES.md').includes('0.101.3'))
 })
