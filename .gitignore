@@ -1,4 +1,5 @@
 /node_modules/
+/dist/
 /pnpm-workspace.yaml
 /experimental/dsh-context/node_modules/
 /experimental/dsh-context/lib/

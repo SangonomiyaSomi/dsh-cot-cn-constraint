@@ -118,4 +118,10 @@ test('v1.4.7 文档记录 0.101.3 上游更新、rc.2 宿主范围与数据代�
   assert.ok(notices.includes('bowenliang123/dsh-context 0.101.3'))
   assert.ok(notices.includes('e2bcb390af34a375c0e459e5aa499907748b6977'))
   assert.ok(notices.includes('3bcd8d22ed7d44ad414a4b57d9df924fb3037873') || notices.includes('0.101.3'))
+  for (const [file, text] of Object.entries({ 'README.md': readme, 'CHANGELOG.md': changelog, 'THIRD-PARTY-NOTICES.md': notices })) {
+    assert.ok(!/(?<![A-Za-z0-9])[A-Za-z]:[\\/]/.test(text), file + ' 不应包含 Windows 盘符绝对路径')
+    for (const forbidden of ['Kokom', 'Github Library', 'prerelease/dsh', 'D:\\DeepSeek Harness', 'D:\\DSH-alpha', 'VENV', '%LOCALAPPDATA%', '%APPDATA%', '%USERPROFILE%', '账户 `sango`']) {
+      assert.ok(!text.includes(forbidden), file + ' 不应包含本机目录、个人账户名或测试分支标识：' + forbidden)
+    }
+  }
 })
