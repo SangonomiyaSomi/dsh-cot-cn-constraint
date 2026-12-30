@@ -1,8 +1,9 @@
 # dsh-cot-cn-constraint
 
-**DeepSeek Harness Desktop 的中文思维链增强、提示词注入与上下文分析插件。**
+[![npm](https://img.shields.io/npm/v/dsh-cot-cn-constraint.svg)](https://www.npmjs.com/package/dsh-cot-cn-constraint)
+[![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
 
-当前版本：**`1.4.7`**　｜　平台：**Windows 桌面版**　｜　许可证：**MIT**
+**用于 DeepSeek Harness Desktop 的模型思维链中文约束与上下文分析插件。**
 
 模型推理时，往往会顺着输入的语言继续思考。当系统提示词、动态上下文、工具说明和技能说明以英文为主时，思维链也更容易转向英文。本插件把模型可见的提示文本统一到中文语境，并提供按需开启、默认全部关闭的提示词注入，以及跨会话上下文洞察与会话内语言统计，帮助模型更长时间地用中文思考。
 
