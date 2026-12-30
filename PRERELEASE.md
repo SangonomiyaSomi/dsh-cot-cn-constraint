@@ -7,9 +7,10 @@
 - **版本号与 DSH 同步**：测试版插件的版本直接采用所适配的 DSH 版本号，例如适配 DSH `0.4.1-alpha.1` 的测试版为 **`0.4.1-alpha.1`**。稳定版插件仍使用独立的 `1.4.x` 版本线，两者版本号不混用。
 - **只用于指定 DSH 版本的验证**：本次测试版只面向 DSH `0.4.1-alpha.1`，`engines.dsh` 精确为 `0.4.1-alpha.1`，`engines.node` 对齐官方要求 `^24.22.3 || >=26.13.1`，运行时依赖 `@deepseek-ai/dsh-session` 为 `0.4.1-alpha.1`。不宣称兼容其它 DSH 版本，也不作为日常推荐版本。
 - **不另开仓库**：测试版与稳定版在同一个仓库 `SangonomiyaSomi/dsh-cot-cn-constraint` 中，用独立分支开发。
+- **仅两条长期分支**：`main` 只承载正式版，`alpha` 只承载测试版；测试版各版本共用 `alpha`，通过 tag 与 GitHub Pre-release 区分，不再按 DSH 版本另建分支。
 - **只发布 GitHub Pre-release**：测试版最终只在 GitHub 创建 **Pre-release**（草稿为否、预发布为是），供用户手动下载附件安装测试。**不发布 npm、不提交插件市场、不创建稳定版 Release，不改 npm `latest`**。
 - **不影响正式版**：稳定版 `main` 保持独立（本测试分支基于 `8ffb5ad`，之后稳定线已发布到 `v1.4.7`）。测试版发布前必须由用户明确实机验证通过并授权；用户只要求开发时，停在验证包阶段。
-- **未来新测试版**：每个 DSH 测试版本建立独立分支与独立 tag（例如 `prerelease/dsh-0.4.1-alpha.1` → tag `v0.4.1-alpha.1`），数据代清单按精确 DSH 版本放在 `data/releases/<版本>/manifest.json`（完整逻辑清单），原文/译文字节按 SHA-256 存在共享 `data/blobs/`，在 [CHANGELOG-PRERELEASE.md](CHANGELOG-PRERELEASE.md) 顶部追加记录。
+- **未来新测试版**：测试版统一使用仓库的 `alpha` 分支，不另建分支；每个 DSH 测试版本使用独立 tag（例如 `v0.4.1-alpha.1`），数据代清单按精确 DSH 版本放在 `data/releases/<版本>/manifest.json`（完整逻辑清单），原文/译文字节按 SHA-256 存在共享 `data/blobs/`，在 [CHANGELOG-PRERELEASE.md](CHANGELOG-PRERELEASE.md) 顶部追加记录。
 
 当前测试版对应关系：
 
@@ -17,7 +18,7 @@
 | --- | --- |
 | 插件测试版版本 | `0.4.1-alpha.1` |
 | 目标 DSH 版本 | `0.4.1-alpha.1`（官方桌面安装程序已于 2026-12-30 发布；npm 运行时仍作为只读备用路径） |
-| Git 分支 | `prerelease/dsh-0.4.1-alpha.1`（基于稳定线 `8ffb5ad` 的 v1.4.6 文档修正提交，不修改 `main`） |
+| Git 分支 | `alpha`（基于稳定线 `8ffb5ad` 的 v1.4.6 文档修正提交，不修改 `main`） |
 | Git tag / 发布形式 | `v0.4.1-alpha.1` / GitHub Pre-release（仅此渠道） |
 | 安装包文件名 | `dsh-cot-cn-constraint-0.4.1-alpha.1.tgz` |
 | 冻结数据代 | `data/releases/0.4.1-alpha.1/`（`builtFor: 0.4.1-alpha.1`，`runtimeLayout: npm`，`formatVersion: 3` 内容寻址逻辑清单） |
@@ -28,13 +29,13 @@
 DSH 官方接连发布：
 
 - `0.4.0-rc.2`：正式版，只修两个小问题（POSIX 上 `write` / `apply_patch` 新文件默认权限为 `0644`；某些轮次不显示分叉按钮），已提供安装程序；与 `0.4.0-rc.1` 相比，92 项核心提示词原件逐项字节一致，6 项官方选装也一致。
-- `0.4.1-alpha.1`：测试版，更新较多。**首发时没有安装程序**，只以 npm `alpha` 标签分发（`@deepseek-ai/dsh@0.4.1-alpha.1`，Node 要求 `^24.22.3 || >=26.13.1`）；**2026-12-30 官方已发布桌面安装程序** `deepseek-harness-0.4.1-alpha.1-win-x64.exe`（本机已放入 `Installer` 库），测试版随之在隔离的官方桌面版中实际运行验证；npm 运行时仍作为只读备用路径保留。
+- `0.4.1-alpha.1`：测试版，更新较多。**首发时没有安装程序**，只以 npm `alpha` 标签分发（`@deepseek-ai/dsh@0.4.1-alpha.1`，Node 要求 `^24.22.3 || >=26.13.1`）；**2026-12-30 官方已发布桌面安装程序** `deepseek-harness-0.4.1-alpha.1-win-x64.exe`（可从本地安装程序库取用，用于隔离验证），测试版随之在隔离的官方桌面版中实际运行验证；npm 运行时仍作为只读备用路径保留。
 
 本测试版只针对 `0.4.1-alpha.1`。官方运行时与选装包均取自 npm registry 的同版本官方包（逐包校验 integrity）：
 
-- 运行时：`@deepseek-ai/dsh@0.4.1-alpha.1` 及其 390 余个 `@deepseek-ai/*` 传递依赖，安装在隔离槽位 `VENV\0.4.1\runtime` 用于验证。
+- 运行时：`@deepseek-ai/dsh@0.4.1-alpha.1` 及其 390 余个 `@deepseek-ai/*` 传递依赖，安装到隔离环境槽位用于验证。
 - 官方选装包（`dsh-tool-subagent`、`dsh-linear`、`dsh-notion`、`dsh-tencent-docs`、`dsh-feishu`）：同版本官方 npm 包。
-- 解包与比对工作目录：`D:\DeepSeek Harness\Temp\dsh-cot-v041-alpha\`（不作为发布物）。
+- 解包与比对在隔离验证的临时任务目录中完成（不作为发布物）。
 
 ## 3. 上游变化审计与适配结论
 
@@ -90,22 +91,23 @@ DSH 官方接连发布：
 - 内置 `dsh-context` 继续为 `0.101.2`（未升级，也无需重新构建）；测试版默认关闭的提示词注入、语言统计、统一自动翻译等稳定线功能保留。
 - **提示词管理四栏并排布局（测试版专属）**：`experimental/dsh-context/src/client/cotPromptManager.ts` 用 `.dsfct-topgrid` 网格把「官方提示词中文化」「子智能体工具与连接器」「自动检测并翻译」「应用说明」四张卡片放在同一行；宽于 `1180px` 时四列等高并排，`≤1180px` 两列、`≤720px` 单列。文案中的相对方位从“下方”改为“旁边”，npm 只读说明补充官方桌面安装程序入口；暂存、应用并重启、取消、自动翻译与冻结数据逻辑不变。
 - **原文/译文详情撑满下边缘（测试版专属）**：提示词页改为弹性纵向布局，`.dsfct-browser` 占满四栏卡片与日志按钮之间的剩余高度，左右面板拉伸等高；`.dsfct-detail` 改为弹性列并新增 `.dsfct-detail-body`，完整原文/完整译文（`.dsfct-fulltext`）与中英对照两列的 `.dsfct-pre` 取消 520px 高度上限、填满面板并各自内部滚动，不再在下方留下大半屏空白。
-- `lib/client.js` 已用 `node tools/build-context-experiment.mjs` 重建为 1,677,755 字节（SHA-256 `46da0aa3a544a76d88b0088cf07913c5f3588727414abea710b2f578db351b84`）；`lib/context/index.js` 同步构建为 264,828 字节（SHA-256 `9e858b0b68352cb49a5f815f0d2ce0c4ee463444f8ee99746dd1ab822d755e64`）。
-- **桌面安装程序下的运行布局**：官方 `0.4.1-alpha.1` 桌面安装程序部署在 `VENV\0.4.1`，运行时识别为 `runtimeLayout: "asar"`、`desktop: true`、`readOnlyOfficial: false`，因此官方提示词主开关、选装开关（已安装对应官方插件时）与自动翻译开关在测试版桌面版中可用，与正式版相同的退出／重启握手路径生效；npm 运行时（`runtimeLayout: "npm"`）仍只读。
-- **桌面应用交接路径修复（2026-12-30）**：隔离安装中点击开关并「应用并重启」后曾无法生效，日志报 `找不到 app.asar: ...\dsh-user\AppData\Local\Programs\DeepSeek Harness\resources\app.asar`。根因是 `lib/host.js` 的 `schedule()` 没有把已解析的 `RUNTIME_RESOURCES`、`DATA`、`PROFILE`、`STATE_DIR`、备份目录写入 handoff，退出后独立运行的 `lib/apply.ps1` → `apply.mjs` 只能回落默认 `%LOCALAPPDATA%\Programs\DeepSeek Harness` 与 `~/.dsh`；隔离环境的 `LOCALAPPDATA` 在 `VENV\0.4.1\dsh-user\AppData\Local`，默认路径不存在。修复：handoff 增加 `resourcesDir/dataDir/profileDir/stateDir/backupRoot`，`apply.ps1` 读取后追加 `--resources/--data/--profile/--state-dir/--backup-root` 传给 `apply.mjs`（旧 handoff 缺字段保持默认；脚本仍为纯 ASCII）。这属于隔离安装暴露出的交接缺陷，不是 npm 只读模式或选装全缺的预期禁用。
+- `lib/client.js` 已用 `node tools/build-context-experiment.mjs` 重建为 1,677,732 字节（SHA-256 `4fb3e42c0664c9a48515b322dcd50b2eb28cb51bc9d375267f9e2df7a1545196`）；`lib/context/index.js` 同步构建为 264,805 字节（SHA-256 `8c096acc870f82b8394718d770c199061f36150719c676178f6ef98f19f7fc5f`）。
+- **桌面安装程序下的运行布局**：官方 `0.4.1-alpha.1` 桌面安装程序部署在独立的 `0.4.1` 隔离版本槽，运行时识别为 `runtimeLayout: "asar"`、`desktop: true`、`readOnlyOfficial: false`，因此官方提示词主开关、选装开关（已安装对应官方插件时）与自动翻译开关在测试版桌面版中可用，与正式版相同的退出／重启握手路径生效；npm 运行时（`runtimeLayout: "npm"`）仍只读。
+- **桌面应用交接路径修复（2026-12-30）**：隔离安装中点击开关并「应用并重启」后曾无法生效，日志报 `找不到 app.asar`（回落到了隔离用户目录下的默认安装位置）。根因是 `lib/host.js` 的 `schedule()` 没有把已解析的 `RUNTIME_RESOURCES`、`DATA`、`PROFILE`、`STATE_DIR`、备份目录写入 handoff，退出后独立运行的 `lib/apply.ps1` → `apply.mjs` 只能回落到默认用户级安装目录与日常 `~/.dsh`；隔离环境的 `LOCALAPPDATA` 指向隔离用户目录，那里没有安装程序，因此失败。修复：handoff 增加 `resourcesDir/dataDir/profileDir/stateDir/backupRoot`，`apply.ps1` 读取后追加 `--resources/--data/--profile/--state-dir/--backup-root` 传给 `apply.mjs`（旧 handoff 缺字段保持默认；脚本仍为纯 ASCII）。这属于隔离安装暴露出的交接缺陷，不是 npm 只读模式或选装全缺的预期禁用。
 
 ## 6. 手动安装测试（仅供 DSH 0.4.1-alpha.1）
 
 ### 6.1 官方桌面安装程序（2026-12-30 起，推荐）
 
-官方安装程序 `deepseek-harness-0.4.1-alpha.1-win-x64.exe` 已发布（本机位于 `D:\DeepSeek Harness\Installer\`）。推荐使用独立的版本槽和用户目录，以免影响日常桌面版与正式版插件；本次验证使用技能脚本部署到 `VENV\0.4.1`：
+官方安装程序 `deepseek-harness-0.4.1-alpha.1-win-x64.exe` 已发布（可从本地安装程序库取用）。推荐使用独立的版本槽和用户目录，以免影响日常桌面版与正式版插件；本次验证使用技能脚本部署到独立的 `0.4.1` 版本槽：
 
-1. 准备隔离槽位：`ensure-isolated-env.ps1 -Version '0.4.1-alpha.1' -ResetSlot`。它只清空 `VENV\0.4.1` 槽位，再用 7-Zip 解包官方安装程序（不运行安装向导、不写注册表）；部署后核对 `DeepSeek Harness.exe` 的 `FileVersion` 为 `0.4.1-alpha.1`。
-2. 启动隔离桌面 GUI 前，把 `DSH_HOME`、`DSH_PROFILE_DIR` 指向 `VENV\0.4.1\dsh-home` 及 `...\profiles\desktop`，把 `USERPROFILE`、`HOME`、`APPDATA`、`LOCALAPPDATA`、`TEMP`、`TMP` 指向 `VENV\0.4.1\dsh-user` / 任务临时目录；另用 `--user-data-dir=VENV\0.4.1\dsh-user\AppData\Roaming\dsh-cot-v041-desktop` 隔离 Electron 状态。不要直接使用日常 `~/.dsh`。
+1. 准备隔离槽位：`ensure-isolated-env.ps1 -Version '0.4.1-alpha.1' -ResetSlot`。它只清空 `0.4.1` 槽位，再用 7-Zip 解包官方安装程序（不运行安装向导、不写注册表）；部署后核对 `DeepSeek Harness.exe` 的 `FileVersion` 为 `0.4.1-alpha.1`。
+2. 启动隔离桌面 GUI 前，把 `DSH_HOME`、`DSH_PROFILE_DIR` 指向 `<隔离槽位>\dsh-home` 及 `<隔离槽位>\dsh-home\profiles\desktop`，把 `USERPROFILE`、`HOME`、`APPDATA`、`LOCALAPPDATA`、`TEMP`、`TMP` 指向 `<隔离槽位>\dsh-user` / 任务临时目录；另用 `--user-data-dir=<隔离槽位>\dsh-user\AppData\Roaming\dsh-cot-v041-desktop` 隔离 Electron 状态。不要直接使用日常 `~/.dsh`。
 3. 首次启动官方桌面版以初始化 `dsh-home\profiles\desktop`。欢迎页可点「添加 API Key → 稍后配置」跳过登录（不需要输入密钥；跳过只进入工作区页面，模型调用仍需自行配置）。完全退出桌面版后，在隔离槽位安装测试 tgz：
 
    ```powershell
-   & 'C:\Users\Kokom\.agents\skills\dsh-plugin-release\scripts\invoke-isolated-dsh.ps1' -Version '0.4.1-alpha.1' -TaskName 'dsh-cot-v041-layout' -CliArgs @('plugin','--profile','desktop','add','D:\DeepSeek Harness\Temp\dsh-cot-v041-layout\pkg\dsh-cot-cn-constraint-0.4.1-alpha.1.tgz')
+   # 在 DSH 隔离环境包装脚本 invoke-isolated-dsh.ps1 中运行（脚本位于技能目录，<下载目录> 替换为测试包所在目录）
+   & '<技能脚本目录>\invoke-isolated-dsh.ps1' -Version '0.4.1-alpha.1' -TaskName 'dsh-cot-v041-layout' -CliArgs @('plugin','--profile','desktop','add','<下载目录>\dsh-cot-cn-constraint-0.4.1-alpha.1.tgz')
    ```
 
 4. 再次启动隔离桌面版，进入左侧「思维链管理」：提示词管理顶部应看到「官方提示词中文化」「子智能体工具与连接器」「自动检测并翻译」「应用说明」四块并排（最大化窗口时四列最清晰）。本次验证使用官方 `0.4.1-alpha.1` 桌面安装程序，状态为 `runtimeLayout: "asar"`、`desktop: true`、`readOnlyOfficial: false`。
@@ -118,20 +120,20 @@ DSH 官方接连发布：
 2. 从 npm 获取官方 DSH alpha（它没有安装程序）到独立目录，例如：
 
    ```powershell
-   New-Item -ItemType Directory -Force -Path D:\DSH-alpha | Out-Null
-   Set-Location D:\DSH-alpha
+   New-Item -ItemType Directory -Force -Path <测试目录> | Out-Null
+   Set-Location <测试目录>
    npm init -y
    npm install --ignore-scripts --no-audit --no-fund @deepseek-ai/dsh@0.4.1-alpha.1
    ```
 
-   安装后官方 CLI 位于 `D:\DSH-alpha\node_modules\@deepseek-ai\dsh\lib\bin.js`（npm 也会生成 `.bin\dsh.cmd`）。官方会给出 EBADENGINE 提示如果调用 npm 的 Node 不是要求版本；请用符合要求的 Node 运行 DSH。
+   安装后官方 CLI 位于 `<测试目录>\node_modules\@deepseek-ai\dsh\lib\bin.js`（npm 也会生成 `.bin\dsh.cmd`）。官方会给出 EBADENGINE 提示如果调用 npm 的 Node 不是要求版本；请用符合要求的 Node 运行 DSH。
 3. 从本仓库的 GitHub **Pre-release `v0.4.1-alpha.1`** 下载并解压附件，得到 `dsh-cot-cn-constraint-0.4.1-alpha.1.tgz`。
-4. 为测试设定隔离的用户目录与 DSH 主目录（Windows  PowerShell 示例；请按你本机路径调整）：
+4. 为测试设定隔离的用户目录与 DSH 主目录（Windows PowerShell 示例；请把 `<测试目录>` 替换为自建的测试目录）：
 
    ```powershell
-   $env:DSH_HOME = 'D:\DSH-alpha\home'
-   $env:DSH_PROFILE_DIR = 'D:\DSH-alpha\home\profiles\web'
-   $env:USERPROFILE = 'D:\DSH-alpha\user'
+   $env:DSH_HOME = '<测试目录>\home'
+   $env:DSH_PROFILE_DIR = '<测试目录>\home\profiles\web'
+   $env:USERPROFILE = '<测试目录>\user'
    $env:HOME = $env:USERPROFILE
    $env:APPDATA = "$env:USERPROFILE\AppData\Roaming"
    $env:LOCALAPPDATA = "$env:USERPROFILE\AppData\Local"
@@ -140,13 +142,13 @@ DSH 官方接连发布：
 5. 用官方 alpha CLI 把测试版 tgz 安装到测试 profile。`dsh plugin` 需要 `pnpm` 在 PATH 中；若系统没有 pnpm，可先安装 pnpm，或像验证环境那样把 DSH Desktop 自带的 pnpm（11.28.5）做成指向 `pnpm.cjs` 的 `pnpm.cmd` shim：
 
    ```powershell
-   node D:\DSH-alpha\node_modules\@deepseek-ai\dsh\lib\bin.js plugin --profile web add D:\DSH-alpha\dsh-cot-cn-constraint-0.4.1-alpha.1.tgz
-   node D:\DSH-alpha\node_modules\@deepseek-ai\dsh\lib\bin.js plugin --profile web list dsh-cot-cn-constraint
+   node <测试目录>\node_modules\@deepseek-ai\dsh\lib\bin.js plugin --profile web add <测试目录>\dsh-cot-cn-constraint-0.4.1-alpha.1.tgz
+   node <测试目录>\node_modules\@deepseek-ai\dsh\lib\bin.js plugin --profile web list dsh-cot-cn-constraint
    ```
 
    验证环境输出：`dsh-cot-cn-constraint 0.4.1-alpha.1`（安装时无版本豁免，依赖 `@deepseek-ai/dsh-session@0.4.1-alpha.1`）。
-6. 启动官方 alpha Web（示例）：`node D:\DSH-alpha\node_modules\@deepseek-ai\dsh\lib\bin.js web --no-open --port 3913`，终端会打印带一次性 token 的 `http://127.0.0.1:3913/?token=...`，在浏览器打开，进入左侧「思维链管理」。
-7. 测试完毕：`node D:\DSH-alpha\node_modules\@deepseek-ai\dsh\lib\bin.js plugin --profile web remove dsh-cot-cn-constraint`，并删除自建的测试目录即可；不要对稳定版 `1.4.x` 的 profile 安装测试版 tgz。
+6. 启动官方 alpha Web（示例）：`node <测试目录>\node_modules\@deepseek-ai\dsh\lib\bin.js web --no-open --port 3913`，终端会打印带一次性 token 的 `http://127.0.0.1:3913/?token=...`，在浏览器打开，进入左侧「思维链管理」。
+7. 测试完毕：`node <测试目录>\node_modules\@deepseek-ai\dsh\lib\bin.js plugin --profile web remove dsh-cot-cn-constraint`，并删除自建的测试目录即可；不要对稳定版 `1.4.x` 的 profile 安装测试版 tgz。
 
 ## 7. 测试与验证记录
 
@@ -154,12 +156,12 @@ DSH 官方接连发布：
 
 - **自动化测试**：新增布局、交接路径等断言后，隔离 Node v24.22.3 与系统 Node v26.12.1 下全量 **86 / 86 通过**；`npm run check`、`git diff --check` 通过；`lib/client.js` 与 `lib/context/index.js` 经 `node --check`。
 - **官方桌面版部署**：本地安装程序 `deepseek-harness-0.4.1-alpha.1-win-x64.exe`（313,638,304 字节）；`ensure-isolated-env.ps1 -Version '0.4.1-alpha.1' -ResetSlot` 返回 `Ready=true, Action=deployed, Slot=0.4.1, Reinitialized=true`，`DeepSeek Harness.exe` 的 `FileVersion` 为 `0.4.1-alpha.1`；槽内自带 Node v24.22.3、pnpm 11.28.5；`invoke-isolated-dsh.ps1 ... --version` 输出 `0.4.1-alpha.1`。
-- **真实 Electron GUI**：在 `VENV\0.4.1` 槽位的隔离 `dsh-home\profiles\desktop` 无版本豁免安装新测试包（`plugin list` 显示 `dsh-cot-cn-constraint@0.4.1-alpha.1`，依赖 `@deepseek-ai/dsh-session@0.4.1-alpha.1`）。实际启动 `VENV\0.4.1\DeepSeek Harness.exe`（独立 `--user-data-dir` 与隔离环境），通过欢迎页「添加 API Key → 稍后配置」进入工作区并打开「思维链管理」；**真实桌面窗口显示四张卡片并排**，窗口截图与 DOM 实测见下：
+- **真实 Electron GUI**：在独立的 `0.4.1` 版本槽内的隔离 `desktop` profile 无版本豁免安装新测试包（`plugin list` 显示 `dsh-cot-cn-constraint@0.4.1-alpha.1`，依赖 `@deepseek-ai/dsh-session@0.4.1-alpha.1`）。实际启动该版本槽中的 `DeepSeek Harness.exe`（独立 `--user-data-dir` 与隔离环境），通过欢迎页「添加 API Key → 稍后配置」进入工作区并打开「思维链管理」；**真实桌面窗口显示四张卡片并排**，窗口截图与 DOM 实测见下：
   - 1282×821 窗口：4 个 `.dsfct-topgrid > .dsfct-card`，左上角 top 均为 161px，宽度均 228px、高度均 508px，`gridTemplateColumns` 为 `227.75px × 4`，无横向溢出；
   - 最大化 3840×2160：同一顶线 top=161px，四列均宽 869px、等高 246px，`gridTemplateColumns` 为 `869px × 4`，卡片与页面 `scrollWidth` 均未超过可用宽度；
   - 四张卡片标题/内容依次为「官方提示词中文化」「子智能体工具与连接器」「自动检测并翻译」「应用说明（先修改任意多个开关…）」。
 - **原文/译文填满下边缘（最大化 3840×2160）**：`.dsfct-page` 的 `scrollHeight=clientHeight=2118px`，无整页纵向滚动；`.dsfct-browser`、左右两个 `.dsfct-pane`、右侧 `.dsfct-detail` 均为 top=421px → bottom=2064px、高 1643px；「原版」「中文译文」两列 `.dsfct-pre` 均为 top=606px → bottom=2048px、高 1442px，可读内容在各自面板内部滚动并一直延伸到窗口下边缘附近。修复前详情面板仅高 753px、文字区被 `max-height:520px` 限制，约 1100px 下方区域空白，现已修正。
-- **桌面运行态 API**：`/api/dsh-cot-cn-constraint/status` 返回 `ok: true`、`runtimeVersion: "0.4.1-alpha.1"`、`runtimeLayout: "asar"`、`desktop: true`、`readOnlyOfficial: false`、`resources: "...\\VENV\\0.4.1\\resources"`、`profile: "...\\VENV\\0.4.1\\dsh-home\\profiles\\desktop"`、`stateDir: "...\\VENV\\0.4.1\\dsh-user\\.dsh\\dsh-cot-cn-constraint"`、`dataset: "...\\profiles\\desktop\\node_modules\\dsh-cot-cn-constraint\\data\\releases\\0.4.1-alpha.1"`；官方计数 `zh=0, source=90, missing=6`（全新 profile 未安装 6 项官方选装；对应原子智能体工具与连接器开关因全部缺失而禁用），第三方动态 0 条，`auto.enabled=false`；官方提示词主开关和自动翻译开关在桌面版中为可点击状态。界面未出现错误提示。
+- **桌面运行态 API**：`/api/dsh-cot-cn-constraint/status` 返回 `ok: true`、`runtimeVersion: "0.4.1-alpha.1"`、`runtimeLayout: "asar"`、`desktop: true`、`readOnlyOfficial: false`；`resources`、`profile`、`stateDir` 均位于隔离版本槽内，`dataset` 指向隔离安装副本的 `data/releases/0.4.1-alpha.1`；官方计数 `zh=0, source=90, missing=6`（全新 profile 未安装 6 项官方选装；对应原子智能体工具与连接器开关因全部缺失而禁用），第三方动态 0 条，`auto.enabled=false`；官方提示词主开关和自动翻译开关在桌面版中为可点击状态。界面未出现错误提示。
 - **修复后实际启用验证**：修复包重装进隔离 desktop profile 后，在真实 alpha GUI 点击「官方提示词中文化」暂存 90 项并点「应用并重启」：`last-result.json` 返回 `operation=batch, exitCode=0, changed=90, changedAsar=90, changedProfile=0, relaunched=true, relaunchError=""`，备份位于隔离状态目录的 `backups\2026-12-30T05-22-00-270Z`；重启后 `/status` 官方计数为 `zh=90, source=0, changed=0, missing=6`，界面显示「已开启」「已中文化 90/90 · 原版 0」，内容清单第一项标为「已中文化」。随后在 GUI 暂存并开启「自动检测并翻译」，界面显示「已开启」，`/status` 的 `auto.enabled=true`，`auto-state.json` 为 `phase=idle, reason=enabled, found=0`（隔离 profile 无第三方插件说明，未联网翻译），无需重启；验证结束时两项开关保持启用。
 - **未执行项**：未点击「取消」/还原、未测试逐项开关；未配置模型或发起真实模型对话、未联网自动翻译第三方说明；提示词注入/语言统计与 `dsh-context` 的完整回归仍以历史 Web 冒烟与自动化测试为依据。
 - **验证产物**：工作区内 `dist\dsh-cot-cn-constraint-0.4.1-alpha.1.tgz` 与 `dist\dsh-cot-cn-constraint-0.4.1-alpha.1-verify.zip`（最终哈希见交付汇报与 `SHA256SUMS-0.4.1-alpha.1.txt`）。本次为同一测试版版本号 `0.4.1-alpha.1` 的后续修订，已在 GitHub 的同一 `v0.4.1-alpha.1` Pre-release 中更新说明并替换附件（原 2026-12-29 首发构建被覆盖）。
@@ -181,11 +183,11 @@ DSH 官方接连发布：
 
 ### 7.2 隔离运行验证
 
-- 隔离环境：`VENV\0.4.1\runtime` 为通过 npm 安装的官方 `@deepseek-ai/dsh@0.4.1-alpha.1`（安装时 `npm install --ignore-scripts --no-audit --no-fund @deepseek-ai/dsh@0.4.1-alpha.1` 成功，394 个 `@deepseek-ai` 包）；运行时用 Node **v24.22.3**，并设置 `DSH_HOME=VENV\0.4.1\dsh-home`、`DSH_PROFILE_DIR=VENV\0.4.1\dsh-home\profiles\web`、`USERPROFILE/HOME/APPDATA/LOCALAPPDATA=VENV\0.4.1\dsh-user` 指向隔离目录，端口 `3913`，不触碰日常 `~/.dsh`。
+- 隔离环境：版本槽的 `runtime` 目录为通过 npm 安装的官方 `@deepseek-ai/dsh@0.4.1-alpha.1`（安装时 `npm install --ignore-scripts --no-audit --no-fund @deepseek-ai/dsh@0.4.1-alpha.1` 成功，394 个 `@deepseek-ai` 包）；运行时用 Node **v24.22.3**，并设置 `DSH_HOME=<隔离槽位>\dsh-home`、`DSH_PROFILE_DIR=<隔离槽位>\dsh-home\profiles\web`、`USERPROFILE/HOME/APPDATA/LOCALAPPDATA=<隔离槽位>\dsh-user` 指向隔离目录，端口 `3913`，不触碰日常 `~/.dsh`。
 - 官方 alpha CLI 的 `plugin --profile web add` 把本地测试 tgz 装入隔离 web profile（使用 DSH Desktop 自带 pnpm 11.28.5 的 shim；无版本豁免），最终安装 `dsh-cot-cn-constraint@0.4.1-alpha.1` 与 `@deepseek-ai/dsh-session@0.4.1-alpha.1`；`plugin --profile web list dsh-cot-cn-constraint` 显示 `dsh-cot-cn-constraint 0.4.1-alpha.1`。
-- 最终重装后的 Web `/api/dsh-cot-cn-constraint/status` 返回 HTTP 200：`runtimeVersion="0.4.1-alpha.1"`、`runtimeLayout="npm"`、`readOnlyOfficial=true`、`desktop=false`；`resources="...\VENV\0.4.1\runtime\node_modules"`；`dataset="...\VENV\0.4.1\dsh-home\profiles\web\node_modules\dsh-cot-cn-constraint\data\releases\0.4.1-alpha.1"`；`profile`、`stateDir`、`backupRoot` 均在 `VENV\0.4.1` 内。官方计数：`zh=0, source=90, previous=0, changed=0, missing=6`；分类 `initial-system 15/0、dynamic-context 27/0、tool-info 36/0、skill-guide 12/0、subagent-connectors 0/missing 6`（全新隔离 profile 未安装任何官方选装包）。`/catalog` 为 5 个分类共 96 项，`third-party` 为空；`/settings` 返回提示词注入六项默认全关（`promptInjection=off`、`trailingReminder=off`、`trailingNeutral=off`、`correctionBudget="0"`、`tailGuard=off`、`adaptiveBudget=off`）。
+- 最终重装后的 Web `/api/dsh-cot-cn-constraint/status` 返回 HTTP 200：`runtimeVersion="0.4.1-alpha.1"`、`runtimeLayout="npm"`、`readOnlyOfficial=true`、`desktop=false`；`resources`、`profile`、`stateDir`、`backupRoot` 与 `dataset` 均位于隔离版本槽及其 `web` profile 安装副本内。官方计数：`zh=0, source=90, previous=0, changed=0, missing=6`；分类 `initial-system 15/0、dynamic-context 27/0、tool-info 36/0、skill-guide 12/0、subagent-connectors 0/missing 6`（全新隔离 profile 未安装任何官方选装包）。`/catalog` 为 5 个分类共 96 项，`third-party` 为空；`/settings` 返回提示词注入六项默认全关（`promptInjection=off`、`trailingReminder=off`、`trailingNeutral=off`、`correctionBudget="0"`、`tailGuard=off`、`adaptiveBudget=off`）。
 - 无头 Edge（CDP 真实鼠标事件，独立临时用户目录）打开隔离实例：侧栏「思维链管理」可进入，三标签「提示词管理」「提示词注入」「上下文洞察」切换正常；提示词管理显示测试版只读说明（npm 运行时启动、官方提示词仅只读、官方开关与自动翻译暂不可用），保留统一自动翻译卡片与旧硬编码开关已移除说明；可见 99 个开关全部禁用（官方主开关、自动翻译与逐项开关；无第三方总开关或静态第三方开关）。「提示词注入」显示「注入已关闭」「尾部便签 关闭」「默认全部关闭，请按需开启」；「上下文洞察」可见 `Token 消耗`、`Token 统计`、`插件设置` 等区块；控制台错误 **0**。测试后已停止自己启动的隔离服务和浏览器进程。
-- 验证截图与报告位于 `D:\DeepSeek Harness\Temp\dsh-cot-v041-alpha\`（`ui-v041-*.png`、`ui-smoke-alpha-v041-report.json`、`alpha-status.json` 等，不随包发布）。
+- 验证截图与报告仅保存在本次验证任务的临时目录（`ui-v041-*.png`、`ui-smoke-alpha-v041-report.json`、`alpha-status.json` 等，不随包发布）。
 
 ### 7.3 已知限制与未覆盖范围（截至 v0.4.1-alpha.1 构建时）
 
@@ -199,10 +201,10 @@ DSH 官方接连发布：
 
 ## 8. 维护流程（下次测试版）
 
-1. 从稳定 `main`（或上一测试分支的已确认改动）新建分支 `prerelease/dsh-<DSH版本>`，保持 `main` 不变。
+1. 在 `alpha` 测试分支上从 `main`（或上一测试版本的已确认改动）继续，保持 `main` 不变；不另建分支。
 2. 获取官方该版本运行时（首选官方安装程序；无安装程序时从 npm 官方包解包），核对版本与来源哈希。
 3. 新建/更新该版本的冻结数据代 `data/releases/<DSH版本>/`：逐项比对官方原件，未变内容直接复用已有哈希，对变更项做三方合并并补译新模型可见文案；用 `writeBlob` 只把新原文/新译文写入共享 `data/blobs/`（已存在哈希不重复落盘），写完整 `formatVersion: 3` 逻辑清单与 catalog，再在 `lib/dataset.mjs` 登记该版本；不再为每个版本复制整份 `source/`、`files/`。
 4. 更新 `lib/dataset.mjs` 的版本映射与运行时布局识别（必要时适配）、`lib/apply.mjs` 只读/写入边界、`package.json` 版本/engines/依赖、README 测试版说明。
 5. 在 [CHANGELOG-PRERELEASE.md](CHANGELOG-PRERELEASE.md) 顶部追加该版本的日期、上游变化、数据覆盖、适配实现、验证结果与限制；不把测试版条目写入稳定版 CHANGELOG（除非稳定线也发布对应内容）。
-6. 在 `VENV\<主.次.修订>` 隔离槽位验证：测试包无豁免安装、`get status` 的 `runtimeVersion` / `dataset` / 计数与默认 `/settings`、只读写入拒绝、无头浏览器界面与控制台无错误；产出并交付一个验证压缩包。
+6. 在对应版本的隔离环境槽位验证：测试包无豁免安装、`get status` 的 `runtimeVersion` / `dataset` / 计数与默认 `/settings`、只读写入拒绝、无头浏览器界面与控制台无错误；产出并交付一个验证压缩包。
 7. 用户明确实机验证通过并授权后，只在 GitHub 创建 **Pre-release** + 附件，推送测试分支与 `v<DSH版本>` tag；**不**执行 `npm publish`、**不**创建正式 Release、**不**更新插件市场条目。稳定版发布仍走 `1.4.x` 流程。

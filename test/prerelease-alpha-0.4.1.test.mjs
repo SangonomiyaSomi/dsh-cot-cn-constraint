@@ -263,7 +263,7 @@ test('npm 运行时下状态逐文件只读校验官方包（source → zh → c
 
 test('测试版文档：PRERELEASE.md 与 CHANGELOG-PRERELEASE.md 记录定位、手动安装、版本规则与本次更新', () => {
   const guide = read('PRERELEASE.md')
-  for (const phrase of ['版本号与 DSH 同步', '只发布 GitHub Pre-release', '不发布 npm', '不提交插件市场', '0.4.1-alpha.1', '96 项', '手动安装', '没有桌面安装程序', '只读', 'CHANGELOG-PRERELEASE.md', '未来新测试版']) {
+  for (const phrase of ['版本号与 DSH 同步', '只发布 GitHub Pre-release', '不发布 npm', '不提交插件市场', '仅两条长期分支', 'alpha', '0.4.1-alpha.1', '96 项', '手动安装', '没有桌面安装程序', '只读', 'CHANGELOG-PRERELEASE.md', '未来新测试版']) {
     assert.ok(guide.includes(phrase), 'PRERELEASE.md 应说明：' + phrase)
   }
   const changelog = read('CHANGELOG-PRERELEASE.md')
@@ -277,4 +277,15 @@ test('测试版文档：PRERELEASE.md 与 CHANGELOG-PRERELEASE.md 记录定位�
   assert.ok(readme.includes('默认全部关闭') && readme.includes('按需开启') && readme.includes('统一接管') && readme.includes('应用并重启') && readme.includes('取消'))
   const stable = read('CHANGELOG.md')
   assert.match(stable, /^# Changelog\s+## 1\.4\.6 — 2026-12-29/, '稳定版 CHANGELOG 不应写入测试版条目')
+})
+
+test('测试分支的 Markdown 不包含本机目录、个人账户名或旧测试分支名', () => {
+  const docs = { 'README.md': read('README.md'), 'PRERELEASE.md': read('PRERELEASE.md'), 'CHANGELOG-PRERELEASE.md': read('CHANGELOG-PRERELEASE.md'), 'CHANGELOG.md': read('CHANGELOG.md'), 'THIRD-PARTY-NOTICES.md': read('THIRD-PARTY-NOTICES.md') }
+  for (const [file, text] of Object.entries(docs)) {
+    assert.ok(!/(?<![A-Za-z0-9])[A-Za-z]:[\\/]/.test(text), file + ' 不应包含 Windows 盘符绝对路径')
+    for (const forbidden of ['Kokom', 'Github Library', 'prerelease/dsh', 'D:\\DeepSeek Harness', 'D:\\DSH-alpha', 'VENV', '%LOCALAPPDATA%', '%USERPROFILE%', '%APPDATA%', '账户 `sango`']) {
+      assert.ok(!text.includes(forbidden), file + ' 不应包含本机目录或旧标识：' + forbidden)
+    }
+  }
+  assert.ok(docs['PRERELEASE.md'].includes('`main` 只承载正式版，`alpha` 只承载测试版'))
 })
