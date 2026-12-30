@@ -2,6 +2,41 @@
 
 本文件只记录 **测试版**（版本号与 DSH 同步，仅 GitHub Pre-release 手动分发）。正式版 1.4.x 的更新仍见 [CHANGELOG.md](CHANGELOG.md)；测试版定位、分支与数据来源见 [PRERELEASE.md](PRERELEASE.md)。
 
+## v0.4.1-alpha.1 — 2026-12-30 修订：内容寻址存储、四栏并排、详情撑满、修复隔离桌面版无法应用开关
+
+本次是在已发布的 `v0.4.1-alpha.1` 测试版上的后续调整，**版本号保持 `0.4.1-alpha.1`**；已作为同一 `v0.4.1-alpha.1` Pre-release 的修订重新发布并覆盖原附件，不影响正式版 `main`。
+
+### 数据存储改为内容寻址（为以后 0.4.1-rc.1 等版本准备）
+
+- 新增 `lib/storage.mjs`：`formatVersion: 3` 的清单带 `storage: { kind: 'content-addressed', algorithm: 'sha256', blobRoot: 'blobs'（根）/ '../../blobs'（release） }`；原文、译文与历史变体统一按内容 SHA-256 存于共享 `data/blobs/<sha256>`，读取时校验哈希、写入按哈希去重并原子落盘。
+- 根 rc.1–rc.5 数据（99 项，含 19 个变体）、`0.4.0-rc.1`（98 项）与 `0.4.1-alpha.1`（96 项）全部迁入同一 blob 仓库：**605 次逻辑内容引用 → 388 个唯一 blob（11,893,952 字节）**，消除 217 个重复文件、节省 3,780,027 字节；旧 `data/source`、`data/files`、`data/source-variants`、`data/localized-variants` 及两个 release 下的 `source/`、`files/` 已删除。各清单保留完整逻辑条目，变体只保存哈希与适用版本；`editions.json` 升至 `formatVersion: 2`（去掉 `file` 路径）。`data/runtime/injected.json` 运行时字典与 `data/legacy-thirdparty` 迁移素材不属于提示词冻结数据，保留原位。
+- 运行时：`lib/apply.mjs` 的写入/还原改为按清单哈希从共享 blob 读取原文、主译文、原版变体和旧 rc 专属译文，并保留旧 `formatVersion <= 2` 数据布局的兼容回落；`lib/host.js` 的 `/content` 内容详情也从共享 blob 按哈希读取中英原文/译文；状态判定、暂存批量应用、备份还原与 npm 运行时只读边界行为不变。
+- 工具：`tools/verify-patch.mjs`、`tools/build.mjs`、`tools/build-rc1-release.mjs`、`tools/extract-base.mjs`、`tools/extract-new.mjs` 均改为 blob 仓库读写。以后 DSH 新版本（如 `0.4.1-rc.1`）发布后，只需为新清单的每个原文/译文调用 `writeBlob`：未变哈希直接复用，**只有新出现的内容才新增 blob**，再放完整逻辑清单与 catalog 并在 `lib/dataset.mjs` 登记映射；不再整份复制未变文件。
+- 测试：新增 `test/blob-storage.test.mjs` 覆盖共享 blob 精确引用、无重复/无孤立、旧目录清理，并在临时目录模拟未来 `0.4.1-rc.1` 只新增 1 个变化译文 blob；`test/apply-engine.test.mjs` 增加 `formatVersion: 3` 仅 blob 仓库的读写与损坏拒绝断言；数据/版本测试改用 `readBlob`。系统 Node v26.12.1 与隔离 Node v24.22.3 下全量 **89 / 89 通过**，`npm run check`、`git diff --check` 通过。
+
+### 布局调整
+
+- 提示词管理顶部改为 `.dsfct-topgrid` 四列等高网格：**「官方提示词中文化」「子智能体工具与连接器」「自动检测并翻译」「应用说明」四个区块并排在同一行**。宽于 `1180px` 为四列并排；`≤1180px` 两列；`≤720px` 单列。
+- **原文/译文详情撑满下边缘**：提示词页改为纵向弹性布局，`.dsfct-browser` 占据四栏卡片与日志按钮之间的全部剩余高度，左右两栏等高；`.dsfct-detail` 改为弹性列，新增 `.dsfct-detail-body`，完整原文/完整译文（`.dsfct-fulltext`）与中英对照两栏的 `.dsfct-pre` 均取消 520px 上限并填满详情面板，可读区域贴到窗口下边缘，列表与正文各自在内部滚动，不再在下方留出大半屏空白。
+- 文案随布局调整：官方提示词与选装连接器的相对方位由“下方”改为“旁边”；npm 只读说明补充可使用官方 `0.4.1-alpha.1` 桌面安装程序或正式版桌面插件。暂存、应用并重启、取消的界面交互、自动翻译与数据代未改；另修复隔离桌面版的应用交接路径（见下）。
+- 用 `node tools/build-context-experiment.mjs` 重建 `lib/client.js`（1,677,755 字节，SHA-256 `46da0aa3a544a76d88b0088cf07913c5f3588727414abea710b2f578db351b84`）与 `lib/context/index.js`（264,828 字节，SHA-256 `9e858b0b68352cb49a5f815f0d2ce0c4ee463444f8ee99746dd1ab822d755e64`），`node --check` 通过。
+
+### 修复隔离桌面版无法启用开关（应用交接路径）
+
+- **现象与根因**：在隔离的官方 `0.4.1-alpha.1` 桌面版中点击开关并「应用并重启」后，重启完成但官方提示词仍为 `已中文化 0/90`、自动翻译仍关闭。隔离状态目录的 `last-result.json` / `apply.log` 显示替换助手退出码 1，报错 `找不到 app.asar: D:\DeepSeek Harness\VENV\0.4.1\dsh-user\AppData\Local\Programs\DeepSeek Harness\resources\app.asar`。根因是 `lib/host.js` 的 `schedule()` 只写操作计划，未把本 Host 已解析的 `resourcesDir/dataDir/profileDir/stateDir/backupRoot` 交给退出后独立运行的替换助手；`lib/apply.ps1` 调用 `apply.mjs` 时也未传 `--resources` 等参数，后者回落到默认 `%LOCALAPPDATA%\Programs\DeepSeek Harness\resources\app.asar`。隔离运行时把 `LOCALAPPDATA` 指向 `VENV\0.4.1\dsh-user\AppData\Local`，那里没有安装程序，故失败。这不是 npm 只读模式（`runtimeLayout=asar`、`desktop=true`、`readOnlyOfficial=false`），也不是「子智能体工具与连接器」因 0/6 选装、全部缺失而禁用的状态；这是测试版在非默认安装位置的交接缺陷（正式版日常默认安装路径恰好匹配，所以此前没有暴露）。
+- **修复**：`schedule()` 的 handoff 增加 `resourcesDir: RUNTIME_RESOURCES`、`dataDir: DATA`、`profileDir: PROFILE`、`stateDir: STATE_DIR`、`backupRoot: join(STATE_DIR, 'backups')`；`lib/apply.ps1` 读取这些字段，为原命令追加 `--resources/--data/--profile/--state-dir/--backup-root` 后调用 `apply.mjs`（旧 handoff 缺字段时保持旧默认；`apply.ps1` 仍为纯 ASCII）。`apply.mjs` 的参数解析已支持这些开关，未改替换/还原算法。新增测试断言 handoff 字段、透传参数与 ASCII 约束。
+- **真实桌面复测**：将修复包重装进隔离 desktop profile 后，在真实 alpha GUI 点击「官方提示词中文化」→暂存 90 项→「应用并重启」一次。`last-result.json`：`operation=batch`、`exitCode=0`、`changed=90`、`changedAsar=90`、`changedProfile=0`，备份位于 `...\backups\2026-12-30T05-22-00-270Z`，`relaunched=true`、`relaunchError=""`；重启后 `/status` 返回官方 `zh=90, source=0, changed=0, missing=6`，界面显示「已开启」「已中文化 90/90 · 原版 0」，内容清单第一项标为「已中文化」。随后同样通过 GUI 暂存并开启「自动检测并翻译」，界面显示「已开启」，`/status` 的 `auto.enabled=true`，`auto-state.json` 为 `phase=idle, reason=enabled, found=0`（隔离 profile 没有第三方插件说明，未联网翻译），无需重启即生效。验证后保持这两个开关在隔离实例中启用，供用户直接查看。
+
+### 官方桌面安装程序与实机验证
+
+- 官方已发布 DSH `0.4.1-alpha.1` 桌面安装程序（本机 `Installer\deepseek-harness-0.4.1-alpha.1-win-x64.exe`，313,638,304 字节）。测试版已改为可在隔离的官方桌面版中加载：`ensure-isolated-env.ps1 -Version '0.4.1-alpha.1' -ResetSlot` 部署至 `VENV\0.4.1`，`DeepSeek Harness.exe` 的 `FileVersion` 为 `0.4.1-alpha.1`；自带 Node v24.22.3、pnpm 11.28.5。npm 运行时 + 只读 Web 模式仍保留为备用路径。
+- 隔离 `dsh-home\profiles\desktop` 无版本豁免安装新测试 tgz（`dsh-cot-cn-constraint@0.4.1-alpha.1`、`@deepseek-ai/dsh-session@0.4.1-alpha.1`）；使用独立环境变量与 `--user-data-dir` 启动真实 Electron 桌面窗口，在欢迎页通过「添加 API Key → 稍后配置」进入工作区（未输入或配置任何 API Key）。
+- 真实桌面窗口打开「思维链管理」：四张卡片并排可见；DOM 实测直接子卡片数 4、同一顶线、等高且无横向溢出。窗口 1282×821 时四列各宽 228px、高 508px（`gridTemplateColumns: 227.75px ×4`）；最大化 3840×2160 时各宽 869px、高 246px（`869px ×4`）。
+- **下半区高度实测（最大化 3840×2160）**：`.dsfct-page` 的 `scrollHeight = clientHeight = 2118px`（无整页纵向滚动）；未显示顶部状态通知时 `.dsfct-browser`、左右 `.dsfct-pane` 与 `.dsfct-detail` 为 top=421px → bottom=2064px、高 **1643px**，「原版/中文译文」两列 `.dsfct-pre` 为 top=606px → bottom=2048px、高 **1442px**；启用后显示顶部状态通知时，四栏 top=213px、bottom=458px，`.dsfct-browser` 与 `.dsfct-detail` 仍为 bottom=2064px、高 **1592px**，两列 `.dsfct-pre` 仍为 bottom=2048px、高 **1391px**，在各自面板内部滚动。修复前右侧详情仅 753px 高、文字区被限制在 520px 并留下约 1100px 空白，此问题已修正。
+- 实际桌面运行态：`GET /api/dsh-cot-cn-constraint/status`（`ok: true`）返回 `runtimeVersion: "0.4.1-alpha.1"`、`runtimeLayout: "asar"`、`desktop: true`、`readOnlyOfficial: false`；`resources: "...\\VENV\\0.4.1\\resources"`、`profile: "...\\VENV\\0.4.1\\dsh-home\\profiles\\desktop"`、`stateDir: "...\\VENV\\0.4.1\\dsh-user\\.dsh\\dsh-cot-cn-constraint"`、`dataset` 指向隔离安装副本的 `data\\releases\\0.4.1-alpha.1`。修复交接路径并实际启用后，最终为官方 `zh=90, source=0, changed=0, missing=6`（6 项官方选装未安装，对应选装开关禁用）、第三方动态 0、`auto.enabled=true`；官方主开关与自动翻译开关均为「已开启」且可点击，界面无错误提示。
+- 实机动作：通过 CUA 在真实 alpha 窗口点击官方总开关 →「应用并重启」一次，再点击自动翻译开关 →「应用并重启」使其生效。修复后成功重写隔离槽位的 `app.asar`（90 个官方核心文件，有备份），重启后状态正确。未点击「取消」/还原；未配置模型或发送真实模型请求；隔离 profile 没有第三方插件说明，因此自动检测并翻译未进行联网翻译；逐项开关与提示词注入/语言统计的完整回归仍由自动化测试与历史 Web 冒烟覆盖。
+- 自动化测试：新增四栏布局、隔离交接路径等断言后，全量 **86 / 86 通过**（隔离 Node v24.22.3 与系统 Node v26.12.1）、`npm run check`、`git diff --check` 通过。
+
 ## v0.4.1-alpha.1 — 2026-12-29
 
 首个测试版：为 **DSH 0.4.1-alpha.1** 专门适配，插件版本号与 DSH 同步为 **`0.4.1-alpha.1`**。仅用于 GitHub Pre-release 手动安装测试；不发布 npm、不提交插件市场、不影响正式版 1.4.x。

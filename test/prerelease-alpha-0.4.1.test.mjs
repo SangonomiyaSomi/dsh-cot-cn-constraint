@@ -12,6 +12,7 @@ import {
   detectRuntimeLayout, detectRuntimeVersion, findNpmRuntimePackagesRoot,
   resolveDataset, resolveNpmPackagesRoot,
 } from '../lib/dataset.mjs'
+import { DATA_FORMAT_VERSION, isContentAddressedManifest, readBlob } from '../lib/storage.mjs'
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..')
 const DATA = path.join(ROOT, 'data')
@@ -28,12 +29,12 @@ const bySuffix = (suffix) => official.find((f) => f.path.endsWith(suffix))
 const sourceOf = (suffix) => {
   const f = bySuffix(suffix)
   assert.ok(f, '缺少条目: ' + suffix)
-  return fs.readFileSync(path.join(ALPHA, 'source', f.location, ...f.path.split('/')), 'utf8')
+  return readBlob(ALPHA, manifest, f.sourceSha256).toString('utf8')
 }
 const zhOf = (suffix) => {
   const f = bySuffix(suffix)
   assert.ok(f, '缺少条目: ' + suffix)
-  return fs.readFileSync(path.join(ALPHA, 'files', f.location, ...f.path.split('/')), 'utf8')
+  return readBlob(ALPHA, manifest, f.sha256).toString('utf8')
 }
 
 function makeSyntheticRuntime() {
@@ -74,10 +75,62 @@ test('测试分支版本号与 DSH 0.4.1-alpha.1 同步，仅声明该宿主且�
   assert.ok(client.includes('官方提示词开关与需要重启的自动翻译暂不可用'))
 })
 
+test('测试版提示词管理：四个区块并排在同一行，旧的开关两列容器已移除', () => {
+  const source = read('experimental', 'dsh-context', 'src', 'client', 'cotPromptManager.ts')
+  assert.ok(source.includes("'.dsfct-topgrid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;align-items:stretch}'"))
+  assert.ok(source.includes("'.dsfct-topgrid > .dsfct-card{min-width:0;box-sizing:border-box}'"))
+  assert.ok(source.includes('@media (max-width:1180px){.dsfct-topgrid{grid-template-columns:repeat(2,minmax(0,1fr))}}'))
+  assert.ok(source.includes('@media (max-width:720px){.dsfct-topgrid{grid-template-columns:1fr}}'))
+  assert.ok(source.includes("className: 'dsfct-topgrid'") && source.includes("'data-dsfct-topgrid': 'true'"))
+  assert.ok(source.includes('officialCard, optionalCard, autoCard, infoCard'), '四个区块必须同时作为同一网格的直接子项渲染')
+  assert.ok(!source.includes('dsfct-switches'), '不应保留旧的两列开关容器')
+  assert.ok(source.includes("'.dsfct-browser{display:grid;grid-template-columns:minmax(240px,300px) minmax(0,1fr);gap:14px;align-items:stretch;flex:1 1 auto;min-height:360px}'"))
+  assert.ok(source.includes("'.dsfct-page[data-dsfct-tab=\"prompts\"]{display:flex;flex-direction:column;padding-bottom:18px}'"))
+  assert.ok(source.includes("'.dsfct-detail-body{flex:1 1 auto;min-height:0;display:flex;flex-direction:column;gap:12px;overflow:auto}'"))
+  assert.ok(source.includes("'.dsfct-fulltext > .dsfct-pre{flex:1 1 auto;min-height:0;max-height:none}'"))
+  assert.ok(source.includes("h('div', { className: 'dsfct-detail-body' }, detailBody)"), '原文/译文内容需要独立的弹性容器')
+  assert.ok(source.includes("return h('div', { className: 'dsfct-fulltext' },"), '完整原文与完整译文需要填入详情面板剩余高度')
+  const client = read('lib', 'client.js')
+  assert.ok(client.includes('dsfct-topgrid') && client.includes('data-dsfct-topgrid') && client.includes('repeat(4,minmax(0,1fr))'), '构建产物应包含四栏并排布局')
+  assert.ok(client.includes('dsfct-detail-body') && client.includes('dsfct-fulltext'), '构建产物应包含撑满高度的详情与全文容器')
+  assert.ok(!client.includes('dsfct-switches'))
+  for (const title of ['官方提示词中文化', '子智能体工具与连接器', '自动检测并翻译', '应用并重启']) {
+    assert.ok(client.includes(title), '构建产物缺少预期提示词卡片内容: ' + title)
+  }
+})
+
+test('测试版桌面版应用交接：后台替换引擎沿用 Host 解析的隔离路径，不回落默认安装目录', () => {
+  const host = read('lib', 'host.js')
+  for (const fragment of [
+    'resourcesDir: RUNTIME_RESOURCES',
+    'dataDir: DATA',
+    'profileDir: PROFILE',
+    'stateDir: STATE_DIR',
+    "backupRoot: join(STATE_DIR, 'backups')",
+  ]) assert.ok(host.includes(fragment), '桌面交接 handoff 应包含解析后的路径: ' + fragment)
+  const ps1 = read('lib', 'apply.ps1')
+  for (const fragment of [
+    'if ($null -ne $handoff.resourcesDir) { $resourcesDir = [string]$handoff.resourcesDir }',
+    'if ($null -ne $handoff.dataDir) { $dataDir = [string]$handoff.dataDir }',
+    'if ($null -ne $handoff.profileDir) { $profileDir = [string]$handoff.profileDir }',
+    'if ($null -ne $handoff.stateDir) { $stateDir = [string]$handoff.stateDir }',
+    'if ($null -ne $handoff.backupRoot) { $backupRoot = [string]$handoff.backupRoot }',
+    "if ($resourcesDir) { $applyArgs += @('--resources', $resourcesDir) }",
+    "if ($dataDir) { $applyArgs += @('--data', $dataDir) }",
+    "if ($profileDir) { $applyArgs += @('--profile', $profileDir) }",
+    "if ($stateDir) { $applyArgs += @('--state-dir', $stateDir) }",
+    "if ($backupRoot) { $applyArgs += @('--backup-root', $backupRoot) }",
+  ]) assert.ok(ps1.includes(fragment), 'apply.ps1 应透传隔离路径参数: ' + fragment)
+  assert.equal(/[^\x00-\x7F]/.test(ps1), false, 'apply.ps1 必须保持纯 ASCII 以兼容 Windows PowerShell 5.1')
+})
+
 test('0.4.1-alpha.1 冻结数据：96 项（90 核心 + 6 官方选装）、npm 布局、Creator 预设退役且不恢复旧 alpha/静态第三方', () => {
   assert.equal(fs.existsSync(path.join(DATA, 'releases', '0.4.0-alpha.1')), false)
   assert.deepEqual(Object.keys(manifest.groups), ['official'])
-  assert.equal(manifest.formatVersion, 2)
+  assert.equal(manifest.formatVersion, DATA_FORMAT_VERSION)
+  assert.equal(manifest.formatVersion, 3)
+  assert.ok(isContentAddressedManifest(manifest))
+  assert.deepEqual(manifest.storage, { kind: 'content-addressed', algorithm: 'sha256', blobRoot: '../../blobs' })
   assert.equal(manifest.builtFor, '0.4.1-alpha.1')
   assert.equal(manifest.runtimeLayout, 'npm')
   assert.equal(official.length, manifest.files.length)
@@ -104,8 +157,8 @@ test('0.4.1-alpha.1 冻结数据：96 项（90 核心 + 6 官方选装）、npm 
 
 test('0.4.1-alpha.1 条目逐项哈希绑定官方 npm 原件与译文，关键变更文案已中文化且译文保留', () => {
   for (const f of manifest.files) {
-    const sb = fs.readFileSync(path.join(ALPHA, 'source', f.location, ...f.path.split('/')))
-    const zb = fs.readFileSync(path.join(ALPHA, 'files', f.location, ...f.path.split('/')))
+    const sb = readBlob(ALPHA, manifest, f.sourceSha256)
+    const zb = readBlob(ALPHA, manifest, f.sha256)
     assert.equal(sha256(sb), f.sourceSha256, '原件哈希不一致: ' + f.path)
     assert.equal(sha256(zb), f.sha256, '译文哈希不一致: ' + f.path)
     assert.notEqual(f.sourceSha256, f.sha256, '译文不能与原件同哈希: ' + f.path)

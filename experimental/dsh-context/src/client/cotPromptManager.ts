@@ -25,7 +25,11 @@ var CSS = [
   '.dsfct-sub{font-size:12.5px;color:var(--dsw-alias-label-secondary);margin-top:2px;line-height:1.45}',
   '.dsfct-head-actions{display:flex;align-items:center;gap:8px;flex:none}',
   '.dsfct-card{border:1px solid var(--dsw-alias-border-l1);border-radius:12px;background:var(--dsw-alias-bg-layer-1);padding:14px 16px}',
-  '.dsfct-switches{display:grid;grid-template-columns:repeat(auto-fit,minmax(420px,1fr));gap:12px}',
+  '.dsfct-topgrid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;align-items:stretch}',
+  '.dsfct-topgrid > .dsfct-card{min-width:0;box-sizing:border-box}',
+  '.dsfct-topgrid .dsfct-switch-card{gap:10px}',
+  '@media (max-width:1180px){.dsfct-topgrid{grid-template-columns:repeat(2,minmax(0,1fr))}}',
+  '@media (max-width:720px){.dsfct-topgrid{grid-template-columns:1fr}}',
   '.dsfct-switch-card{display:flex;gap:14px;align-items:flex-start;justify-content:space-between}',
   '.dsfct-switch-main{min-width:0;flex:1}',
   '.dsfct-switch-name{font-size:14.5px;font-weight:600;line-height:1.35}',
@@ -63,10 +67,10 @@ var CSS = [
   '.dsfct-btn{height:32px;padding:0 14px;border-radius:8px;border:1px solid var(--dsw-alias-border-l1);background:var(--dsw-alias-interactive-bg-hover,rgba(0,0,0,.05));color:var(--dsw-alias-label-primary);font-family:inherit;font-size:13px;cursor:pointer;white-space:nowrap}',
   '.dsfct-btn:hover{background:var(--dsw-alias-interactive-bg-active,rgba(0,0,0,.1))}',
   '.dsfct-btn:disabled{opacity:.5;cursor:default}',
-  '.dsfct-browser{display:grid;grid-template-columns:minmax(240px,300px) minmax(0,1fr);gap:14px;align-items:start}',
+  '.dsfct-browser{display:grid;grid-template-columns:minmax(240px,300px) minmax(0,1fr);gap:14px;align-items:stretch;flex:1 1 auto;min-height:360px}',
   '@media (max-width:860px){.dsfct-browser{grid-template-columns:1fr}}',
-  '.dsfct-pane{border:1px solid var(--dsw-alias-border-l1);border-radius:12px;background:var(--dsw-alias-bg-layer-1);overflow:hidden;min-width:0}',
-  '.dsfct-tree{max-height:calc(100vh - 360px);min-height:240px;overflow:auto;padding:8px}',
+  '.dsfct-pane{border:1px solid var(--dsw-alias-border-l1);border-radius:12px;background:var(--dsw-alias-bg-layer-1);overflow:hidden;min-width:0;min-height:0;display:flex;flex-direction:column}',
+  '.dsfct-tree{flex:1 1 auto;min-height:240px;overflow:auto;padding:8px}',
   '.dsfct-cat{font-size:11.5px;font-weight:600;letter-spacing:.03em;color:var(--dsw-alias-label-tertiary);padding:10px 8px 4px}',
   '.dsfct-file-row{display:flex;align-items:center;gap:4px;border-radius:8px;padding-right:7px}',
   '.dsfct-file-row:hover{background:var(--dsw-alias-interactive-bg-hover,rgba(0,0,0,.05))}',
@@ -77,11 +81,16 @@ var CSS = [
   '.dsfct-file-toggle[data-on="true"] .dsfct-knob{transform:translateX(16px)}',
   '.dsfct-file-label{font-size:12.5px;line-height:1.4;word-break:break-word}',
   '.dsfct-file-sub{font-size:11px;color:var(--dsw-alias-label-tertiary);margin-top:2px;word-break:break-all;line-height:1.35}',
-  '.dsfct-detail{padding:14px 16px;min-height:300px}',
+  '.dsfct-detail{padding:14px 16px;min-height:0}',
   '.dsfct-detail-head{display:flex;gap:10px;align-items:flex-start;justify-content:space-between}',
   '.dsfct-detail-title{font-size:14px;font-weight:600;line-height:1.45;word-break:break-word}',
   '.dsfct-detail-path{font-size:11.5px;color:var(--dsw-alias-label-tertiary);word-break:break-all;margin:4px 0 10px;font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}',
   '.dsfct-detail-meta{font-size:11.5px;color:var(--dsw-alias-label-tertiary);line-height:1.55;margin-bottom:10px}',
+  '.dsfct-detail-body{flex:1 1 auto;min-height:0;display:flex;flex-direction:column;gap:12px;overflow:auto}',
+  '.dsfct-detail-body > .dsfct-fulltext{flex:1 1 auto;min-height:0;display:flex;flex-direction:column}',
+  '.dsfct-fulltext > .dsfct-pre{flex:1 1 auto;min-height:0;max-height:none}',
+  '.dsfct-detail-body > .dsfct-seg{margin-bottom:0;flex:1 1 auto;min-height:240px;display:flex;flex-direction:column}',
+  '.dsfct-detail-body > .dsfct-seg > .dsfct-seg-label{flex:none}',
   '.dsfct-tabs{display:flex;gap:6px;margin-bottom:12px;flex-wrap:wrap}',
   '.dsfct-tab{height:28px;padding:0 12px;border-radius:999px;border:1px solid var(--dsw-alias-border-l1);background:transparent;color:var(--dsw-alias-label-secondary);font-family:inherit;font-size:12.5px;cursor:pointer}',
   '.dsfct-tab[data-active="true"]{background:var(--dsw-alias-label-primary);color:var(--dsw-alias-bg-layer-1);border-color:transparent}',
@@ -91,7 +100,9 @@ var CSS = [
   '.dsfct-worktab[data-active="true"]{color:var(--dsw-alias-label-primary);border-bottom-color:#4d6bfe}',
   '.dsfct-worktab:focus-visible{outline:2px solid var(--dsw-alias-state-focus,#4d6bfe);outline-offset:-2px}',
   '.dsfct-worktab-icon{display:inline-flex;align-items:center;justify-content:center;opacity:.82}',
-  '.dsfct-promptpane{display:flex;flex-direction:column;gap:14px;min-width:0}',
+  '.dsfct-promptpane{display:flex;flex-direction:column;gap:14px;min-width:0;flex:1 1 auto;min-height:0}',
+  '.dsfct-page[data-dsfct-tab="prompts"]{display:flex;flex-direction:column;padding-bottom:18px}',
+  '.dsfct-page[data-dsfct-tab="prompts"] .dsfct-shell{flex:1 1 auto;min-height:0}',
   '.dsfct-page[data-dsfct-tab="insights"]{display:flex;flex-direction:column;padding:18px 24px 0;overflow:hidden}',
   '.dsfct-page[data-dsfct-tab="insights"] .dsfct-shell{flex:1 1 auto;min-height:0;max-width:none;gap:10px}',
   '.dsfct-insightpane{flex:1 1 auto;min-height:0;display:flex;flex-direction:column;overflow:hidden}',
@@ -107,12 +118,13 @@ var CSS = [
   '.dsfct-injection-missing{flex:1 1 auto;display:flex;align-items:center;justify-content:center;color:var(--dsw-alias-label-secondary);font-size:13px}',
   '.dsfct-seg{margin-bottom:12px;border:1px solid var(--dsw-alias-border-l1);border-radius:10px;overflow:hidden}',
   '.dsfct-seg-label{font-size:11.5px;font-weight:600;padding:6px 10px;background:var(--dsw-alias-interactive-bg-hover,rgba(0,0,0,.04));color:var(--dsw-alias-label-secondary);border-bottom:1px solid var(--dsw-alias-border-l1)}',
-  '.dsfct-seg-cols{display:grid;grid-template-columns:1fr 1fr}',
+  '.dsfct-seg-cols{display:grid;grid-template-columns:1fr 1fr;flex:1 1 auto;min-height:0}',
   '@media (max-width:980px){.dsfct-seg-cols{grid-template-columns:1fr}}',
-  '.dsfct-seg-col{min-width:0}',
+  '.dsfct-seg-col{min-width:0;min-height:0;display:flex;flex-direction:column}',
   '.dsfct-seg-col + .dsfct-seg-col{border-left:1px solid var(--dsw-alias-border-l1)}',
   '@media (max-width:980px){.dsfct-seg-col + .dsfct-seg-col{border-left:none;border-top:1px solid var(--dsw-alias-border-l1)}}',
-  '.dsfct-seg-head{font-size:11px;font-weight:600;padding:5px 10px;color:var(--dsw-alias-label-tertiary);background:var(--dsw-alias-bg-layer-2,rgba(0,0,0,.025))}',
+  '.dsfct-seg-head{flex:none;font-size:11px;font-weight:600;padding:5px 10px;color:var(--dsw-alias-label-tertiary);background:var(--dsw-alias-bg-layer-2,rgba(0,0,0,.025))}',
+  '.dsfct-seg-col > .dsfct-pre{flex:1 1 auto;min-height:0;max-height:none}',
   '.dsfct-pre{margin:0;padding:10px 12px;font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:12px;line-height:1.55;white-space:pre-wrap;word-break:break-word;overflow-wrap:anywhere;max-height:520px;overflow:auto;color:var(--dsw-alias-label-primary)}',
   '.dsfct-muted{font-size:12.5px;color:var(--dsw-alias-label-tertiary);line-height:1.55}',
   '.dsfct-log-pre{margin:6px 0 0;padding:10px 12px;border-radius:8px;background:var(--dsw-alias-bg-layer-2,rgba(0,0,0,.035));font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:11.5px;line-height:1.5;white-space:pre-wrap;word-break:break-word;max-height:260px;overflow:auto}',
@@ -391,7 +403,7 @@ function FullText(props) {
     shown = text.slice(0, MAX_FULL_CHARS)
     truncated = true
   }
-  return h('div', null,
+  return h('div', { className: 'dsfct-fulltext' },
     truncated ? h('div', { className: 'dsfct-muted', style: { marginBottom: '8px' } },
       '文件较大（' + formatBytes(text.length) + '），此处显示前 ' + MAX_FULL_CHARS.toLocaleString() + ' 个字符；中英对照页签包含全部实际改动。') : null,
     h('pre', { className: 'dsfct-pre' }, shown))
@@ -524,7 +536,7 @@ function Browser(props) {
           onClick: function () { pickTab(t.id) },
         }, t.label)
       })),
-      detailBody)
+      h('div', { className: 'dsfct-detail-body' }, detailBody))
   } else {
     detail = h('div', { className: 'dsfct-pane dsfct-detail' },
       h('div', { className: 'dsfct-muted' }, '该分组暂无可展示的内容。'))
@@ -954,22 +966,30 @@ function PromptManagerPage(slotProps) {
           onClick: handleAutoDraftToggle,
         }, h('span', { className: 'dsfct-knob' })))))
 
-  var switches = h('div', { className: 'dsfct-switches' },
-    h(SwitchCard, {
-      groupId: 'official',
-      title: '官方提示词中文化',
-      desc: readOnlyNpm
-        ? '官方初始系统提示词、动态上下文注入、工具信息与技能说明（DSH 0.4.1-alpha.1 测试版读取官方 npm 包树，仅只读校验）。不含选装的子智能体工具与连接器，它们在下方有独立的“全部开启”开关。'
-        : '官方初始系统提示词、动态上下文注入、工具信息与技能说明（app.asar 内的官方包）。不含选装的子智能体工具与连接器，它们在下方有独立的“全部开启”开关。',
-      view: officialView, statusLoading: statusLoading, busy: busy, desktop: desktop, onToggle: handleToggle,
-    }),
-    optionalView && optionalView.total > 0 ? h(SwitchCard, {
-      groupId: OPTIONAL_OFFICIAL_CATEGORY,
-      title: '子智能体工具与连接器',
-      ariaLabel: '子智能体工具与连接器 · 全部开启',
-      desc: '选装的官方插件：子智能体工具，以及 Linear、Notion、腾讯文档、飞书等连接器。仅在对应插件已安装时生效；不计入上方“官方提示词中文化”的计数，这里用独立的“全部开启”开关统一管理。',
-      view: optionalView, statusLoading: statusLoading, busy: busy, desktop: desktop, onToggle: handleToggle,
-    }) : null)
+  var officialCard = h(SwitchCard, {
+    groupId: 'official',
+    title: '官方提示词中文化',
+    desc: readOnlyNpm
+      ? '官方初始系统提示词、动态上下文注入、工具信息与技能说明（DSH 0.4.1-alpha.1 测试版读取官方 npm 包树，仅只读校验）。不含选装的子智能体工具与连接器，它们在旁边有独立的“全部开启”开关。'
+      : '官方初始系统提示词、动态上下文注入、工具信息与技能说明（app.asar 内的官方包）。不含选装的子智能体工具与连接器，它们在旁边有独立的“全部开启”开关。',
+    view: officialView, statusLoading: statusLoading, busy: busy, desktop: desktop, onToggle: handleToggle,
+  })
+  var optionalCard = optionalView && optionalView.total > 0 ? h(SwitchCard, {
+    groupId: OPTIONAL_OFFICIAL_CATEGORY,
+    title: '子智能体工具与连接器',
+    ariaLabel: '子智能体工具与连接器 · 全部开启',
+    desc: '选装的官方插件：子智能体工具，以及 Linear、Notion、腾讯文档、飞书等连接器。仅在对应插件已安装时生效；不计入旁边“官方提示词中文化”的计数，这里用独立的“全部开启”开关统一管理。',
+    view: optionalView, statusLoading: statusLoading, busy: busy, desktop: desktop, onToggle: handleToggle,
+  }) : null
+
+  // 测试版布局：把官方提示词、子智能体工具与连接器、自动检测并翻译、说明四个区块放进同一行。
+  var infoCard = readOnlyNpm
+    ? h('div', { className: 'dsfct-card dsfct-info' },
+      '当前是 DSH 0.4.1-alpha.1 的 npm 运行时测试版：官方提示词按冻结数据代逐项只读校验，不能在此运行时内改写官方 npm 包或 app.asar；官方提示词开关与需要退出重启的自动翻译暂不可用。提示词注入（默认全部关闭，按需热设置）、上下文洞察、语言统计与设置仍可使用。需要完整提示词中文化与第三方自动翻译应用时，请使用 0.4.1-alpha.1 桌面安装程序或正式版桌面插件。')
+    : h('div', { className: 'dsfct-card dsfct-info' },
+      '先修改任意多个开关，再点“应用并重启”一次提交；点“取消”会撤销所有未应用的修改。应用时 DSH 退出，助手在退出后统一校验并替换（替换前自动备份到 ~/.dsh/dsh-cot-cn-constraint/backups），完成后自动重启一次。官方主开关只覆盖核心提示词，选装的“子智能体工具与连接器”使用自己的“全部开启”开关；下方内容清单里每个官方提示词也都有自己的开关。第三方插件说明不再提供旧的分插件硬编码开关，统一由“自动检测并翻译”接管：开启后自动检测并翻译当前已安装第三方插件的说明，关闭时还原自动译文并保留缓存。重启后请新建会话以加载新的系统提示词。')
+  var topGrid = h('div', { className: 'dsfct-topgrid', 'data-dsfct-topgrid': 'true' },
+    officialCard, optionalCard, autoCard, infoCard)
 
   var pendingChanges = buildDraftChanges(status, draft)
   var autoChangePending = autoDraft !== null && autoDraft !== autoOn
@@ -1101,14 +1121,8 @@ function PromptManagerPage(slotProps) {
         : '当前不是 DeepSeek Harness 桌面版（或无法识别主进程），开关已被禁用；仍可浏览内容清单。') : null,
     error ? h('div', { className: 'dsfct-error' }, error) : null,
     notice ? h('div', { className: 'dsfct-notice' }, notice) : null,
-    switches,
-    autoCard,
+    topGrid,
     draftBar,
-    readOnlyNpm
-      ? h('div', { className: 'dsfct-card dsfct-info' },
-        '当前是 DSH 0.4.1-alpha.1 的 npm 运行时测试版：官方提示词按冻结数据代逐项只读校验，不能在此运行时内改写官方 npm 包或 app.asar；官方提示词开关与需要退出重启的自动翻译暂不可用。提示词注入（默认全部关闭，按需热设置）、上下文洞察、语言统计与设置仍可使用。需要完整提示词中文化与第三方自动翻译应用时，请使用正式版桌面插件。')
-      : h('div', { className: 'dsfct-card dsfct-info' },
-        '先修改任意多个开关，再点“应用并重启”一次提交；点“取消”会撤销所有未应用的修改。应用时 DSH 退出，助手在退出后统一校验并替换（替换前自动备份到 ~/.dsh/dsh-cot-cn-constraint/backups），完成后自动重启一次。官方主开关只覆盖核心提示词，选装的“子智能体工具与连接器”使用自己的“全部开启”开关；下方内容清单里每个官方提示词也都有自己的开关。第三方插件说明不再提供旧的分插件硬编码开关，统一由“自动检测并翻译”接管：开启后自动检测并翻译当前已安装第三方插件的说明，关闭时还原自动译文并保留缓存。重启后请新建会话以加载新的系统提示词。'),
     catalogError ? h('div', { className: 'dsfct-error' }, '读取内容清单失败：' + catalogError) : null,
     catalog ? h(Browser, { catalog: catalog, status: status, onToggleFile: handleToggleFile, statusLoading: statusLoading, busy: busy, desktop: desktop, draft: draft }) : h('div', { className: 'dsfct-card dsfct-muted' }, '正在加载内容清单…'),
     h('div', { className: 'dsfct-card' },

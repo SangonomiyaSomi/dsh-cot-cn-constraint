@@ -1,13 +1,15 @@
-// 从当前安装的 app.asar 提取"新增覆盖"的官方文件原版到 data/source/asar/。
+// 从当前安装的 app.asar 提取"新增覆盖"的官方文件原版到内容寻址仓库 data/blobs/<sha256>。
 // 仅提取 lib/ 下的 .js 文件（排除 .d.ts/.map）；跳过基础 manifest 已覆盖的路径。
 import fs from 'node:fs';
 import path from 'node:path';
 import crypto from 'node:crypto';
 import { fileURLToPath } from 'node:url';
+import { writeBlob } from '../lib/storage.mjs';
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 const ROOT = path.resolve(HERE, '..');
 const DATA = path.join(ROOT, 'data');
+const BLOBS = path.join(DATA, 'blobs');
 const RES = process.env.DSH_RESOURCES || path.join(process.env.LOCALAPPDATA, 'Programs', 'DeepSeek Harness', 'resources');
 const ASAR = path.join(RES, 'app.asar');
 
@@ -74,9 +76,7 @@ let n = 0, total = 0;
 const report = [];
 for (const [p, e] of entries) {
   const buf = readEntry(fd, base, e);
-  const out = path.join(DATA, 'source', 'asar', ...p.split('/'));
-  fs.mkdirSync(path.dirname(out), { recursive: true });
-  fs.writeFileSync(out, buf);
+  writeBlob(BLOBS, buf);
   n++; total += buf.length;
   // 提取 defineTool 名称
   const text = buf.toString('utf8');
@@ -84,5 +84,5 @@ for (const [p, e] of entries) {
   report.push({ path: p, size: buf.length, tools: [...new Set(names)] });
 }
 fs.closeSync(fd);
-console.log(`extracted ${n} new files, ${(total / 1024).toFixed(1)} KB`);
+console.log(`extracted ${n} new source files into content-addressed blobs, ${(total / 1024).toFixed(1)} KB`);
 for (const r of report) console.log(`${String(r.size).padStart(8)}  ${r.path}  ${r.tools.length ? '  TOOLS: ' + r.tools.join(',') : ''}`);

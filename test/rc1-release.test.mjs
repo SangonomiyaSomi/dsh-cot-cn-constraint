@@ -6,6 +6,7 @@ import path from 'node:path'
 import crypto from 'node:crypto'
 import { fileURLToPath } from 'node:url'
 import { RC1_RUNTIME, RC1_RELEASE, PRERELEASE_RUNTIME, PRERELEASE_RELEASE, RELEASE_DATASETS, detectRuntimeVersion, detectRuntimeLayout, findNpmRuntimePackagesRoot, resolveDataset, resolveNpmPackagesRoot, resolveResources } from '../lib/dataset.mjs'
+import { DATA_FORMAT_VERSION, isContentAddressedManifest, readBlob } from '../lib/storage.mjs'
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..')
 const DATA = path.join(ROOT, 'data')
@@ -20,10 +21,11 @@ const official = manifest.files.filter((f) => f.group === 'official')
 const optionalOfficial = official.filter((f) => f.category === 'subagent-connectors')
 const coreOfficial = official.filter((f) => f.category !== 'subagent-connectors')
 const byPath = (suffix) => official.find((f) => f.path.endsWith(suffix))
+const releaseBlob = (digest) => readBlob(RELEASE, manifest, digest)
 const zhOf = (suffix) => {
   const f = byPath(suffix)
   assert.ok(f, '缺少官方条目: ' + suffix)
-  return fs.readFileSync(path.join(RELEASE, 'files', 'asar', ...f.path.split('/')), 'utf8')
+  return releaseBlob(f.sha256).toString('utf8')
 }
 
 test('rc.1 使用独立冻结数据代，旧 0.4.0-alpha.1 已移除，测试分支的 0.4.1-alpha.1 独立冻结，旧 rc 根清单保留且未知版本不回退到冻结代', () => {
@@ -34,7 +36,10 @@ test('rc.1 使用独立冻结数据代，旧 0.4.0-alpha.1 已移除，测试分
   assert.deepEqual(RELEASE_DATASETS, { '0.4.0-rc.1': '0.4.0-rc.1', '0.4.1-alpha.1': '0.4.1-alpha.1' })
   assert.equal(fs.existsSync(PREVIOUS), false, 'alpha.1 冻结数据代必须已删除')
   assert.equal(fs.existsSync(RELEASE_ALPHA), true, '测试版 0.4.1-alpha.1 应使用独立冻结目录')
-  assert.equal(manifest.formatVersion, 2)
+  assert.equal(manifest.formatVersion, DATA_FORMAT_VERSION)
+  assert.equal(manifest.formatVersion, 3)
+  assert.ok(isContentAddressedManifest(manifest))
+  assert.deepEqual(manifest.storage, { kind: 'content-addressed', algorithm: 'sha256', blobRoot: '../../blobs' })
   assert.equal(manifest.builtFor, '0.4.0-rc.1')
   assert.equal(coreOfficial.length, 92, '核心官方提示保持 92 项')
   assert.equal(optionalOfficial.length, 6, '官方选装分类恢复 6 项')
@@ -91,8 +96,8 @@ test('rc.1 每个官方条目绑定冻结原件与译文哈希；第三方插件
     assert.ok(f.group === 'official')
     assert.match(f.sourceSha256, /^[0-9a-f]{64}$/)
     assert.match(f.sha256, /^[0-9a-f]{64}$/)
-    const source = fs.readFileSync(path.join(RELEASE, 'source', f.location, ...f.path.split('/')))
-    const zh = fs.readFileSync(path.join(RELEASE, 'files', f.location, ...f.path.split('/')))
+    const source = releaseBlob(f.sourceSha256)
+    const zh = releaseBlob(f.sha256)
     assert.equal(sha256(source), f.sourceSha256, 'rc.1 原件哈希: ' + f.path)
     assert.equal(sha256(zh), f.sha256, 'rc.1 译文哈希: ' + f.path)
     assert.notEqual(f.sha256, f.sourceSha256, '译文不得等于英文原版: ' + f.path)
@@ -119,8 +124,8 @@ test('rc.1 官方选装分类已恢复：profile 位置、同版本官方包原�
   for (const f of optionalOfficial) {
     assert.equal(f.location, 'profile')
     assert.equal(f.category, 'subagent-connectors')
-    const src = fs.readFileSync(path.join(RELEASE, 'source', 'profile', ...f.path.split('/')))
-    const zh = fs.readFileSync(path.join(RELEASE, 'files', 'profile', ...f.path.split('/')))
+    const src = releaseBlob(f.sourceSha256)
+    const zh = releaseBlob(f.sha256)
     assert.equal(sha256(src), f.sourceSha256)
     assert.equal(sha256(zh), f.sha256)
     assert.notEqual(f.sha256, f.sourceSha256)
@@ -144,7 +149,7 @@ test('rc.1 官方选装分类已恢复：profile 位置、同版本官方包原�
   const profileZh = (suffix) => {
     const item = optionalOfficial.find((f) => f.path.endsWith(suffix))
     assert.ok(item, '缺少官方选装条目: ' + suffix)
-    return fs.readFileSync(path.join(RELEASE, 'files', 'profile', ...item.path.split('/')), 'utf8')
+    return releaseBlob(item.sha256).toString('utf8')
   }
   const feishu = profileZh('/dsh-feishu/lib/index.js')
   assert.ok(feishu.includes('内嵌的 lark-cli 指南'))

@@ -1,9 +1,14 @@
 {
-  "formatVersion": 2,
+  "formatVersion": 3,
   "builtFor": "0.4.1-alpha.1",
   "runtimeLayout": "npm",
   "note": "DSH 0.4.1-alpha.1 无桌面安装程序；原件取自官方 npm @deepseek-ai/* 0.4.1-alpha.1 包树与官方选装包，路径前缀沿用 asar 兼容布局。",
-  "generatedAt": "2026-12-29T13:52:09.252Z",
+  "storage": {
+    "kind": "content-addressed",
+    "algorithm": "sha256",
+    "blobRoot": "../../blobs"
+  },
+  "generatedAt": "2026-12-30T05:36:12.928Z",
   "groups": {
     "official": {
       "label": "官方提示词"

@@ -5,11 +5,12 @@ import fs from 'node:fs'
 import path from 'node:path'
 import crypto from 'node:crypto'
 import { fileURLToPath } from 'node:url'
+import { DATA_FORMAT_VERSION, isContentAddressedManifest, readBlob } from '../lib/storage.mjs'
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..')
 const DATA = path.join(ROOT, 'data')
 const sha256 = (buf) => crypto.createHash('sha256').update(buf).digest('hex')
-const read = (rel) => fs.readFileSync(path.join(DATA, ...rel.split('/')))
+const readSha = (digest) => readBlob(DATA, manifest, digest)
 const readJson = (rel) => JSON.parse(fs.readFileSync(path.join(DATA, ...rel.split('/')), 'utf8'))
 const manifest = readJson('manifest.json')
 const editions = readJson('editions.json')
@@ -80,26 +81,31 @@ const OFFICIAL_EDITION_MATRIX = {
 }
 
 test('分版本译文数据自洽：主数据为 rc.5，旧版原件、译文、适用版本均可验证', () => {
-  assert.equal(manifest.formatVersion, 2)
+  assert.equal(manifest.formatVersion, DATA_FORMAT_VERSION)
+  assert.equal(manifest.formatVersion, 3)
+  assert.ok(isContentAddressedManifest(manifest))
   assert.equal(manifest.builtFor, '0.3.0-rc.5')
   assert.equal(manifest.files.length, 99)
-  assert.equal(editions.formatVersion, 1)
+  assert.equal(editions.formatVersion, 2)
   assert.equal(editions.variants.length, 9)
+  assert.ok(editions.variants.every((v) => !('file' in v)), 'editions.json 只保存哈希引用')
   const pkg = JSON.parse(fs.readFileSync(path.join(ROOT, 'package.json'), 'utf8'))
   assert.equal(pkg.version, '0.4.1-alpha.1')
   // 预发布测试分支：版本与 DSH 0.4.1-alpha.1 同步，仅用于验证该宿主；旧稳定数据保持冻结。
   assert.equal(pkg.engines.dsh, '0.4.1-alpha.1')
   let localizedTotal = 0
   for (const item of manifest.files) {
-    assert.equal(sha256(read(`source/${item.location}/${item.path}`)), item.sourceSha256)
-    assert.equal(sha256(read(`files/${item.location}/${item.path}`)), item.sha256)
+    assert.equal(sha256(readSha(item.sourceSha256)), item.sourceSha256)
+    assert.equal(sha256(readSha(item.sha256)), item.sha256)
     for (const variant of item.sourceVariants || []) {
-      assert.equal(sha256(read(variant.file)), variant.sha256, `原版变体哈希不一致：${item.path}`)
+      assert.deepEqual(Object.keys(variant), ['sha256'])
+      assert.equal(sha256(readSha(variant.sha256)), variant.sha256, `原版变体哈希不一致：${item.path}`)
     }
     for (const localized of item.localizedVariants || []) {
       localizedTotal++
       assert.ok((item.sourceVariants || []).some((v) => v.sha256 === localized.sourceSha256), `专属译文缺少对应原版变体：${item.path}`)
-      assert.equal(sha256(read(localized.file)), localized.sha256, `专属译文哈希不一致：${item.path}`)
+      assert.deepEqual(Object.keys(localized).sort(), ['sha256', 'sourceSha256', 'versions'])
+      assert.equal(sha256(readSha(localized.sha256)), localized.sha256, `专属译文哈希不一致：${item.path}`)
       assert.ok(localized.versions.length > 0 && localized.versions.every((v) => /^0\.3\.0-rc\.[1-4]$/.test(v)))
       assert.notEqual(localized.sha256, localized.sourceSha256)
       assert.notEqual(localized.sha256, item.sha256)
@@ -124,7 +130,7 @@ test('官方 rc.1–rc.5 原件指纹与选定译文稳定，旧版本不会被�
         const hits = (item.localizedVariants || []).filter((v) => v.sourceSha256 === source)
         assert.equal(hits.length, 1, `${rel} 在 ${VERSIONS[i]} 应恰有一个专属译文`)
         assert.ok(hits[0].versions.includes(VERSIONS[i]), `${rel} 的专属译文版本范围应包含 ${VERSIONS[i]}`)
-        assert.equal(sha256(read(hits[0].file)), hits[0].sha256)
+        assert.equal(sha256(readSha(hits[0].sha256)), hits[0].sha256)
         target = hits[0].sha256
       }
       assert.equal(target, expectedTarget, `${rel} @ ${VERSIONS[i]} 的译文目标不符`)
@@ -147,16 +153,16 @@ test('新增官方技能正文已全部纳入精翻，computer-use 两代内容�
     assert.equal(item.category, 'skill-guide')
     assert.equal(item.label, spec.label)
     assert.deepEqual((item.localizedVariants || []).flatMap((v) => v.versions).sort(), spec.variants.sort())
-    const zh = read(`files/asar/${fullPath}`).toString('utf8')
+    const zh = readSha(item.sha256).toString('utf8')
     assert.ok(/[\u4e00-\u9fff]/u.test(zh))
     assert.ok(!zh.includes('\uFFFD'))
   }
   const cua = manifest.files.find((f) => f.path.endsWith('/dsh-cua/assets/computer-use.md'))
-  const zhNew = read(`files/asar/${cua.path}`).toString('utf8')
+  const zhNew = readSha(cua.sha256).toString('utf8')
   assert.ok(zhNew.includes('**强制前提：**') && zhNew.includes('`useSystemInput: true`') && zhNew.includes('`cua.getCapabilities()`'))
   assert.ok(!zhNew.includes('**Mandatory prerequisite:**'))
   const oldEdition = cua.localizedVariants[0]
-  const zhOld = read(oldEdition.file).toString('utf8')
+  const zhOld = readSha(oldEdition.sha256).toString('utf8')
   assert.ok(zhOld.includes('下文中的级别是 cua 说明中定义的干扰级别。'))
   assert.ok(!zhOld.includes('强制前提：'), 'rc.1/rc.2 译文不应套用 rc.3+ 新增的强制前提段')
   assert.notEqual(sha256(Buffer.from(zhOld, 'utf8')), cua.sha256)
@@ -164,8 +170,10 @@ test('新增官方技能正文已全部纳入精翻，computer-use 两代内容�
   for (const text of [zhOld, zhNew]) assert.ok(text.includes('foregroundChanged: true'))
   assert.ok(zhNew.includes('`useSystemInput: true`') && zhNew.includes('`invoke(elementId)`'))
   assert.ok(!zhOld.includes('useSystemInput'), '旧版译文不应凭空加入新版才有的系统输入说明')
-  const plugins = read('files/asar/dsh/node_modules/@deepseek-ai/dsh-plugin-recommendations/skills/official-plugins.md').toString('utf8')
+  const pluginsItem = manifest.files.find((f) => f.path.endsWith('/dsh-plugin-recommendations/skills/official-plugins.md'))
+  const plugins = readSha(pluginsItem.sha256).toString('utf8')
   assert.ok(plugins.includes('"enable_official_plugin"') && plugins.includes('`installed: false`') && plugins.includes('`action-card`'))
-  const badge = read('files/asar/dsh/node_modules/@deepseek-ai/dsh-skill-badge/assets/dsh-badge.md').toString('utf8')
+  const badgeItem = manifest.files.find((f) => f.path.endsWith('/dsh-skill-badge/assets/dsh-badge.md'))
+  const badge = readSha(badgeItem.sha256).toString('utf8')
   assert.ok(badge.includes('```markdown') && badge.includes('https://img.shields.io/badge/powered_by-dsh-4D6BFE?style=flat-square&logo=deepseek&logoColor=white') && badge.includes('121×20'))
 })

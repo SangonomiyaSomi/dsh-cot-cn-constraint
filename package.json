@@ -58,7 +58,7 @@
   ],
   "scripts": {
     "build": "node tools/build.mjs",
-    "check": "node --check index.js && node --check lib/host.js && node --check lib/client.js && node --check lib/apply.mjs && node --check lib/dataset.mjs && node --check lib/autotranslate.mjs && node --check lib/third-party.mjs && node --check lib/runtime-translate.mjs && node --check lib/lang-stats.mjs && node --check lib/prompt-injection.mjs && node --check lib/experimental-settings.mjs && node --check lib/context/index.js && node --check lib/helper.cjs",
+    "check": "node --check index.js && node --check lib/host.js && node --check lib/client.js && node --check lib/apply.mjs && node --check lib/dataset.mjs && node --check lib/storage.mjs && node --check lib/autotranslate.mjs && node --check lib/third-party.mjs && node --check lib/runtime-translate.mjs && node --check lib/lang-stats.mjs && node --check lib/prompt-injection.mjs && node --check lib/experimental-settings.mjs && node --check lib/context/index.js && node --check lib/helper.cjs && node --check tools/build.mjs && node --check tools/build-rc1-release.mjs && node --check tools/verify-patch.mjs",
     "test": "node --test test/*.test.mjs",
     "build:context-experiment": "node tools/build-context-experiment.mjs"
   },
