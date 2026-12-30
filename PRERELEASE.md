@@ -102,12 +102,12 @@ DSH 官方接连发布：
 官方安装程序 `deepseek-harness-0.4.1-alpha.1-win-x64.exe` 已发布（可从本地安装程序库取用）。推荐使用独立的版本槽和用户目录，以免影响日常桌面版与正式版插件；本次验证使用技能脚本部署到独立的 `0.4.1` 版本槽：
 
 1. 准备隔离槽位：`ensure-isolated-env.ps1 -Version '0.4.1-alpha.1' -ResetSlot`。它只清空 `0.4.1` 槽位，再用 7-Zip 解包官方安装程序（不运行安装向导、不写注册表）；部署后核对 `DeepSeek Harness.exe` 的 `FileVersion` 为 `0.4.1-alpha.1`。
-2. 启动隔离桌面 GUI 前，把 `DSH_HOME`、`DSH_PROFILE_DIR` 指向 `<隔离槽位>\dsh-home` 及 `<隔离槽位>\dsh-home\profiles\desktop`，把 `USERPROFILE`、`HOME`、`APPDATA`、`LOCALAPPDATA`、`TEMP`、`TMP` 指向 `<隔离槽位>\dsh-user` / 任务临时目录；另用 `--user-data-dir=<隔离槽位>\dsh-user\AppData\Roaming\dsh-cot-v041-desktop` 隔离 Electron 状态。不要直接使用日常 `~/.dsh`。
+2. 启动隔离桌面 GUI 前，把 `DSH_HOME`、`DSH_PROFILE_DIR` 指向 `<隔离槽位>\dsh-home` 及 `<隔离槽位>\dsh-home\profiles\desktop`，把 `USERPROFILE`、`HOME`、`APPDATA`、`LOCALAPPDATA`、`TEMP`、`TMP` 指向 `<隔离槽位>\dsh-user` / 任务临时目录；另用 `--user-data-dir=<隔离 Electron 用户目录>` 隔离 Electron 状态。不要直接使用日常 `~/.dsh`。
 3. 首次启动官方桌面版以初始化 `dsh-home\profiles\desktop`。欢迎页可点「添加 API Key → 稍后配置」跳过登录（不需要输入密钥；跳过只进入工作区页面，模型调用仍需自行配置）。完全退出桌面版后，在隔离槽位安装测试 tgz：
 
    ```powershell
    # 在 DSH 隔离环境包装脚本 invoke-isolated-dsh.ps1 中运行（脚本位于技能目录，<下载目录> 替换为测试包所在目录）
-   & '<技能脚本目录>\invoke-isolated-dsh.ps1' -Version '0.4.1-alpha.1' -TaskName 'dsh-cot-v041-layout' -CliArgs @('plugin','--profile','desktop','add','<下载目录>\dsh-cot-cn-constraint-0.4.1-alpha.1.tgz')
+   & '<技能脚本目录>\invoke-isolated-dsh.ps1' -Version '0.4.1-alpha.1' -TaskName '<验证任务名>' -CliArgs @('plugin','--profile','desktop','add','<下载目录>\dsh-cot-cn-constraint-0.4.1-alpha.1.tgz')
    ```
 
 4. 再次启动隔离桌面版，进入左侧「思维链管理」：提示词管理顶部应看到「官方提示词中文化」「子智能体工具与连接器」「自动检测并翻译」「应用说明」四块并排（最大化窗口时四列最清晰）。本次验证使用官方 `0.4.1-alpha.1` 桌面安装程序，状态为 `runtimeLayout: "asar"`、`desktop: true`、`readOnlyOfficial: false`。

@@ -283,7 +283,7 @@ test('测试分支的 Markdown 不包含本机目录、个人账户名或旧测�
   const docs = { 'README.md': read('README.md'), 'PRERELEASE.md': read('PRERELEASE.md'), 'CHANGELOG-PRERELEASE.md': read('CHANGELOG-PRERELEASE.md'), 'CHANGELOG.md': read('CHANGELOG.md'), 'THIRD-PARTY-NOTICES.md': read('THIRD-PARTY-NOTICES.md') }
   for (const [file, text] of Object.entries(docs)) {
     assert.ok(!/(?<![A-Za-z0-9])[A-Za-z]:[\\/]/.test(text), file + ' 不应包含 Windows 盘符绝对路径')
-    for (const forbidden of ['Kokom', 'Github Library', 'prerelease/dsh', 'D:\\DeepSeek Harness', 'D:\\DSH-alpha', 'VENV', '%LOCALAPPDATA%', '%USERPROFILE%', '%APPDATA%', '账户 `sango`']) {
+    for (const forbidden of ['Kokom', 'Github Library', 'prerelease/dsh', 'D:\\DeepSeek Harness', 'D:\\DSH-alpha', 'VENV', '%LOCALAPPDATA%', '%USERPROFILE%', '%APPDATA%', '账户 `sango`', 'dsh-cot-v041']) {
       assert.ok(!text.includes(forbidden), file + ' 不应包含本机目录或旧标识：' + forbidden)
     }
   }
