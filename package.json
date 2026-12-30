@@ -24,7 +24,7 @@
     "语言统计",
     "提示词注入"
   ],
-  "license": "MIT",
+  "license": "MIT AND Apache-2.0",
   "repository": {
     "type": "git",
     "url": "git+https://github.com/SangonomiyaSomi/dsh-cot-cn-constraint.git"
