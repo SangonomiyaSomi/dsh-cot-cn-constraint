@@ -2,9 +2,11 @@
 
 本文件只记录 **测试版**（版本号与 DSH 同步，仅 GitHub Pre-release 手动分发）。正式版 1.4.x 的更新仍见 [CHANGELOG.md](CHANGELOG.md)；测试版定位、分支与数据来源见 [PRERELEASE.md](PRERELEASE.md)。
 
+> **dsh-context 移除计划**：测试版已先行移除内嵌 dsh-context；正式版中的 dsh-context 将在下个正式版发布后正式移除。本文件与 `PRERELEASE.md`、`CHANGELOG.md`、`THIRD-PARTY-NOTICES.md` 现统一位于 `docs/`。
+
 ## v0.4.1-alpha.1 — 2026-12-31 第 2 版测试构建：移除 dsh-context、独立语言统计页签、直接采用 dsh-zh-yayan 1.2.4
 
-本次是同一 `v0.4.1-alpha.1` 测试版的第 2 版构建，**版本号保持 `0.4.1-alpha.1`**；仍只在 GitHub Pre-release 手动分发，不发布 npm、不进插件市场、不影响正式版 `main` 的 `1.4.x`。当前为待用户实机确认的本地候选，确认后再更新同一 Pre-release 的标签、附件与说明。
+本次是同一 `v0.4.1-alpha.1` 测试版的第 2 版构建，**版本号保持 `0.4.1-alpha.1`**；仍只在 GitHub Pre-release 手动分发，不发布 npm、不进插件市场、不影响正式版 `main` 的 `1.4.x`。该构建已通过用户实机确认并作为同一 `v0.4.1-alpha.1` Pre-release 的修订发布，原附件与说明已更新。
 
 ### 从插件内移除 dsh-context，只保留独立「语言统计」页签
 

@@ -133,9 +133,16 @@ test('宿主移除 dsh-context 注入与 Config，仅声明自有服务；placem
 
 test('文档与来源声明更新为第 2 版，不再把 dsh-context 当作本测试版组成部分，且不包含任何本机目录', () => {
   const readme = read('README.md')
-  const pre = read('PRERELEASE.md')
-  const log = read('CHANGELOG-PRERELEASE.md')
-  const notices = read('THIRD-PARTY-NOTICES.md')
+  const pre = read('docs', 'PRERELEASE.md')
+  const log = read('docs', 'CHANGELOG-PRERELEASE.md')
+  const notices = read('docs', 'THIRD-PARTY-NOTICES.md')
+  // 四份维护文档统一放入 docs/，根目录只保留 README；npm 包仍随附 docs/ 下的全部文档。
+  const pkg = readJson('package.json')
+  for (const name of ['CHANGELOG.md', 'CHANGELOG-PRERELEASE.md', 'PRERELEASE.md', 'THIRD-PARTY-NOTICES.md']) {
+    assert.equal(exists(name), false, '根目录不应再有 ' + name)
+    assert.equal(exists('docs', name), true, 'docs/ 缺少 ' + name)
+    assert.ok(pkg.files.includes('docs/' + name), 'package.json files 应包含 docs/' + name)
+  }
   assert.ok(readme.includes('移除 dsh-context') && readme.includes('语言统计') && readme.includes('dsh-zh-yayan@1.2.4'))
   assert.ok(readme.includes('位于 dsh-context「上下文」页（`order = 20`）的左边') && readme.includes('位于系统内置「轨迹」页（`order = 10`）的右边'))
   assert.ok(readme.includes('全部设置默认关闭') && readme.includes('src/prompt-injection/dsh-zh-yayan'))
@@ -145,9 +152,18 @@ test('文档与来源声明更新为第 2 版，不再把 dsh-context 当作本�
   assert.ok(log.includes('移除 dsh-context') && log.includes('dsh-zh-yayan') && log.includes('1.2.4') && log.includes('默认全部关闭'))
   assert.ok(notices.includes('ArthurZhu1992/dsh-zh-yayan 1.2.4') && notices.includes('2d23cc1f60eeab3706b7017731d686fc15dced39') && notices.includes('src/prompt-injection/dsh-zh-yayan/LICENSE'))
   assert.ok(notices.includes('本测试版的**插件包中不含 dsh-context 源码'))
+  // 正式移除计划与 docs 链接。
+  assert.ok(readme.includes('正式版中的 dsh-context 将在下个正式版发布后正式移除'))
+  assert.ok(read('docs', 'CHANGELOG.md').includes('将在下个正式版发布后正式移除'))
+  assert.ok(pre.includes('将在下个正式版发布后正式移除') && log.includes('将在下个正式版发布后正式移除') && notices.includes('将在下个正式版发布后正式移除'))
+  for (const link of ['docs/CHANGELOG.md', 'docs/CHANGELOG-PRERELEASE.md', 'docs/PRERELEASE.md', 'docs/THIRD-PARTY-NOTICES.md']) assert.ok(readme.includes('](' + link + ')'), 'README 缺少 docs 链接: ' + link)
+  for (const link of ['../src/prompt-injection/dsh-zh-yayan/LICENSE', '../src/prompt-injection/dsh-zh-yayan/index.js', '../lib/prompt-injection.mjs', '../src/client/charStatsView.tsx']) {
+    assert.ok(notices.includes('](' + link + ')'), 'THIRD-PARTY-NOTICES 相对链接应从 docs/ 出发: ' + link)
+    assert.equal(fs.existsSync(path.resolve(ROOT, 'docs', link)), true, 'docs 相对链接目标不存在: ' + link)
+  }
   // MD 不得写入本机目录/账户名/临时任务目录名。
   const local = /(?<![A-Za-z0-9])[A-Za-z]:[\\/]|Kokom|OneDrive|D:\\Github|D:\\DeepSeek|dsh-cot-v041|dsh-cot-alpha-v2/iu
-  for (const f of ['README.md', 'PRERELEASE.md', 'CHANGELOG-PRERELEASE.md', 'THIRD-PARTY-NOTICES.md', 'CHANGELOG.md']) assert.equal(local.test(read(f)), false, `${f} 含本机目录/账户信息`)
+  for (const f of ['README.md', 'docs/PRERELEASE.md', 'docs/CHANGELOG-PRERELEASE.md', 'docs/THIRD-PARTY-NOTICES.md', 'docs/CHANGELOG.md']) assert.equal(local.test(read(...f.split('/'))), false, `${f} 含本机目录/账户信息`)
   // 不再声明旧的实验构建/文件。
   assert.ok(pre.includes('根目录 experimental 已移除') || pre.includes('experimental/') && pre.includes('已删除'))
   assert.ok(!readme.includes('experimental/dsh-context/src'))

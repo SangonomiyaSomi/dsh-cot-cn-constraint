@@ -4,6 +4,10 @@
 
 > 本版从插件内**移除 dsh-context**：不再附带上下文洞察仪表板、编队、上下文浏览器等上游界面与宿主，也不再携带 `experimental/` 源码目录。插件只保留自己的提示词管理、提示词注入与独立的「语言统计」会话页签。
 
+> **dsh-context 正式移除计划**：测试版（`alpha`）已先行移除内嵌的 dsh-context。按维护计划，**正式版中的 dsh-context 将在下个正式版发布后正式移除**；届时正式版同样不再内嵌上下文洞察等上游界面，如需相关功能请单独安装官方 `dsh-context`。本测试版的「语言统计」已独立于 dsh-context，可在其单独安装时与「上下文」页共存。
+>
+> 完整更新记录、测试版说明与第三方声明已移至 [`docs/`](docs/)：见 [更新日志](docs/CHANGELOG.md)、[测试版更新记录](docs/CHANGELOG-PRERELEASE.md)、[测试版开发与更新说明](docs/PRERELEASE.md)、[第三方说明](docs/THIRD-PARTY-NOTICES.md)。
+
 ## 本版组成
 
 | 模块 | 位置 | 说明 |
@@ -25,7 +29,7 @@
 ## 提示词注入（直接采用 dsh-zh-yayan@1.2.4 源码）
 
 - 上游源码（MIT）位于 [`src/prompt-injection/dsh-zh-yayan/`](src/prompt-injection/dsh-zh-yayan/)：`index.js`（Host 引擎）、`client.js`（上游设置面板，供维护对照）、`LICENSE`、`upstream-package.json`（上游元数据快照）、`tools/selftest.mjs` 与原版回归语料。上游版本 `1.2.4`，上游提交 `2d23cc1f60eeab3706b7017731d686fc15dced39`。
-- 来源、版本、作者与许可证只在本文与 [THIRD-PARTY-NOTICES.md](THIRD-PARTY-NOTICES.md) 说明；「提示词注入」面板本身只展示注入控制、三层机制、检测与生效预览，不显示第三方项目名或来源署名。
+- 来源、版本、作者与许可证只在本文与 [THIRD-PARTY-NOTICES.md](docs/THIRD-PARTY-NOTICES.md) 说明；「提示词注入」面板本身只展示注入控制、三层机制、检测与生效预览，不显示第三方项目名或来源署名。
 - 本地适配仅两处：
   1. 配置读取支持函数式热设置，每次事件读取最新值；
   2. 增加本插件「提示词注入」总开关（默认关闭）。总开关关闭时固定层返回空文本、`llm/stream` 原样放行；开启后才启用上游的固定强段、尾部临时 system 提醒、检测与纠正。
@@ -103,10 +107,10 @@ node tools/build-client.mjs
 - 提示词注入是启发式输入侧引导：上游 `auto` 的 V4 检测、句级证据和状态机仍可能误判或漏判；临时提醒不写入会话日志，重放/重建请求不包含它们，也可能影响尾部提示缓存。
 - 提示词管理写官方 `app.asar` 的「应用并重启」仅在桌面安装版布局可用；npm 运行时只读。应用前请确认自己的运行布局与备份目录。
 - 本测试版未内置 dsh-context；若需要上下文洞察、时间线、编队等请在该测试 profile 另行安装独立 `dsh-context@0.101.3`，本插件的语言统计会按检测结果排在它的「上下文」页左边。
-- 详细测试版定位、版本号规则、分支约定、第 2 版变更与验证记录见 [PRERELEASE.md](PRERELEASE.md) 与 [CHANGELOG-PRERELEASE.md](CHANGELOG-PRERELEASE.md)。
+- 详细测试版定位、版本号规则、分支约定、第 2 版变更与验证记录见 [测试版开发与更新说明](docs/PRERELEASE.md) 与 [测试版更新记录](docs/CHANGELOG-PRERELEASE.md)。
 
 ## 许可证与致谢
 
 - 本插件 MIT，原项目版权见 `LICENSE`。
-- 提示词注入引擎直接使用 [ArthurZhu1992/dsh-zh-yayan](https://github.com/ArthurZhu1992/dsh-zh-yayan) `1.2.4`（MIT，© 2026 ArthurZhu1992），源代码随 [`src/prompt-injection/dsh-zh-yayan/`](src/prompt-injection/dsh-zh-yayan/) 提供并保留原始 `LICENSE`；本地只做热设置读取器和默认关闭总开关的适配，详细修改声明见 [THIRD-PARTY-NOTICES.md](THIRD-PARTY-NOTICES.md)。
+- 提示词注入引擎直接使用 [ArthurZhu1992/dsh-zh-yayan](https://github.com/ArthurZhu1992/dsh-zh-yayan) `1.2.4`（MIT，© 2026 ArthurZhu1992），源代码随 [`src/prompt-injection/dsh-zh-yayan/`](src/prompt-injection/dsh-zh-yayan/) 提供并保留原始 `LICENSE`；本地只做热设置读取器和默认关闭总开关的适配，详细修改声明见 [THIRD-PARTY-NOTICES.md](docs/THIRD-PARTY-NOTICES.md)。
 - 正式版 `1.4.x` 的 dsh-context 集成历史与第三方声明见 `main` 分支；本测试版不含 dsh-context 代码。

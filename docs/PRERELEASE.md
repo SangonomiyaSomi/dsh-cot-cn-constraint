@@ -9,6 +9,8 @@
 - 同一 DSH 版本的后续测试修订保持同一版本号，更新同一 Pre-release 的标签、附件和说明，并在 `CHANGELOG-PRERELEASE.md` 追加修订记录。当前已是该版本的**第 2 版测试构建**（2026-12-31）。
 - 分支只有两条：`main` 只承载正式版，`alpha` 只承载测试版。以后新的测试版本直接在 `alpha` 上提交并打独立的 `v<DSH版本>` Pre-release 标签，不再另建 `prerelease/...` 分支。
 - 正式版 `1.4.x` 的 README/文档描述与本测试版不同；本分支文档以测试版实际能力为准。
+- **dsh-context 移除计划**：本测试分支已先行移除内嵌 dsh-context；按维护计划，正式版中的 dsh-context 将在下个正式版发布后正式移除，届时正式版也不再内嵌上下文洞察等上游功能，需要时请自行安装独立的官方 `dsh-context`。
+- 本文件与 `CHANGELOG.md`、`CHANGELOG-PRERELEASE.md`、`THIRD-PARTY-NOTICES.md` 统一位于 `docs/`；根目录 `README.md` 保留为仓库入口。
 
 ## 2. 第 2 版测试构建：移除 dsh-context、独立客户端
 
