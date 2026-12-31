@@ -1,0 +1,172 @@
+// 第 2 版 v0.4.1-alpha.1 测试构建：移除 dsh-context、独立客户端、语言统计页签放置、yayan 1.2.4 直接集成。
+import test from 'node:test'
+import assert from 'node:assert/strict'
+import fs from 'node:fs'
+import os from 'node:os'
+import path from 'node:path'
+import crypto from 'node:crypto'
+import { fileURLToPath, pathToFileURL } from 'node:url'
+
+const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..')
+const read = (...p) => fs.readFileSync(path.join(ROOT, ...p), 'utf8')
+const readJson = (...p) => JSON.parse(read(...p))
+const exists = (...p) => fs.existsSync(path.join(ROOT, ...p))
+const sha256 = (p) => crypto.createHash('sha256').update(fs.readFileSync(p)).digest('hex')
+
+test('第 2 版元数据与目录：experimental、lib/context 与 dsh-context 构建入口全部移除，源码迁到 src', () => {
+  const pkg = readJson('package.json')
+  assert.equal(pkg.name, 'dsh-cot-cn-constraint')
+  assert.equal(pkg.version, '0.4.1-alpha.1')
+  assert.equal(pkg.engines.dsh, '0.4.1-alpha.1')
+  assert.equal(pkg.engines.node, '^24.22.3 || >=26.13.1')
+  assert.equal(pkg.private, false)
+  assert.equal(pkg.dependencies['@deepseek-ai/dsh-session'], '0.4.1-alpha.1')
+  assert.equal(pkg.scripts['build:context-experiment'], undefined)
+  assert.equal(pkg.scripts['build:client'], 'node tools/build-client.mjs')
+  assert.ok(pkg.files.includes('src/client') && pkg.files.includes('src/prompt-injection'))
+  assert.ok(pkg.files.every((f) => !f.includes('experimental') && !f.includes('context')))
+  assert.ok(pkg.description.includes('移除 dsh-context') && pkg.description.includes('dsh-zh-yayan@1.2.4') && pkg.description.includes('默认关闭'))
+  for (const gone of ['experimental', 'lib/context', 'tools/build-context-experiment.mjs', 'src/context', 'lib/plugin-injection-old.mjs']) assert.equal(exists(...gone.split('/')), false, '不应再存在: ' + gone)
+  for (const present of ['src/client/index.tsx', 'src/client/cotPromptManager.ts', 'src/client/promptInjectionView.tsx', 'src/client/charStatsView.tsx', 'src/prompt-injection/dsh-zh-yayan/index.js', 'src/prompt-injection/dsh-zh-yayan/client.js', 'src/prompt-injection/dsh-zh-yayan/LICENSE', 'tools/build-client.mjs', 'lib/client.js']) assert.equal(exists(...present.split('/')), true, '缺少新源码/产物: ' + present)
+  assert.equal(read('index.js').includes('Config'), false, '不再导出 dsh-context 的 Config')
+})
+
+test('独立客户端 bundle：只外置 React，含提示词管理/提示词注入/语言统计，完全不含 dsh-context 或旧洞察界面', () => {
+  const client = read('lib', 'client.js')
+  assert.ok(client.startsWith('/**\n * dsh-cot-cn-constraint v0.4.1-alpha.1\n'), '构建头应为本插件测试版')
+  assert.ok(!client.includes('dsh-context'), '客户端产物不得含 dsh-context 字面或代码')
+  assert.ok(!client.includes('上下文洞察') && !client.includes('fleetTab') && !client.includes('makeContextView') && !client.includes('dsfct-worktab-insights'))
+  assert.ok(client.includes('window.__ModuleLoader__.load({ id: "dsh-cot-cn-constraint"'), '缺少 DSH 客户端模块加载标记')
+  for (const marker of ['cot-lang-stats', 'conversation.view', 'languageStatsOrder', '/placement', '提示词管理', '提示词注入', '语言统计', '注入控制', '三层机制', '默认全部关闭，请按需开启。', 'dcs-top', 'dcs-bar', 'dcs-legend', 'dsfct-topgrid', 'dsfct-detail-body', 'dsfct-fulltext', 'dsfct-draftbar']) {
+    assert.ok(client.includes(marker), '构建产物缺少标记: ' + marker)
+  }
+  // 提示词注入界面面向用户只说明机制与设置，不直接写明基于第三方引擎；来源仅在 README/第三方声明中说明。
+  for (const internal of ['dsh-zh-yayan', 'zh-yayan:strong', 'ArthurZhu1992', '上游默认', '上游估算', '上游 1.2.4']) assert.ok(!client.includes(internal), '提示词注入界面不应显示内部来源标识: ' + internal)
+  for (const shared of ['固定强段 · system prompt 尾部', '尾部临时提醒 · 追加到本次请求克隆的 messages 末尾', '按需纠正 · 由每会话语言轨迹决定，不是每次都喊']) assert.ok(client.includes(shared), '三层机制界面缺少: ' + shared)
+  // 旧实验版注入文案不得残留。
+  for (const stale of ['尾部守卫', '长任务滚动预算', 'dsh-zh-yayan@1.2.0', 'token 守卫', '上下文洞察']) assert.ok(!client.includes(stale), '构建产物残留旧文案: ' + stale)
+  // 只允许 DSH 模块表提供的 React 运行时作为运行时 require。
+  const reqs = [...client.matchAll(/require\("([^"]+)"\)/g)].map((m) => m[1])
+  assert.ok(reqs.length >= 1)
+  assert.deepEqual([...new Set(reqs)].sort(), ['react', 'react-dom', 'react/jsx-runtime'])
+  const digest = sha256(path.join(ROOT, 'lib', 'client.js'))
+  assert.match(digest, /^[0-9a-f]{64}$/)
+  // 客户端源码结构与入口顺序逻辑（可读源码而非压缩产物）。
+  const entry = read('src', 'client', 'index.tsx')
+  assert.ok(entry.includes("ctx.slots.inject('conversation.view'"))
+  assert.ok(entry.includes("order") && entry.includes('languageStatsOrder === 11 || data.languageStatsOrder === 19') && entry.includes('register(15)'))
+  assert.ok(!entry.includes('ContextInsights') && !entry.includes('makeContextView'))
+  const view = read('src', 'client', 'promptInjectionView.tsx')
+  const left = view.indexOf('data-testid="injection-control"')
+  const mechanism = view.indexOf('<Mechanism />')
+  const preview = view.indexOf('<Preview state={draft} />')
+  assert.ok(left > 0 && mechanism > left && preview > mechanism, '左列注入控制，右列三层机制/预览')
+  const leftColumn = view.slice(view.indexOf('<div className="pi-stack">', left - 500), mechanism)
+  assert.equal((leftColumn.match(/<section/g) || []).length, 1, '左列只允许一张「注入控制」卡片')
+  assert.ok(!leftColumn.includes('三层机制') && !leftColumn.includes('<Preview'))
+  assert.ok(!view.includes('UPSTREAM_VERSION') && !view.includes('基于 dsh-zh-yayan') && !view.includes('<div className="pi-credit">'))
+  assert.ok(view.includes('通过三层输入侧提醒帮助模型保持中文推理'))
+  // 源码注释/前端实现应显式复用上游 1.2.4 文案。
+  for (const upstreamText of ['每轮首步 + 稳定期短锚', '尾部英文会更快发现', '漂移期每步', '锚点 18 / 纠正 44']) assert.ok(view.includes(upstreamText))
+})
+
+test('语言统计样式按 dsh-context 仪表板重做：紧凑卡片、构成条、图例、口径卡、范围/视图 chip 与细粒度表格', () => {
+  const stats = read('src', 'client', 'charStatsView.tsx')
+  for (const marker of ['语言统计', '生成文本字符构成', '统计口径', '本会话所选范围合计', '拉丁字母', '汉字', '其它字符', '不保存任何', 'className="dcs-top"', 'className="dcs-summary"', 'className="dcs-bar"', 'className="dcs-legend"', 'className="dcs-defs"', 'aria-pressed={scope === id}', 'aria-pressed={granularity === \'turns\'}', 'dcs-tablewrap', '按轮次', '按步骤', '每 8 秒自动刷新', 'lang-stats']) assert.ok(stats.includes(marker), '语言统计视图缺少: ' + marker)
+  // 新样式的卡片与设计变量：紧凑圆角卡片、分段条、深色层变量。
+  for (const css of ['.dcs-card{background:var(--dsw-alias-bg-layer-1)', 'border-radius:10px', '.dcs-bar{display:flex', 'height:7px', '.dcs-chip[aria-pressed="true"]', '.dcs-summary{display:grid;grid-template-columns:repeat(4']) assert.ok(stats.includes(css), '缺少 dsh-context 风格样式: ' + css)
+  // 不再保留旧页面的大标题+朴素布局标记。
+  assert.ok(!stats.includes('.dcs-title{font-size:20px'))
+  // 自适应布局回归：按语言统计页实际容器宽度断点，而不是旧的固定 780px 横向滚动表格或按视口四列挤压。
+  for (const responsive of [
+    'container-type:inline-size;container-name:dcs', '@container dcs (max-width:1299px)', '@container dcs (max-width:1050px)',
+    '@container dcs (max-width:820px)', '@container dcs (min-width:1600px)', '@container dcs (max-width:520px)',
+    '.dcs-table{width:100%;table-layout:fixed', '.dcs-table th:nth-child(1),.dcs-table td:nth-child(1){width:260px}',
+    '.dcs-table th:nth-child(2),.dcs-table td:nth-child(2){width:92px}', 'width:224px', 'width:84px', 'width:300px', 'width:104px',
+    'content:attr(data-label)', '.dcs-table tr{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))',
+    '.dcs-table{display:block;width:100%}', '.dcs-tile-top{display:flex;align-items:flex-start', 'white-space:normal;overflow-wrap:anywhere',
+  ]) assert.ok(stats.includes(responsive), '缺少语言统计响应式样式: ' + responsive)
+  assert.ok(!stats.includes('min-width:780px'), '不应再依赖固定最小宽度 780px 导致窄窗横向溢出')
+  assert.ok(!stats.includes('@media (max-width:1160px)') && !stats.includes('@media (max-width:920px)'), '旧的按视口断点应已由容器查询替代')
+  for (const label of ['data-label="总字符"', 'data-label="拉丁字母"', 'data-label="汉字"', 'data-label="其它字符"']) assert.ok(stats.includes(label), '窄容器卡片模式缺少列标签: ' + label)
+  // 数据接口路径与只读范围未变。
+  for (const scope of ['reasoning', 'reply', 'toolArgs', 'all']) assert.ok(stats.includes(`['${scope}'`), '缺少统计范围: ' + scope)
+})
+
+test('宿主移除 dsh-context 注入与 Config，仅声明自有服务；placement 检测独立 dsh-context 并返回 19/11 顺序', async () => {
+  const host = read('lib', 'host.js')
+  assert.equal(host.includes('ContextFeature'), false)
+  assert.equal(host.includes("from './context/"), false)
+  assert.equal(host.includes('dsh-context: '), false)
+  assert.ok(host.includes("export const inject = ['connection', 'systemPrompt', 'llm']"))
+  assert.ok(!host.includes("'sessionProjections'"))
+  assert.ok(!host.includes('export const Config'))
+  assert.ok(host.includes("route('placement', ['GET']"))
+  assert.ok(host.includes('languageStatsOrder: dshContextInstalled ? 19 : 11'))
+  assert.ok(host.includes("join(profileDir, 'node_modules', 'dsh-context', 'package.json')"))
+  const mod = await import(pathToFileURL(path.join(ROOT, 'lib', 'host.js')).href)
+  assert.equal(typeof mod.isExternalDshContextInstalled, 'function')
+  assert.deepEqual(mod.inject, ['connection', 'systemPrompt', 'llm'])
+  const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'cot-v2-placement-'))
+  try {
+    // 未安装
+    assert.equal(mod.isExternalDshContextInstalled(tmp), false)
+    // 只有无关包名或没有 dsh 入口的假包不算安装。
+    fs.mkdirSync(path.join(tmp, 'node_modules', 'dsh-context'), { recursive: true })
+    fs.writeFileSync(path.join(tmp, 'node_modules', 'dsh-context', 'package.json'), JSON.stringify({ name: 'not-dsh-context', dsh: { bundle: {} } }))
+    assert.equal(mod.isExternalDshContextInstalled(tmp), false)
+    fs.writeFileSync(path.join(tmp, 'node_modules', 'dsh-context', 'package.json'), JSON.stringify({ name: 'dsh-context', version: '0.101.3' }))
+    assert.equal(mod.isExternalDshContextInstalled(tmp), false)
+    // 真实官方 dsh-context 形态：包名 dsh-context 且带 dsh.bundle / dsh.client。
+    fs.writeFileSync(path.join(tmp, 'node_modules', 'dsh-context', 'package.json'), JSON.stringify({ name: 'dsh-context', version: '0.101.3', dsh: { bundle: { patch: './cordis.patch.yml' }, client: { platform: 'web' } } }))
+    assert.equal(mod.isExternalDshContextInstalled(tmp), true)
+    // 损坏的 package.json 安全回退为未安装。
+    fs.writeFileSync(path.join(tmp, 'node_modules', 'dsh-context', 'package.json'), '{broken')
+    assert.equal(mod.isExternalDshContextInstalled(tmp), false)
+  } finally {
+    fs.rmSync(tmp, { recursive: true, force: true })
+  }
+  // 当前隔离 desktop profile 里没有独立 dsh-context（仅本测试版插件）。
+  const realDesktop = process.env.DSH_PROFILE_DIR && fs.existsSync(process.env.DSH_PROFILE_DIR) ? process.env.DSH_PROFILE_DIR : null
+  if (realDesktop && fs.existsSync(path.join(realDesktop, 'node_modules', 'dsh-cot-cn-constraint'))) assert.equal(mod.isExternalDshContextInstalled(realDesktop), false)
+})
+
+test('文档与来源声明更新为第 2 版，不再把 dsh-context 当作本测试版组成部分，且不包含任何本机目录', () => {
+  const readme = read('README.md')
+  const pre = read('PRERELEASE.md')
+  const log = read('CHANGELOG-PRERELEASE.md')
+  const notices = read('THIRD-PARTY-NOTICES.md')
+  assert.ok(readme.includes('移除 dsh-context') && readme.includes('语言统计') && readme.includes('dsh-zh-yayan@1.2.4'))
+  assert.ok(readme.includes('位于 dsh-context「上下文」页（`order = 20`）的左边') && readme.includes('位于系统内置「轨迹」页（`order = 10`）的右边'))
+  assert.ok(readme.includes('全部设置默认关闭') && readme.includes('src/prompt-injection/dsh-zh-yayan'))
+  assert.ok(pre.includes('第 2 版测试构建') && pre.includes('isExternalDshContextInstalled') && pre.includes('上游注册 order `20`') && pre.includes('官方注册 order `10`') && pre.includes('51 项'))
+  assert.ok(pre.includes('左列只放一张「注入控制」卡片') && pre.includes('「三层机制」'))
+  assert.ok(log.includes('第 2 版测试构建'))
+  assert.ok(log.includes('移除 dsh-context') && log.includes('dsh-zh-yayan') && log.includes('1.2.4') && log.includes('默认全部关闭'))
+  assert.ok(notices.includes('ArthurZhu1992/dsh-zh-yayan 1.2.4') && notices.includes('2d23cc1f60eeab3706b7017731d686fc15dced39') && notices.includes('src/prompt-injection/dsh-zh-yayan/LICENSE'))
+  assert.ok(notices.includes('本测试版的**插件包中不含 dsh-context 源码'))
+  // MD 不得写入本机目录/账户名/临时任务目录名。
+  const local = /(?<![A-Za-z0-9])[A-Za-z]:[\\/]|Kokom|OneDrive|D:\\Github|D:\\DeepSeek|dsh-cot-v041|dsh-cot-alpha-v2/iu
+  for (const f of ['README.md', 'PRERELEASE.md', 'CHANGELOG-PRERELEASE.md', 'THIRD-PARTY-NOTICES.md', 'CHANGELOG.md']) assert.equal(local.test(read(f)), false, `${f} 含本机目录/账户信息`)
+  // 不再声明旧的实验构建/文件。
+  assert.ok(pre.includes('根目录 experimental 已移除') || pre.includes('experimental/') && pre.includes('已删除'))
+  assert.ok(!readme.includes('experimental/dsh-context/src'))
+  assert.equal(exists('experimental'), false)
+})
+
+test('随包保留的上游 yayan client.js 仅为原文对照；本插件客户端已改写为自有面板，第三方文件未误打包成入口', () => {
+  const upstreamClient = read('src', 'prompt-injection', 'dsh-zh-yayan', 'client.js')
+  assert.ok(upstreamClient.includes("id: 'dsh-zh-yayan'") && upstreamClient.includes('plugins.bundle.config'))
+  const pkg = readJson('package.json')
+  assert.deepEqual(pkg.exports, {
+    '.': './index.js', './client': './lib/client.js', './locale/*.json': './locale/*.json', './package.json': './package.json',
+  })
+  assert.equal(pkg.dsh.client.platform, 'web')
+  assert.ok(pkg.files.includes('src/prompt-injection'))
+  assert.ok(pkg.files.includes('src/client'))
+  // 自有源码中不出现对 dsh-context 的运行时 import/require。
+  for (const rel of ['src/client/index.tsx', 'src/client/cotPromptManager.ts', 'src/client/promptInjectionView.tsx', 'src/client/charStatsView.tsx', 'lib/host.js', 'lib/experimental-settings.mjs', 'lib/prompt-injection.mjs']) {
+    const src = read(...rel.split('/'))
+    assert.ok(!/from\s+['"][^'"]*dsh-context|require\(\s*['"][^'"]*dsh-context/.test(src), '不应导入 dsh-context 运行时: ' + rel)
+  }
+})

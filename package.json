@@ -3,7 +3,7 @@
   "version": "0.4.1-alpha.1",
   "private": false,
   "type": "module",
-  "description": "【DSH 0.4.1-alpha.1 专用测试版｜仅 GitHub Pre-release 分发】版本号与 DSH 同步；正式版插件为 1.4.x（独立发布，不受本测试版影响）。把 DeepSeek Harness 的官方提示词、动态注入的上下文、工具/技能说明与运行时提醒中文化并自动翻译运行时注入内容；第三方插件说明统一由「自动检测并翻译」接管；提示词开关支持暂存多项修改后一次「应用并重启」或「取消」；提示词注入层全部设置默认关闭，请按需开启；合入 dsh-context@0.101.2 的上下文洞察、时间线、浏览器、编队、自定义设置与字符占比统计。测试版支持读取官方 npm 运行时（0.4.1-alpha.1 暂无桌面安装程序），官方提示词在 npm 运行时内为只读识别，不写 asar。 · Pre-release test build synchronized with DSH 0.4.1-alpha.1, distributed only as a GitHub Pre-release; the stable plugin line remains 1.4.x. Includes opt-in prompt localization, automatic third-party description translation, staged batch prompt switches with a single Apply and Restart or Cancel, default-off prompt injection, and dsh-context 0.101.2 insights. In the npm runtime layout this test build detects official prompts read-only and does not modify app.asar.",
+  "description": "【DSH 0.4.1-alpha.1 专用测试版｜仅 GitHub Pre-release 分发】版本号与 DSH 同步；正式版插件为 1.4.x（独立发布，不受本测试版影响）。本版从插件内移除 dsh-context，仅保留原创的「语言统计」独立会话页签（沿用 dsh-context 风格；安装了独立 dsh-context 时位于其「上下文」页左边，否则位于内置「轨迹」页右边）；提示词管理继续负责官方提示词与第三方说明自动翻译；「提示词注入」直接基于 dsh-zh-yayan@1.2.4 源码，全部设置默认关闭，左列为注入控制、右列为三层机制与预览。 · Second build of the DSH 0.4.1-alpha.1 test plugin: dsh-context is no longer embedded; retains only the standalone language-statistics conversation tab (dsh-context visual style, placed left of an installed dsh-context Context tab or right of the built-in Trajectory tab). Prompt injection is based directly on dsh-zh-yayan 1.2.4 source and is entirely opt-in and off by default.",
   "keywords": [
     "dsh-plugin",
     "dsh",
@@ -17,14 +17,13 @@
     "partial-apply",
     "提示词",
     "思维链",
-    "context-insights",
     "language-statistics",
     "prompt-injection",
     "prerelease",
     "测试版",
-    "上下文洞察",
     "语言统计",
-    "提示词注入"
+    "提示词注入",
+    "dsh-zh-yayan"
   ],
   "license": "MIT",
   "repository": {
@@ -54,13 +53,14 @@
     "CHANGELOG-PRERELEASE.md",
     "LICENSE",
     "THIRD-PARTY-NOTICES.md",
-    "experimental/dsh-zh-yayan/LICENSE"
+    "src/client",
+    "src/prompt-injection"
   ],
   "scripts": {
     "build": "node tools/build.mjs",
-    "check": "node --check index.js && node --check lib/host.js && node --check lib/client.js && node --check lib/apply.mjs && node --check lib/dataset.mjs && node --check lib/storage.mjs && node --check lib/autotranslate.mjs && node --check lib/third-party.mjs && node --check lib/runtime-translate.mjs && node --check lib/lang-stats.mjs && node --check lib/prompt-injection.mjs && node --check lib/experimental-settings.mjs && node --check lib/context/index.js && node --check lib/helper.cjs && node --check tools/build.mjs && node --check tools/build-rc1-release.mjs && node --check tools/verify-patch.mjs",
+    "check": "node --check index.js && node --check lib/host.js && node --check lib/client.js && node --check lib/apply.mjs && node --check lib/dataset.mjs && node --check lib/storage.mjs && node --check lib/autotranslate.mjs && node --check lib/third-party.mjs && node --check lib/runtime-translate.mjs && node --check lib/lang-stats.mjs && node --check lib/prompt-injection.mjs && node --check lib/experimental-settings.mjs && node --check src/prompt-injection/dsh-zh-yayan/index.js && node --check lib/helper.cjs && node --check tools/build.mjs && node --check tools/build-rc1-release.mjs && node --check tools/build-client.mjs && node --check tools/verify-patch.mjs",
     "test": "node --test test/*.test.mjs",
-    "build:context-experiment": "node tools/build-context-experiment.mjs"
+    "build:client": "node tools/build-client.mjs"
   },
   "engines": {
     "dsh": "0.4.1-alpha.1",

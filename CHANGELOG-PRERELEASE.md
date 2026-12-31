@@ -2,6 +2,47 @@
 
 本文件只记录 **测试版**（版本号与 DSH 同步，仅 GitHub Pre-release 手动分发）。正式版 1.4.x 的更新仍见 [CHANGELOG.md](CHANGELOG.md)；测试版定位、分支与数据来源见 [PRERELEASE.md](PRERELEASE.md)。
 
+## v0.4.1-alpha.1 — 2026-12-31 第 2 版测试构建：移除 dsh-context、独立语言统计页签、直接采用 dsh-zh-yayan 1.2.4
+
+本次是同一 `v0.4.1-alpha.1` 测试版的第 2 版构建，**版本号保持 `0.4.1-alpha.1`**；仍只在 GitHub Pre-release 手动分发，不发布 npm、不进插件市场、不影响正式版 `main` 的 `1.4.x`。当前为待用户实机确认的本地候选，确认后再更新同一 Pre-release 的标签、附件与说明。
+
+### 从插件内移除 dsh-context，只保留独立「语言统计」页签
+
+- 删除根目录 `experimental/`（整个 `dsh-context` 实验源码与 `node_modules`、旧的 `dsh-zh-yayan/LICENSE` 占位目录）、编译后的 `lib/context/` 与 `tools/build-context-experiment.mjs`。提示词管理、提示词注入、语言统计与提示词替换/自动翻译等本插件自有功能保留。
+- 移除上下文洞察仪表板、编队、上下文浏览器、上下文时间线、上下文设置弹层等所有 dsh-context 视图与宿主；不再导入/调用 dsh-context，不再注册其视图、命令、远程服务或槽位；`package.json` 依赖与 `files` 清单不再包含 `experimental`。
+- 新增独立客户端入口 `src/client/index.tsx`（由 `tools/build-client.mjs` 用 Bun 打包到 `lib/client.js`，只外置 React/ReactDOM/JSX runtime，不依赖 dsh-context 的 CSS、Store、设置或语言包）。
+- 侧栏「思维链管理」保留两个标签：**提示词管理**与**提示词注入**；原有四栏并排、多选暂存后一次应用并重启或取消、桌面版应用路径交接、自动检测翻译与内容寻址数据均保留。
+
+### 语言统计页签：dsh-context 风格 + 动态顺序
+
+- 将原「思维链管理 → 语言统计」内部标签改为会话页签 `conversation.view`（id `cot-lang-stats`，label「语言统计」），由独立客户端在启动时注册；数据仍来自本插件 `/api/dsh-cot-cn-constraint/lang-stats` 与 `lib/lang-stats.mjs`。
+- 视觉按 dsh-context 仪表板重做（`src/client/charStatsView.tsx`）：紧凑卡片、小图标标题与细分隔线、四个概览小指标、三段构成条、带色点的图例、右侧「统计口径」卡片，以及带范围/聚合 chip 和数值列的细分明细表；保留按步骤/按轮次、八个维度、自动刷新 8 秒与正文不落盘边界。
+- 自适应布局（2026-12-31 同日修订）：按语言统计页实际容器宽度而非整个窗口宽度响应。窄窗下概览块切为 2×2、顶部说明卡上下排列、图例与副标题自动换行不截断；容器 ≤820px 时明细表改为每行一张带列标签（总字符/拉丁字母/汉字/其它字符）的 2×2 紧凑卡片，不再依赖固定 `min-width:780px` 产生横向滚动或压缩缺字。宽窗下改用固定表格布局，轮次列固定约 220–300px、总字符列约 84–104px，其余宽度只给三个占比列，消除轮次与总字符之间的大片空白。
+- 放在哪个页签旁由实际安装情况决定：宿主新增 `isExternalDshContextInstalled(profileDir)`（检查当前 profile 的 `node_modules/dsh-context/package.json`，包名 `dsh-context` 且声明 `dsh.bundle`/`dsh.client`）与 `GET /api/dsh-cot-cn-constraint/placement`。检测到独立 `dsh-context` 时语言统计 `order=19`，位于其「上下文」页（上游 order 20）左边；未检测到时 `order=11`，位于内置「轨迹」页（官方 order 10）右边；请求失败回退 `order=15`。不再依赖旧的 `contextTab`/`languageStatsTab` 开关。
+- 插件本身不再需要 `sessionProjections`，宿主 `inject` 仅保留 `['connection', 'systemPrompt', 'llm']`；`Config` 随 dsh-context 移除，自有热设置仍经 `/settings`。
+
+### 提示词注入直接采用 dsh-zh-yayan 1.2.4 源码
+
+- 将 ArthurZhu1992/dsh-zh-yayan `1.2.4`（MIT，上游主分支提交 `2d23cc1f60eeab3706b7017731d686fc15dced39`）的源码与许可证放入 `src/prompt-injection/dsh-zh-yayan/`：`index.js` 为直接导入的 Host 引擎，`client.js` 保留上游面板源码供维护对照，`tools/selftest.mjs` 与 `fixtures/` 随源码保留；`lib/prompt-injection.mjs` 只做导出适配，不再包含自研旧引擎。
+- 采用上游 1.2.4 机制：84 字固定强段（`zh-yayan:strong@10250`，约 67 tokens/请求）；`llm/stream` 在克隆的 `messages` 末尾追加临时 `system` 提醒（不再写 `options.system`、不产生 user 消息、不落盘）；`auto` 自适应（句级 detectV4 + STABLE/WATCH/DRIFT/RECOVER、首轮首步与稳定期短锚、漂移期逐步纠正、连续 2 步高置信度中文恢复、显式英文请求暂停）以及 `short/full/off` 的 detectV2 + `maxPerTurn`；防重入标记、每会话内存 tracker 与 fail-open 原样保留。
+- 本地对引擎仅两处最小适配（文件头注明）：配置读取支持函数式热设置；增加本插件总开关 `promptInjection`。上游普通对象直接调用（未提供 `promptInjection`）仍维持上游语义，因此上游原版 51 项自测全部通过。本插件函数式读取器始终提供 `off` 默认值，总开关关闭时固定层返回空串、`llm/stream` 原样透传；打开后才按上游行为运行。
+- 自有热设置字段改为 `promptInjection`（on/off）、`trailingReminder`（stream/off）、`trailingNeutral`（auto/short/full/off）、`maxPerTurn`（0–50）、`stableAnchorEvery`（0–20），**默认全部为 off / 0**，延续「全部设置默认关闭，请按需开启」。保存即热生效；旧 state 的 `correctionBudget` 自动迁移为 `maxPerTurn`，旧 `tailGuard`/`adaptiveBudget` 不再使用。未启用上游的 `traceFile`。
+- 重写 `src/client/promptInjectionView.tsx`：直接复用上游 client.js 的模式说明、token/频率/规则文案与视觉元素，但改从自有 `/settings` 读取与草稿式保存（保存/放弃/恢复默认（全部关闭））。**左列仅一张「注入控制」卡片**（总开关、auto/short/full/off 模式卡、auto 短锚间隔与快捷值、尾部通道、每轮最多纠正次数、保存区）；**右列为「三层机制」+「检测与生效预览」**，不再把三层机制放在左列或旧 1.2.0 改进卡片里。面板内不直接显示上游项目名、版本或来源署名，来源仅在 README 与 `THIRD-PARTY-NOTICES.md` 说明。
+
+### 文档与来源
+
+- 重写 `README.md`、`PRERELEASE.md`、`THIRD-PARTY-NOTICES.md`，更新 `package.json` 描述/关键词/脚本/打包清单；新增 `tools/build-client.mjs` 与旧 `build-context-experiment.mjs` 的替代流程。
+- 版本号仍为 `0.4.1-alpha.1`；根 `experimental` 不再生成，旧版测试文档中关于内嵌 dsh-context 的说明仅属于历史记录。上游 yayan 按 `THIRD-PARTY-NOTICES.md` 的 MIT 条款使用；本测试版不含 dsh-context 的代码或打包文件。
+
+### 第 2 版构建验证记录（待用户实机确认）
+
+- **自动化测试**：Node.js `v26.12.1` 与隔离运行时 Node.js `v24.22.3` 下全量 **67 / 67 通过**（包含直接运行随源码保留的上游 `tools/selftest.mjs` 的 **51 passed / 0 failed**，以及本插件自有测试）；`npm run check`（含全部运行时、注入引擎与构建/校验工具的语法检查）、`git diff --check` 通过。
+- **最终客户端产物**：`tools/build-client.mjs` 重新构建 `lib/client.js` 为 100,538 字节，SHA-256 `0c32da42e63e43eef51fed850727e246db15b5be1b5cbd918fee756528880aa8`；只外置 `react`、`react-dom`、`react/jsx-runtime`，产物不含 dsh-context，也不含面向用户的 dsh-zh-yayan / ArthurZhu1992 / “上游”等来源标识。
+- **官方 alpha 桌面隔离实例**（独立槽位、asar 布局，`runtimeVersion=0.4.1-alpha.1`、`desktop=true`）：没有独立 dsh-context 时 `/placement` 返回 `dshContextInstalled=false, languageStatsOrder=11`，会话页签实际顺序为「对话 → 轨迹 → 语言统计 → …」，新语言统计页为 dsh-context 风格紧凑仪表板；临时在同一隔离 profile 安装独立 `dsh-context@0.101.3` 后，`/placement` 返回 `dshContextInstalled=true, languageStatsOrder=19, referenceOrders.dshContext=20`，实际页签顺序为「轨迹 → 语言统计 → 上下文（dsh-context）→ 编队」；验证后已从该隔离 profile 移除 dsh-context，桌面再次以无 dsh-context 的最终状态打开并保持 GUI 开启。正式版 `main` 与真实日常 profile 未改动。
+- **提示词注入真实 GUI**（在最终安装包的最大化桌面窗口内实际点击/输入/保存，界面不显示上游来源名称）：全新设置读回 `promptInjection=off, trailingReminder=off, trailingNeutral=off, maxPerTurn=0, stableAnchorEvery=0`；界面左列只有「注入控制」卡片（约 x=328–2260）、右列为「三层机制」（约 x=2274–3792）与「检测与生效预览」；总开关与子项默认禁用。打开总开关并选择 `short`、尾部 `stream`、每轮最多纠正 3 次后点「保存」，API 读回 `{promptInjection:'on',trailingReminder:'stream',trailingNeutral:'short',maxPerTurn:3,stableAnchorEvery:0}` 且界面提示「已保存并生效（热偏好，无需重启）」；切到 `auto` 并设稳定期短锚间隔 5 后保存，API 读回 `trailingReminder:'stream', trailingNeutral:'auto', stableAnchorEvery:5` 且「每轮最多纠正次数」自动禁用；每次最后都点「恢复默认（全部关闭）」→「保存」，API 与界面均回到全关/0。GUI 保持运行，最后停留在「提示词注入」默认全关页。
+- **未在真实模型会话中发送测试消息**：热保存与源码 1.2.4 的注入行为分别由真实 GUI 状态/API 与上游原版自测覆盖；不联网翻译、不发出真实模型请求。
+- **语言统计自适应实测**（官方 alpha 隔离桌面，CDP 视口宽度模拟并读取真实渲染 DOM）：1024px 窗口（内容容器 737px）下顶部两卡上下排列、四指标 2×2 无文字溢出，明细表隐藏表头并按行显示卡片：首列「轮次」占满 643px，下面「总字符/拉丁字母」与「汉字/其它字符」各 318px、带标签，根容器与文档均无横向溢出、无被裁剪的文本节点；1180px（容器 893px）概览 2×2、表头列宽 244/104/164/164/164px；1282px（容器 995px）首列轮次 244px、总字符 104px、三个占比列各 198px，无重叠、无缺字、无横向滚动；1440px 为 280/112/236×3；1680px 为 280/112/316×3；1920px（容器 1633px）为 320/124/379×3；2560px 为 320/124/592×3；3840px（容器 3553px）为 320/124/1019×3，轮次与总字符相邻紧凑，富余宽度只由三个占比列使用。所有检查宽度下根与文档均无横向溢出，四指标的文字溢出检测均为 0。
+
 ## v0.4.1-alpha.1 — 2026-12-30 修订：内容寻址存储、四栏并排、详情撑满、修复隔离桌面版无法应用开关
 
 本次是在已发布的 `v0.4.1-alpha.1` 测试版上的后续调整，**版本号保持 `0.4.1-alpha.1`**；已作为同一 `v0.4.1-alpha.1` Pre-release 的修订重新发布并覆盖原附件，不影响正式版 `main`。

@@ -242,7 +242,7 @@ test('时间线可自定义的「任务编写提示词」与「所有层级报�
   assert.ok(timeline.includes('在进行实质性的多步工作之前，复用目标的任务树，或使用 timeline_tree 启动一个任务树。'))
 })
 
-test('测试分支宿主声明与依赖只面向 DSH 0.4.1-alpha.1，不宣称稳定版兼容；dsh-context 未声明任何已被宿主要求移除的表面', () => {
+test('测试分支宿主声明与依赖只面向 DSH 0.4.1-alpha.1，不宣称稳定版兼容；不再嵌入 dsh-context', () => {
   const pkg = readJson(path.join(ROOT, 'package.json'))
   assert.equal(pkg.version, '0.4.1-alpha.1')
   assert.equal(pkg.engines.dsh, '0.4.1-alpha.1')
@@ -251,10 +251,13 @@ test('测试分支宿主声明与依赖只面向 DSH 0.4.1-alpha.1，不宣称�
   assert.equal(pkg.dsh.compatibility.dshReleases['0.4.0-alpha.1+'], undefined)
   assert.equal(pkg.dsh.compatibility.dshReleases['0.4.0-rc.1+'], undefined)
   assert.equal(pkg.dsh.compatibility.dshReleases['0.4.1-alpha.1'], 'compatible')
-  // 嵌入的 dsh-context 0.101.2 以 rc.1 为稳定基线，继续使用 rc.1 仍提供的系统提示/历史/关联服务表面。
-  const embeddedPkg = readJson(path.join(ROOT, 'experimental', 'dsh-context', 'package.json'))
-  assert.equal(embeddedPkg.version, '0.101.2')
+  // 第 2 版测试版已移除 dsh-context：不再携带实验源码、编译后的宿主或旧原生环境依赖。
+  assert.equal(fs.existsSync(path.join(ROOT, 'experimental')), false)
+  assert.equal(fs.existsSync(path.join(ROOT, 'lib', 'context')), false)
   const host = fs.readFileSync(path.join(ROOT, 'lib', 'host.js'), 'utf8')
+  assert.equal(host.includes('ContextFeature'), false)
+  assert.equal(host.includes("from './context/"), false)
+  assert.ok(host.includes("export const inject = ['connection', 'systemPrompt', 'llm']"))
   assert.ok(host.includes("'systemPrompt'") && host.includes('ctx.inject([\'systemPrompt\']'))
   const dataset = fs.readFileSync(path.join(ROOT, 'lib', 'dataset.mjs'), 'utf8')
   assert.ok(dataset.includes("'0.4.0-rc.1'"))
