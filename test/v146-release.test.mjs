@@ -348,7 +348,7 @@ test('v1.4.6 提示词管理界面：不再有第三方静态总开关，多选�
 })
 
 test('v1.4.6 文档：README、CHANGELOG 说明统一自动翻译、批量应用/取消与 alpha 清理', () => {
-  const changelog = read('CHANGELOG.md')
+  const changelog = read('docs', 'CHANGELOG.md')
   const start = changelog.indexOf('## 1.4.6')
   assert.ok(start > 0, 'CHANGELOG 应保留 1.4.6 历史记录')
   const head = changelog.slice(start, changelog.indexOf('## 1.4.5'))
@@ -361,5 +361,5 @@ test('v1.4.6 文档：README、CHANGELOG 说明统一自动翻译、批量应用
   for (const phrase of ['统一接管', '应用并重启', '取消', '默认全部关闭', '按需开启', 'alpha.1', 'legacy-thirdparty']) {
     assert.ok(readme.includes(phrase), 'README 应说明：' + phrase)
   }
-  assert.ok(read('THIRD-PARTY-NOTICES.md').includes('0.101.3'))
+  assert.ok(read('docs', 'THIRD-PARTY-NOTICES.md').includes('0.101.3'))
 })

@@ -102,9 +102,9 @@ test('v1.4.7 文档记录 0.101.3 上游更新、rc.2 宿主范围与数据代�
   const pkg = readJson(ROOT, 'package.json')
   const desc = pkg.description
   assert.ok(desc.includes('dsh-context@0.101.3') && desc.includes('dsh-context 0.101.3'))
-  const changelog = read(ROOT, 'CHANGELOG.md')
-  assert.match(changelog, /^# Changelog\s+## 1\.4\.7 — 2026-12-30/)
-  const head = changelog.slice(0, changelog.indexOf('## 1.4.6'))
+  const changelog = read(ROOT, 'docs', 'CHANGELOG.md')
+  assert.match(changelog, /^# Changelog\s+> \*\*dsh-context 移除计划\*\*[^\n]*\n\n## 1\.4\.7 — 2026-12-30/)
+  const head = changelog.slice(changelog.indexOf('## 1.4.7'), changelog.indexOf('## 1.4.6'))
   for (const phrase of ['0.101.3', 'apply_patch', '跨卡片', '0.4.0-rc.2', '0.4.0-rc.1', 'dsh-session', 'data/releases/0.4.0-rc.1', 'alpha']) {
     assert.ok(head.includes(phrase), 'CHANGELOG 1.4.7 应说明：' + phrase)
   }
@@ -114,14 +114,31 @@ test('v1.4.7 文档记录 0.101.3 上游更新、rc.2 宿主范围与数据代�
   assert.ok(readme.includes('>=0.3.0-rc.1 <0.4.0-0 || 0.4.0-rc.1 || 0.4.0-rc.2'))
   assert.ok(readme.includes('复用同一冻结数据代'))
   assert.ok(!readme.includes('dsh-cot-cn-constraint@1.4.6'), 'README 安装版本不应仍写旧版')
-  const notices = read(ROOT, 'THIRD-PARTY-NOTICES.md')
+  const notices = read(ROOT, 'docs', 'THIRD-PARTY-NOTICES.md')
   assert.ok(notices.includes('bowenliang123/dsh-context 0.101.3'))
   assert.ok(notices.includes('e2bcb390af34a375c0e459e5aa499907748b6977'))
   assert.ok(notices.includes('3bcd8d22ed7d44ad414a4b57d9df924fb3037873') || notices.includes('0.101.3'))
-  for (const [file, text] of Object.entries({ 'README.md': readme, 'CHANGELOG.md': changelog, 'THIRD-PARTY-NOTICES.md': notices })) {
+  for (const [file, text] of Object.entries({ 'README.md': readme, 'docs/CHANGELOG.md': changelog, 'docs/THIRD-PARTY-NOTICES.md': notices })) {
     assert.ok(!/(?<![A-Za-z0-9])[A-Za-z]:[\\/]/.test(text), file + ' 不应包含 Windows 盘符绝对路径')
     for (const forbidden of ['Kokom', 'Github Library', 'prerelease/dsh', 'D:\\DeepSeek Harness', 'D:\\DSH-alpha', 'VENV', '%LOCALAPPDATA%', '%APPDATA%', '%USERPROFILE%', '账户 `sango`']) {
       assert.ok(!text.includes(forbidden), file + ' 不应包含本机目录、个人账户名或测试分支标识：' + forbidden)
     }
+  }
+  // 维护文档统一迁入 docs/，README 保留在根目录并说明 dsh-context 正式移除计划。
+  const pkgFull = readJson(ROOT, 'package.json')
+  for (const name of ['CHANGELOG.md', 'THIRD-PARTY-NOTICES.md']) {
+    assert.equal(fs.existsSync(path.join(ROOT, name)), false, '根目录不应再有 ' + name)
+    assert.equal(fs.existsSync(path.join(ROOT, 'docs', name)), true, 'docs/ 缺少 ' + name)
+    assert.ok(pkgFull.files.includes('docs/' + name), 'package.json files 应包含 docs/' + name)
+  }
+  assert.ok(readme.includes('正式版中的 dsh-context 将在下个正式版发布后正式移除'))
+  assert.ok(changelog.includes('正式版中的 dsh-context 将在下个正式版发布后正式移除'))
+  assert.ok(notices.includes('正式版中的 dsh-context 将在下个正式版发布后正式移除'))
+  for (const link of ['docs/CHANGELOG.md', 'docs/THIRD-PARTY-NOTICES.md']) assert.ok(readme.includes('](' + link + ')'), 'README 缺少文档链接: ' + link)
+  for (const m of notices.matchAll(/\]\(([^)]+)\)/g)) {
+    const target = m[1]
+    if (/^(https?:|#)/.test(target)) continue
+    const file = target.split('#')[0]
+    assert.equal(fs.existsSync(path.resolve(ROOT, 'docs', file)), true, '第三方声明相对链接目标不存在: ' + target)
   }
 })

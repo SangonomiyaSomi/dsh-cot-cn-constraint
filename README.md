@@ -15,6 +15,12 @@
 >
 > 原有提示词中文化与提示词注入均属于**输入侧引导**：不拦截、不改写模型的最终输出，不改变解码或采样策略，也不会延迟或阻断正常请求。提示词注入的全部设置（含总开关）自 v1.4.5 起默认关闭，请在需要时手动开启。语言统计与上下文洞察是只读分析工具。
 
+> **dsh-context 正式移除计划**
+>
+> 当前正式版（截至 `v1.4.7`）仍内嵌 `dsh-context@0.101.3` 的上下文洞察功能。按维护计划，**正式版中的 dsh-context 将在下个正式版发布后正式移除**；届时正式版不再内嵌上下文洞察等上游界面，如需相关功能请在对应 profile 单独安装官方 `dsh-context`。独立于 dsh-context 的「语言统计」会继续由本插件提供。测试分支 `alpha` 的 `v0.4.1-alpha.1` 已先行移除。
+>
+> 更新日志、第三方声明等维护文档现统一放在 [`docs/`](docs/)：见 [更新日志](docs/CHANGELOG.md)、[第三方说明](docs/THIRD-PARTY-NOTICES.md)。
+
 ## 功能总览
 
 左侧栏统一入口为 **「思维链管理」**，提供三个工作标签页；开启插件后，会话顶部另有上下文与语言分析标签。
@@ -108,6 +114,7 @@ v1.4.7 的 DSH 支持范围为 `>=0.3.0-rc.1 <0.4.0-0 || 0.4.0-rc.1 || 0.4.0-rc.
 
 - 如果同时装有独立的 `dsh-zh-yayan`，建议停用或移除独立版，避免固定强段、临时便签和语言纠正被重复注入。
 - 如果同时装有独立的 `dsh-context`，建议停用或移除，避免重复挂载上下文视图与命令。
+- 按维护计划，内嵌的 `dsh-context` 将在下个正式版发布后正式移除；届时如果仍需要上下文洞察、仪表板、时间线或编队，请单独安装并启用官方 `dsh-context`。本插件自有的提示词管理与语言统计不依赖它。
 - 升级不会删除独立插件的数据；停用或移除与否由你决定。
 
 ## 模块一：提示词管理
@@ -340,15 +347,16 @@ npm test
 ## 版本更新与反馈
 
 - 版本历史、升级说明和安装附件见 [GitHub Releases](https://github.com/SangonomiyaSomi/dsh-cot-cn-constraint/releases)。
+- 仓库内更新日志见 [`docs/CHANGELOG.md`](docs/CHANGELOG.md)，第三方来源与许可声明见 [`docs/THIRD-PARTY-NOTICES.md`](docs/THIRD-PARTY-NOTICES.md)。
 - 问题报告与功能建议见 [GitHub Issues](https://github.com/SangonomiyaSomi/dsh-cot-cn-constraint/issues)。反馈注入误判、漏判或兼容性问题时，请尽量附 DSH 版本、模型名称和复现步骤；**不要公开附上含敏感内容的完整会话日志**。
 
 ## 许可证与致谢
 
-本仓库自有代码以 **MIT** 许可证发布，详见 [`LICENSE`](LICENSE)；第三方组件与译文来源另见 [`THIRD-PARTY-NOTICES.md`](THIRD-PARTY-NOTICES.md)。
+本仓库自有代码以 **MIT** 许可证发布，详见 [`LICENSE`](LICENSE)；第三方组件与译文来源另见 [`docs/THIRD-PARTY-NOTICES.md`](docs/THIRD-PARTY-NOTICES.md)。
 
 本版集成并感谢以下上游开源项目：
 
 - **[`dsh-context`](https://github.com/bowenliang123/dsh-context) `0.101.3` — bowenliang123（Apache-2.0）**：提供跨会话上下文洞察、仪表板、时间线、上下文浏览器、文件活动、命令执行、编队与配置视图等基础实现；0.100.0 带来技能与技能目录视图重构、编队时间线批量读取与标记交互，0.100.1 修复 DSH `0.4.0-alpha.1+` 的历史内容与头部读取、Fleet／计费健壮性及统计动画。本版在 v1.4.0 的整合基础上经 0.100.0、0.100.1 迁移，v1.4.5 升级至 0.101.2，v1.4.7 升级至 0.101.3（`apply_patch` 纳入文件活动、跨卡片统计悬停联动、事件类型筛选重复点击清除、实心筛选填充与即时切换、6px 统计横条与中文块数措辞更新等），继续提供统一管理界面、独立语言统计、提示词注入（默认全部关闭、按需开启）及自定义设置弹层；上游许可全文随包保留于 [`lib/context/LICENSE`](lib/context/LICENSE)，相关版权与来源声明予以保留。
-- **[`dsh-zh-yayan`](https://github.com/ArthurZhu1992/dsh-zh-yayan) `1.2.0` — ArthurZhu1992（MIT）**：提出并实现了“固定 system 强段 + `llm/stream` 尾部临时便签 + 按需【语言纠正】”的三层设计、短/全中性文案、防重入与流式放行契约。感谢其开放实现与原始文案。本版在其理念上整合并加入尾部守卫、24 步滚动预算和强化纠正文案，这些调整及其可能的误判由本仓库负责，不代表原作者认可或参与；v1.4.5 起提示词注入的全部设置（含总开关）默认关闭，请按需开启；上游 MIT 许可与版权声明随 [`THIRD-PARTY-NOTICES.md`](THIRD-PARTY-NOTICES.md) 保留。
+- **[`dsh-zh-yayan`](https://github.com/ArthurZhu1992/dsh-zh-yayan) `1.2.0` — ArthurZhu1992（MIT）**：提出并实现了“固定 system 强段 + `llm/stream` 尾部临时便签 + 按需【语言纠正】”的三层设计、短/全中性文案、防重入与流式放行契约。感谢其开放实现与原始文案。本版在其理念上整合并加入尾部守卫、24 步滚动预算和强化纠正文案，这些调整及其可能的误判由本仓库负责，不代表原作者认可或参与；v1.4.5 起提示词注入的全部设置（含总开关）默认关闭，请按需开启；上游 MIT 许可与版权声明随 [`docs/THIRD-PARTY-NOTICES.md`](docs/THIRD-PARTY-NOTICES.md) 保留。
 
 `dsh-context` 与 `dsh-zh-yayan` 的正式项目、发布说明和支持渠道仍归各自作者所有。本插件为独立的整合发行，不等同于上游官方版本。
