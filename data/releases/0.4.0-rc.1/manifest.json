@@ -1,7 +1,12 @@
 {
-  "formatVersion": 2,
+  "formatVersion": 3,
   "builtFor": "0.4.0-rc.1",
-  "generatedAt": "2026-12-29T12:44:17.669Z",
+  "storage": {
+    "kind": "content-addressed",
+    "algorithm": "sha256",
+    "blobRoot": "../../blobs"
+  },
+  "generatedAt": "2026-12-30T05:37:32.362Z",
   "groups": {
     "official": {
       "label": "官方提示词"
