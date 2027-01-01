@@ -90,8 +90,8 @@ test('分版本译文数据自洽：主数据为 rc.5，旧版原件、译文、
   assert.equal(editions.variants.length, 9)
   assert.ok(editions.variants.every((v) => !('file' in v)), 'editions.json 只保存哈希引用')
   const pkg = JSON.parse(fs.readFileSync(path.join(ROOT, 'package.json'), 'utf8'))
-  assert.equal(pkg.version, '1.4.8')
-  // 正式版 v1.4.8 适配 DSH 0.4.1-alpha.1；旧稳定数据保持冻结。
+  assert.equal(pkg.version, '1.4.9-alpha.1')
+  // alpha 测试线 v1.4.9-alpha.1 从正式版 v1.4.8 起步并适配 DSH 0.4.1-alpha.1；旧稳定数据保持冻结。
   assert.equal(pkg.engines.dsh, '0.4.1-alpha.1')
   let localizedTotal = 0
   for (const item of manifest.files) {

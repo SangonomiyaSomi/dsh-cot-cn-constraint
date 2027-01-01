@@ -1,10 +1,10 @@
 # dsh-cot-cn-constraint
 
-面向 DeepSeek Harness 的中文提示词约束、翻译与语言统计插件。当前稳定版：**v1.4.8**，适配 **DSH `0.4.1-alpha.1`**（Node `^24.22.3 || >=26.13.1`）。
+面向 DeepSeek Harness 的中文提示词约束、翻译与语言统计插件。当前检出为 `alpha` 分支测试线起点 **v1.4.9-alpha.1**（包版本 `1.4.9-alpha.1`，开发中，尚未发布新的 Pre-release）；仅通过 GitHub Pre-release 手动分发，不发布 npm、不进入插件市场。测试线从正式版 `v1.4.8` 起步，使用插件自己的预发布 SemVer，**不再与 DSH 版本号同步**；适配 **DSH `0.4.1-alpha.1`**（Node `^24.22.3 || >=26.13.1`）。
 
-> **v1.4.8 已正式移除内嵌 dsh-context**：自本版起，正式版不再附带上下文洞察仪表板、编队、上下文浏览器等上游界面与宿主，也不再携带 `experimental/` 源码目录或 `lib/context/` 构建产物。插件只保留自己的提示词管理、提示词注入与独立的「语言统计」会话页签。
+> **dsh-context 已在 v1.4.8 正式移除**：本测试线继承该架构，不再附带上下文洞察仪表板、编队、上下文浏览器等上游界面与宿主，也不再携带 `experimental/` 源码目录或 `lib/context/` 构建产物。插件只保留自己的提示词管理、提示词注入与独立的「语言统计」会话页签。
 >
-> 如需跨会话上下文洞察、时间线、编队等功能，请在对应 profile 单独安装官方 `dsh-context`；本插件检测到它会自动把「语言统计」放在其「上下文」页左边。完整历史、第三方来源与升级记录见 [`docs/`](docs/)：[更新日志](docs/CHANGELOG.md)、[第三方说明](docs/THIRD-PARTY-NOTICES.md)。
+> 如需跨会话上下文洞察、时间线、编队等功能，请在对应 profile 单独安装官方 `dsh-context`；本插件检测到它会自动把「语言统计」放在其「上下文」页左边。完整历史、测试版规则、第三方来源与升级记录见 [`docs/`](docs/)：[更新日志](docs/CHANGELOG.md)、[测试版开发与更新说明](docs/PRERELEASE.md)、[测试版更新记录](docs/CHANGELOG-PRERELEASE.md)、[第三方说明](docs/THIRD-PARTY-NOTICES.md)。
 
 ## 功能总览
 
@@ -91,29 +91,20 @@ node tools/build-client.mjs
 - 构建只打包 React/ReactDOM（由 DSH 客户端模块表提供），产物中不含 dsh-context 或其它第三方 UI 库。
 - 源码目录 `src/prompt-injection/dsh-zh-yayan/tools/` 保存上游原版自测与 fixtures，供核对直接使用的引擎行为；它们不参与 DSH 运行时。
 
-## 安装与升级
+## 安装与测试（alpha 测试线）
 
-- 在 DSH 中：打开「插件页」→「添加插件」→ 输入 `dsh-cot-cn-constraint` → 安装。
-- 在 PowerShell 安装或升级（推荐明确版本）：
+- **仅手动安装 GitHub Pre-release 附件**：测试版不发布 npm，不进入插件市场。当前分支尚未为 `v1.4.9-alpha.1` 创建新的 Pre-release；它从正式版 `v1.4.8` 起步且暂无额外功能改动，需要稳定使用时请直接安装正式版 `v1.4.8`。
+- 测试版本命名规则：`alpha` 使用插件自己的预发布 SemVer，当前测试线为 `v1.4.9-alpha.1`，后续修订为 `-alpha.2`、`-alpha.3` 等；转正后在 `main` 发布下一个正式版。旧 `v0.4.1-alpha.1` 已转正为 `v1.4.8`，不再与 DSH 版本同步。
+- 安装测试版时，在独立测试 profile 中安装对应 Pre-release 的 `.tgz`（例如 `dsh plugin --profile <测试profile> add <下载目录>\dsh-cot-cn-constraint-1.4.9-alpha.1.tgz`），不要安装到日常正式版 profile，也不要从 npm 寻找 `1.4.9-alpha.1`。
+- 仅支持 DSH `0.4.1-alpha.1`（Node `^24.22.3 || >=26.13.1`），不适用于旧 `0.4.0-rc.*`、`0.3.x`。使用官方 `0.4.1-alpha.1` 桌面安装程序时，提示词管理可读写 `app.asar`（测试请用独立 profile）；若以仅提供 npm 的官方 alpha 运行时启动，提示词管理为只读校验模式，提示词注入热设置与语言统计仍可使用。
+- 安装或更新后按提示重启 DSH；涉及提示词文件切换后新建会话，使新系统提示进入模型上下文。
 
-```powershell
-dsh plugin --profile desktop add dsh-cot-cn-constraint@1.4.8
-```
-
-- 或直接安装 GitHub Release 附件：
-
-```powershell
-dsh plugin --profile desktop add https://github.com/SangonomiyaSomi/dsh-cot-cn-constraint/releases/download/v1.4.8/dsh-cot-cn-constraint-1.4.8.tgz
-```
-
-将 `desktop` 换成你实际使用的 DSH profile 名称。安装或更新后按提示重启 DSH；涉及提示词文件切换后新建会话，使新系统提示进入模型上下文。本版仅支持 DSH `0.4.1-alpha.1`，不适用于旧的 `0.4.0-rc.1`、`0.4.0-rc.2` 或 `0.3.x`；旧版 `v1.4.7` 仍可在 GitHub Release 获取。使用官方 `0.4.1-alpha.1` 桌面安装程序时，提示词管理可读写 `app.asar`；npm 运行时为只读校验模式，提示词注入热设置与语言统计仍可使用。
-
-## 升级到 v1.4.8 的变化
+## 继承自 v1.4.8 的主要变化
 
 - **移除内嵌 dsh-context**：正式版不再提供上下文洞察、仪表板、编队或上游快捷键，也不再携带其源码与产物；原有提示词管理与语言统计独立保留。需要上下文洞察等请在该 profile 另行安装官方 `dsh-context`。「语言统计」在独立 dsh-context 存在时自动排在其「上下文」页左边，否则排在内置「轨迹」右边。
 - **提示词注入直接采用上游 `dsh-zh-yayan@1.2.4`**：弃用早期基于 `1.2.0` 的改写引擎与 `tailGuard`/`adaptiveBudget` 字段，接入上游 `auto`、`detectV4`、句级 hard/soft 状态机与用户明确要求英文时的暂停。当前界面左侧只有「注入控制」，右侧为「三层机制」与预览；全部设置仍默认关闭，按需开启。旧 `correctionBudget` 自动迁移为 `maxPerTurn`，其余不再使用的旧字段忽略。
 - **提示词管理与存储**：四栏并排、草稿式多选后「应用并重启」或「取消」、第三方说明由自动翻译统一接管；提示词数据和译文改为共享 `data/blobs/<sha256>` 内容寻址，每版本只保留逻辑清单。
-- **版本命名约定**：`main` 承载正式版，使用 `v1.4.x` 等正式 SemVer；`alpha` 承载测试版，今后使用插件自己的预发布 SemVer（如 `v1.4.9-alpha.1`），不再与 DSH 版本号同步。测试版本仅通过 GitHub Pre-release 手动分发，不发布 npm、不进入插件市场。
+- **版本命名约定**：`main` 承载正式版，使用 `v1.4.x` 等正式 SemVer；`alpha` 承载测试版，当前测试线为 `v1.4.9-alpha.1`，同样使用插件自己的预发布 SemVer，不再与 DSH 版本号同步。测试版本仅通过 GitHub Pre-release 手动分发，不发布 npm、不进入插件市场。
 - **已知限制**：提示词注入是启发式输入侧引导；上游 `auto` 的 V4 检测、句级证据和状态机仍可能误判或漏判；临时提醒不写入会话日志，重放/重建请求不包含它们，也可能影响尾部提示缓存。提示词管理写官方 `app.asar` 的「应用并重启」仅在桌面安装版布局可用；npm 运行时只读。应用前请确认运行布局与备份目录。
 
 ## 许可证与致谢
@@ -121,4 +112,4 @@ dsh plugin --profile desktop add https://github.com/SangonomiyaSomi/dsh-cot-cn-c
 - 本插件原有代码以 MIT 许可证发布，原项目版权见 [`LICENSE`](LICENSE)。
 - 提示词注入引擎直接使用 [ArthurZhu1992/dsh-zh-yayan](https://github.com/ArthurZhu1992/dsh-zh-yayan) `1.2.4`（MIT，© 2026 ArthurZhu1992），源代码随 [`src/prompt-injection/dsh-zh-yayan/`](src/prompt-injection/dsh-zh-yayan/) 提供并保留原始 `LICENSE`；本地只做热设置读取器和默认关闭总开关的适配，详细修改声明见 [第三方说明](docs/THIRD-PARTY-NOTICES.md)。
 - 感谢 bowenliang123/dsh-context 在 v1.4.0–v1.4.7 期间为插件提供的上下文洞察基础实现；当前版本已不再包含其代码或构建产物。历史来源、许可与版本记录保留在 [第三方说明](docs/THIRD-PARTY-NOTICES.md)。
-- 仓库更新日志见 [`docs/CHANGELOG.md`](docs/CHANGELOG.md)；问题反馈请附 DSH 版本、插件版本、模型名称与复现步骤，不要公开敏感会话日志。
+- 仓库更新日志见 [`docs/CHANGELOG.md`](docs/CHANGELOG.md)，测试版规则与记录见 [`docs/PRERELEASE.md`](docs/PRERELEASE.md)、[`docs/CHANGELOG-PRERELEASE.md`](docs/CHANGELOG-PRERELEASE.md)；问题反馈请附 DSH 版本、插件版本、模型名称与复现步骤，不要公开敏感会话日志。

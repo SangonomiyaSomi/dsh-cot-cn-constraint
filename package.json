@@ -1,9 +1,9 @@
 {
   "name": "dsh-cot-cn-constraint",
-  "version": "1.4.8",
+  "version": "1.4.9-alpha.1",
   "private": false,
   "type": "module",
-  "description": "面向 DSH 0.4.1-alpha.1 的中文提示词约束与翻译插件：已移除内嵌 dsh-context，仅保留独立「语言统计」会话页签（沿用 dsh-context 风格；安装了独立 dsh-context 时位于其「上下文」页左边，否则位于内置「轨迹」页右边）；提示词管理负责官方提示词与第三方说明自动翻译；「提示词注入」直接基于 dsh-zh-yayan@1.2.4 源码，全部设置默认关闭，左列为注入控制、右列为三层机制与预览。 · Chinese prompt constraints and translation plugin for DSH 0.4.1-alpha.1. Embedded dsh-context has been removed; retains only the standalone language-statistics tab (dsh-context visual style, placed left of an installed dsh-context Context tab or right of the built-in Trajectory tab). Prompt injection is based directly on dsh-zh-yayan 1.2.4 source and is entirely opt-in and off by default.",
+  "description": "【alpha 测试线 1.4.9-alpha.1｜仅 GitHub Pre-release 手动分发】测试版使用插件自己的预发布 SemVer，不再与 DSH 版本号同步；从正式版 v1.4.8 起步，面向 DSH 0.4.1-alpha.1。已移除内嵌 dsh-context，仅保留独立「语言统计」会话页签（沿用 dsh-context 风格；安装了独立 dsh-context 时位于其「上下文」页左边，否则位于内置「轨迹」页右边）；提示词管理负责官方提示词与第三方说明自动翻译；「提示词注入」直接基于 dsh-zh-yayan@1.2.4 源码，全部设置默认关闭，左列为注入控制、右列为三层机制与预览。 · Alpha test line 1.4.9-alpha.1, distributed only as GitHub Pre-release. Test builds use the plugin's own prerelease SemVer and no longer follow DSH version numbers. Based on stable v1.4.8 for DSH 0.4.1-alpha.1; embedded dsh-context is removed, prompt injection uses dsh-zh-yayan 1.2.4 and is opt-in, off by default.",
   "keywords": [
     "dsh-plugin",
     "dsh",
@@ -19,6 +19,8 @@
     "思维链",
     "language-statistics",
     "prompt-injection",
+    "prerelease",
+    "测试版",
     "语言统计",
     "提示词注入",
     "dsh-zh-yayan"
@@ -48,6 +50,8 @@
     "README.md",
     "LICENSE",
     "docs/CHANGELOG.md",
+    "docs/PRERELEASE.md",
+    "docs/CHANGELOG-PRERELEASE.md",
     "docs/THIRD-PARTY-NOTICES.md",
     "src/client",
     "src/prompt-injection"

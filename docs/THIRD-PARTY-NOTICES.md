@@ -1,8 +1,8 @@
 # 第三方说明
 
-本文件说明当前正式版 `dsh-cot-cn-constraint@1.4.8` 实际随包使用的第三方开源成果，并保留已移除组件的历史来源记录。本仓库原有代码继续以 MIT 许可证发布。
+本文件说明当前 `alpha` 测试线 `dsh-cot-cn-constraint@1.4.9-alpha.1`（从正式版 `v1.4.8` 起步）实际随包使用的第三方开源成果，并保留已移除组件的历史来源记录。本仓库原有代码继续以 MIT 许可证发布。
 
-> **v1.4.8 已正式移除内嵌 dsh-context**：当前插件包中不再包含 dsh-context 的源代码、编译产物、许可证文件或运行时依赖；原来的 `experimental/`、`lib/context/` 与相关构建脚本均已删除。旧版 `v1.4.0`–`v1.4.7` 曾整合 dsh-context，其历史记录与致谢保留在本文件下方；如需上下文洞察，请在对应 profile 独立安装官方 [bowenliang123/dsh-context](https://github.com/bowenliang123/dsh-context)（Apache-2.0）。
+> **v1.4.8 已正式移除内嵌 dsh-context，本测试线继承该架构**：当前插件包中不再包含 dsh-context 的源代码、编译产物、许可证文件或运行时依赖；原来的 `experimental/`、`lib/context/` 与相关构建脚本均已删除。旧版 `v1.4.0`–`v1.4.7` 曾整合 dsh-context，其历史记录与致谢保留在本文件下方；如需上下文洞察，请在对应 profile 独立安装官方 [bowenliang123/dsh-context](https://github.com/bowenliang123/dsh-context)（Apache-2.0）。测试线仅通过 GitHub Pre-release 手动分发，不发布 npm。
 
 ## 当前随包使用：ArthurZhu1992/dsh-zh-yayan 1.2.4 — MIT
 

@@ -242,9 +242,9 @@ test('时间线可自定义的「任务编写提示词」与「所有层级报�
   assert.ok(timeline.includes('在进行实质性的多步工作之前，复用目标的任务树，或使用 timeline_tree 启动一个任务树。'))
 })
 
-test('正式版 v1.4.8 宿主声明与依赖只面向 DSH 0.4.1-alpha.1；已正式移除 dsh-context', () => {
+test('alpha 测试线 v1.4.9-alpha.1 宿主声明与依赖只面向 DSH 0.4.1-alpha.1；已继承 v1.4.8 移除 dsh-context', () => {
   const pkg = readJson(path.join(ROOT, 'package.json'))
-  assert.equal(pkg.version, '1.4.8')
+  assert.equal(pkg.version, '1.4.9-alpha.1')
   assert.equal(pkg.engines.dsh, '0.4.1-alpha.1')
   assert.equal(pkg.engines.node, '^24.22.3 || >=26.13.1')
   assert.equal(pkg.dependencies['@deepseek-ai/dsh-session'], '0.4.1-alpha.1')
