@@ -1,11 +1,11 @@
-// DSH 0.4.0-rc.1 冻结数据代：与旧 rc 根数据隔离；原件/译文哈希、分类覆盖、rc.1 变更文案与代际路由；alpha.1 数据代已移除。
+// 逐版本官方数据路由与 rc.1 清单：原件/译文哈希、分类覆盖、rc.1 变更文案；0.3.0-alpha.1–0.4.0-alpha.1 与后续 rc 均独立路由。
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import fs from 'node:fs'
 import path from 'node:path'
 import crypto from 'node:crypto'
 import { fileURLToPath } from 'node:url'
-import { RC1_RUNTIME, RC1_RELEASE, PRERELEASE_RUNTIME, PRERELEASE_RELEASE, RELEASE_DATASETS, detectRuntimeVersion, detectRuntimeLayout, findNpmRuntimePackagesRoot, resolveDataset, resolveNpmPackagesRoot, resolveResources } from '../lib/dataset.mjs'
+import { DATASET_VERSIONS, RC1_RUNTIME, RC1_RELEASE, PRERELEASE_RUNTIME, PRERELEASE_RELEASE, RELEASE_DATASETS, detectRuntimeVersion, detectRuntimeLayout, findNpmRuntimePackagesRoot, resolveDataset, resolveNpmPackagesRoot, resolveResources } from '../lib/dataset.mjs'
 import { DATA_FORMAT_VERSION, isContentAddressedManifest, readBlob } from '../lib/storage.mjs'
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..')
@@ -28,13 +28,19 @@ const zhOf = (suffix) => {
   return releaseBlob(f.sha256).toString('utf8')
 }
 
-test('rc.1 使用独立冻结数据代，旧 0.4.0-alpha.1 已移除，测试分支的 0.4.1-alpha.1 独立冻结，旧 rc 根清单保留且未知版本不回退到冻结代', () => {
+test('每个受支持官方 DSH 版本路由到自己的完整清单：0.3.0-alpha.1 至 0.4.0-alpha.1、旧 rc 根清单与后续 rc 全部保留', () => {
   assert.equal(RC1_RUNTIME, '0.4.0-rc.1')
   assert.equal(RC1_RELEASE, '0.4.0-rc.1')
   assert.equal(PRERELEASE_RUNTIME, '0.4.1-alpha.1')
   assert.equal(PRERELEASE_RELEASE, '0.4.1-alpha.1')
-  assert.deepEqual(RELEASE_DATASETS, { '0.4.0-rc.1': '0.4.0-rc.1', '0.4.1-alpha.1': '0.4.1-alpha.1' })
-  assert.equal(fs.existsSync(PREVIOUS), false, 'alpha.1 冻结数据代必须已删除')
+  assert.deepEqual(RELEASE_DATASETS, {
+    '0.3.0-alpha.1': '0.3.0-alpha.1', '0.3.0-rc.1': '0.3.0-rc.1', '0.3.0-rc.2': '0.3.0-rc.2',
+    '0.3.0-rc.3': '0.3.0-rc.3', '0.3.0-rc.4': '0.3.0-rc.4', '0.4.0-alpha.1': '0.4.0-alpha.1',
+    '0.4.0-rc.1': '0.4.0-rc.1', '0.4.0-rc.2': '0.4.0-rc.1', '0.4.1-alpha.1': '0.4.1-alpha.1',
+  })
+  assert.deepEqual([...DATASET_VERSIONS], ['0.3.0-alpha.1', '0.3.0-rc.1', '0.3.0-rc.2', '0.3.0-rc.3', '0.3.0-rc.4', '0.3.0-rc.5', '0.4.0-alpha.1', '0.4.0-rc.1', '0.4.0-rc.2', '0.4.1-alpha.1'])
+  assert.equal(fs.existsSync(PREVIOUS), true, '0.4.0-alpha.1 的官方逐版本清单应恢复')
+  assert.equal(readJson(path.join(PREVIOUS, 'manifest.json')).builtFor, '0.4.0-alpha.1')
   assert.equal(fs.existsSync(RELEASE_ALPHA), true, '测试版 0.4.1-alpha.1 应使用独立冻结目录')
   assert.equal(manifest.formatVersion, DATA_FORMAT_VERSION)
   assert.equal(manifest.formatVersion, 3)
@@ -50,10 +56,14 @@ test('rc.1 使用独立冻结数据代，旧 0.4.0-alpha.1 已移除，测试分
   assert.deepEqual(catalog.groups.map((g) => g.id), ['official'])
   assert.equal(resolveDataset(DATA, '0.4.0-rc.1'), RELEASE)
   assert.equal(resolveDataset(DATA, '0.4.1-alpha.1'), RELEASE_ALPHA)
-  assert.equal(resolveDataset(DATA, '0.4.0-alpha.1'), DATA, '已移除的 alpha.1 不应再路由到任何冻结目录')
+  for (const v of ['0.3.0-alpha.1', '0.3.0-rc.1', '0.3.0-rc.2', '0.3.0-rc.3', '0.3.0-rc.4', '0.4.0-alpha.1']) {
+    assert.equal(resolveDataset(DATA, v), path.join(DATA, 'releases', v), v + ' 应使用自己的完整清单')
+    assert.equal(readJson(path.join(DATA, 'releases', v, 'manifest.json')).builtFor, v)
+  }
   assert.equal(resolveDataset(DATA, '0.3.0-rc.5'), DATA)
-  assert.equal(resolveDataset(DATA, '0.4.0-rc.2'), DATA, '未冻结的数据代不得套用 rc.1 或测试版译文')
+  assert.equal(resolveDataset(DATA, '0.4.0-rc.2'), RELEASE, 'rc.2 官方原件与 rc.1 逐项相同，共用已验证的 rc.1 清单')
   assert.equal(resolveDataset(DATA, '0.4.0'), DATA)
+  assert.equal(resolveDataset(DATA, '0.4.0-alpha.2'), DATA, '范围外的 alpha 不路由到已冻结清单')
   assert.equal(resolveDataset(DATA, null), DATA)
   assert.equal(resolveDataset(DATA, '__proto__'), DATA)
   const legacy = readJson(path.join(DATA, 'manifest.json'))
@@ -242,15 +252,19 @@ test('时间线可自定义的「任务编写提示词」与「所有层级报�
   assert.ok(timeline.includes('在进行实质性的多步工作之前，复用目标的任务树，或使用 timeline_tree 启动一个任务树。'))
 })
 
-test('alpha 测试线 v1.4.9-alpha.1 宿主声明与依赖只面向 DSH 0.4.1-alpha.1；已继承 v1.4.8 移除 dsh-context', () => {
+test('v1.4.9 宿主声明覆盖逐版本目标且不再绑定单一 dsh-session；不含内嵌 dsh-context', () => {
   const pkg = readJson(path.join(ROOT, 'package.json'))
-  assert.equal(pkg.version, '1.4.9-alpha.1')
-  assert.equal(pkg.engines.dsh, '0.4.1-alpha.1')
+  assert.equal(pkg.version, '1.4.9')
+  assert.equal(pkg.engines.dsh, '>=0.3.0-alpha.1 <0.4.0-0 || 0.4.0-alpha.1 || 0.4.0-rc.1 || 0.4.0-rc.2 || 0.4.1-alpha.1')
   assert.equal(pkg.engines.node, '^24.22.3 || >=26.13.1')
-  assert.equal(pkg.dependencies['@deepseek-ai/dsh-session'], '0.4.1-alpha.1')
-  assert.equal(pkg.dsh.compatibility.dshReleases['0.4.0-alpha.1+'], undefined)
-  assert.equal(pkg.dsh.compatibility.dshReleases['0.4.0-rc.1+'], undefined)
+  assert.equal(pkg.dependencies['@deepseek-ai/dsh-session'], undefined)
+  assert.equal(pkg.dsh.compatibility.dshReleases['0.3.0-alpha.1'], 'compatible')
+  assert.equal(pkg.dsh.compatibility.dshReleases['0.3.0-rc.1+'], 'compatible')
+  assert.equal(pkg.dsh.compatibility.dshReleases['0.4.0-alpha.1'], 'compatible')
+  assert.equal(pkg.dsh.compatibility.dshReleases['0.4.0-rc.1+'], 'compatible')
+  assert.equal(pkg.dsh.compatibility.dshReleases['0.4.0-rc.2+'], 'compatible')
   assert.equal(pkg.dsh.compatibility.dshReleases['0.4.1-alpha.1'], 'compatible')
+  assert.equal(pkg.dsh.compatibility.dshReleases['0.4.0-alpha.1+'], undefined)
   // v1.4.8 已正式移除 dsh-context：不再携带实验源码、编译后的宿主或旧原生环境依赖。
   assert.equal(fs.existsSync(path.join(ROOT, 'experimental')), false)
   assert.equal(fs.existsSync(path.join(ROOT, 'lib', 'context')), false)
@@ -260,6 +274,8 @@ test('alpha 测试线 v1.4.9-alpha.1 宿主声明与依赖只面向 DSH 0.4.1-al
   assert.ok(host.includes("export const inject = ['connection', 'systemPrompt', 'llm']"))
   assert.ok(host.includes("'systemPrompt'") && host.includes('ctx.inject([\'systemPrompt\']'))
   const dataset = fs.readFileSync(path.join(ROOT, 'lib', 'dataset.mjs'), 'utf8')
+  assert.ok(dataset.includes("'0.3.0-alpha.1'") && dataset.includes("'0.4.0-alpha.1'"))
   assert.ok(dataset.includes("'0.4.0-rc.1'"))
+  assert.ok(dataset.includes("'0.4.0-rc.2': RC1_RELEASE"))
   assert.ok(dataset.includes("'0.4.1-alpha.1'"))
 })

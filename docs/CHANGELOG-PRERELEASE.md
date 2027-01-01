@@ -1,15 +1,52 @@
-# 测试版更新记录（插件自有预发布版本）
+# 测试预览更新记录
 
-本文件只记录 `alpha` 分支的**测试版**更新。测试版自 `v1.4.9-alpha.1` 起使用插件自己的预发布 SemVer，不再与 DSH 版本号同步，仍仅通过 GitHub Pre-release 手动分发。正式版更新见 [CHANGELOG.md](CHANGELOG.md)；测试版定位、版本规则与分支约定见 [PRERELEASE.md](PRERELEASE.md)。历史上的 `v0.4.1-alpha.1` 测试构建（曾与 DSH 版本同步）已于 2027-01-01 转正为正式版 `v1.4.8`，其旧记录保留在下方。
+本文件只记录 `alpha` 分支的测试预览更新。测试版不再使用 `alpha` 后缀，直接使用下一次正式版的纯 SemVer，由 GitHub 的 Pre-release 标记区分测试属性，仍仅手动分发。正式版更新见 [CHANGELOG.md](CHANGELOG.md)；测试预览定位、数据覆盖与分支约定见 [PRERELEASE.md](PRERELEASE.md)。
 
-> **dsh-context 已正式移除**：正式版 `v1.4.8` 起与当前 `alpha` 测试线均不再内嵌 dsh-context；需要上下文洞察等请单独安装官方 dsh-context。本文件与 `PRERELEASE.md`、`CHANGELOG.md`、`THIRD-PARTY-NOTICES.md` 统一位于 `docs/`。
+> **历史辨识**：`v1.4.8` 是误将单一 DSH 版本的试验性构建转正后发布的版本，已全部撤回，`main` 恢复为 `v1.4.7`。下方旧条目中关于 `v1.4.8` 转正、正式移除 dsh-context、市场 PR 等描述只作开发档案，均不代表当前发布状态。
 
-## v1.4.9-alpha.1 — 2027-01-01 新测试线启动：版本命名与 DSH 脱钩
+## v1.4.9 — 2027-01-01 纯 SemVer 测试预览：官方逐版本清单、共享 blob 与多宿主声明
 
-- **命名规则调整**：`alpha` 分支从与 DSH 版本同步的 `v0.4.1-alpha.1` 改为插件自己的预发布 SemVer。下一测试线起步为 `v1.4.9-alpha.1`（包版本 `1.4.9-alpha.1`），后续同一测试线递增 `-alpha.2`、`-alpha.3` 等；达到发布标准后转正为下一个正式版（例如 `v1.4.9` 或规划中的下一个 minor）。
-- **版本与分支**：`main` 只发布正式版；`alpha` 只发布测试版。测试版继续只更新 GitHub Pre-release（同一测试线可更新同一标签的附件与说明，或按测试线递增标签），不发布到 npm、不进入插件市场。
-- **起点内容**：本测试线从正式版 `v1.4.8` 起步，当前未携带新的功能改动；目标宿主仍为 DSH `0.4.1-alpha.1`（Node `^24.22.3 || >=26.13.1`），DSH 支持范围独立于插件版本号。已正式移除 dsh-context、独立「语言统计」、直接采用 `dsh-zh-yayan@1.2.4` 源码、内容寻址提示词存储与四栏提示词管理均继承自 `v1.4.8`。
-- **文档**：README、`docs/PRERELEASE.md`、`docs/CHANGELOG-PRERELEASE.md`、`docs/THIRD-PARTY-NOTICES.md` 同步新命名；历史 `v0.4.1-alpha.1` 条目仅作演进记录保留。
+本次是 `alpha` 分支的新测试预览，包版本 **`1.4.9`**（不带 `-alpha` 后缀）。尚未发布新 Pre-release，不影响 `main` 的 `v1.4.7` 正式线与 npm/市场。误发的 `v1.4.8` 已撤回：npm 版本下架、GitHub Release 与标签删除、市场 PR 关闭，`main` 以新提交恢复为原 v1.4.7 文件树。
+
+### 提示词注入：恢复上游推荐默认设置
+
+- 不再默认关闭提示词注入：`promptInjection=on`、`trailingReminder=stream`、`trailingNeutral=auto`、`maxPerTurn=3`、`stableAnchorEvery=3`，与直接采用的 `dsh-zh-yayan@1.2.4` 推荐配置一致。全新 profile 或设置损坏回退时默认启用三层提醒；已保存的自定义值（包括用户主动关闭）继续生效。
+- 注入面板同步调整：信息条改为说明默认推荐配置；「恢复默认」把草稿恢复为上述推荐值，再点「保存」热生效。来源与许可仍只在 README、本记录和 `THIRD-PARTY-NOTICES.md` 说明，面板只称推荐设置。
+
+### 版本命名：直接发纯 `vX.Y.Z` Pre-release
+
+- 不再使用 `v1.4.9-alpha.1` 之类命名，也不再把测试版与 DSH 版本号绑定。当前测试包与拟用标签均为 `v1.4.9`；后续预览使用下一个纯 `X.Y.Z`，由 GitHub Pre-release 区分。
+- 测试预览仍只手动分发 GitHub Pre-release 附件，不发 npm、不进入市场；`main` 继续只承载正式版。
+
+### 提示词数据：官方逐版本完整清单，删除全部变体
+
+- 删除旧根清单中的 `sourceVariants`、`localizedVariants` 与 `data/editions.json`；`tools/build.mjs` 不再生成变体或读取 `alternates`，旧的被误标为原件变体的中文 PTC blob 已作孤立内容删除。所有数据以对应 DSH 官方版本原件为准。
+- 数据仍为 `formatVersion: 3` 内容寻址：`data/blobs/<sha256>` 只保存一份内容，每个版本有完整逻辑映射（原文 SHA-256 + 中文译文 SHA-256）与 catalog。现有 **9 份清单覆盖 10 个官方 DSH 版本、874 条条目、1748 次原文/译文引用，共 421 个唯一 blob（13,560,316 字节）**；新增 `0.3.0-alpha.1` 与恢复 `0.4.0-alpha.1`、拆分 rc.1–rc.4 后比旧布局只多 33 个唯一 blob，另清理 1 个旧中文变体 blob。
+
+| DSH 官方版本 | 目录（相对 `data/`） | 条目 | 来源与说明 |
+|---|---|---:|---|
+| `0.3.0-alpha.1` | `releases/0.3.0-alpha.1/` | 93 | 官方 npm 运行时原件；核心 93（16/27/38/12）。其中 `dsh-cua/lib/guidance.js`、`dsh-cua/lib/index.js`、`dsh-cua-windows/lib/index.js` 三个差异文件以官方原件为底稿适配，其余复用官方原件相同的已译内容；该运行时无选装连接器，故无选装 6 项 |
+| `0.3.0-rc.1` | `releases/0.3.0-rc.1/` | 99 | 该版本官方原件逐项匹配旧版差异译文，生成独立完整清单；含 6 选装 |
+| `0.3.0-rc.2` | `releases/0.3.0-rc.2/` | 99 | 独立清单；原件与该版差异译文绑定；含选装 |
+| `0.3.0-rc.3` | `releases/0.3.0-rc.3/` | 99 | 独立清单；原件与该版差异译文绑定；含选装 |
+| `0.3.0-rc.4` | `releases/0.3.0-rc.4/` | 99 | 独立清单；原件与该版差异译文绑定；含选装 |
+| `0.3.0-rc.5` | 根 `manifest.json`、`catalog.json` | 99 | 仅官方 rc.5 译文与原件；93 核心 + 6 官方选装，不含任何变体 |
+| `0.4.0-alpha.1` | `releases/0.4.0-alpha.1/` | 92 | 从历史官方安装包提取数据迁移，校验全部原始/译文哈希；仅官方核心，移除当时夹带的 5 条第三方静态精翻 |
+| `0.4.0-rc.1` | `releases/0.4.0-rc.1/` | 98 | 既有 92 核心 + 6 选装 |
+| `0.4.0-rc.2` | 路由共用 `releases/0.4.0-rc.1/` | 98 | 原件与选装逐项哈希同 rc.1，共用同一清单 |
+| `0.4.1-alpha.1` | `releases/0.4.1-alpha.1/` | 96 | 既有 90 核心 + 6 选装 |
+
+- 根清单从“rc.5 base + 旧 rc 变体”改为单一代际 rc.5 的完整逻辑清单；`lib/dataset.mjs` 增加全部精确版本路由 `DATASET_VERSIONS` / `RELEASE_DATASETS`，`0.4.0-rc.2` 映射到已验证相同的 rc.1 清单。范围外的 `0.4.0-alpha.2/.3`、`0.4.1-alpha.2` 未登记。
+
+### 宿主声明与运行时适配
+
+- `package.json` 版本改为 `1.4.9`；`engines.dsh = ">=0.3.0-alpha.1 <0.4.0-0 || 0.4.0-alpha.1 || 0.4.0-rc.1 || 0.4.0-rc.2 || 0.4.1-alpha.1"`，覆盖范围与数据清单一致；Node.js 仍为 `^24.22.3 || >=26.13.1`（官方各版运行时声明）。
+- 移除固定为单一版本的 `@deepseek-ai/dsh-session` 依赖（源码无直接导入），保留 `@deepseek-ai/schemastery` 与 `zod`；`dsh.compatibility.dshReleases` 增列 `0.3.0-alpha.1`、`0.3.0-rc.1+`、`0.4.0-alpha.1`、`0.4.0-rc.1+`、`0.4.0-rc.2+` 与 `0.4.1-alpha.1`。
+- 重建 `lib/client.js` 为 100,676 字节、SHA-256 `796b29410c98734617d8e820fa768702eb5484700c09bd6106647dbc59725b0e`，头为 `dsh-cot-cn-constraint v1.4.9`，不再声明只面向 DSH `0.4.1-alpha.1`；仍只外置 React，不含 dsh-context。该产物包含恢复上游推荐默认值与新的信息条文案。
+
+### 文档、测试与验证
+
+- 同步重写 `README.md`、`docs/PRERELEASE.md`、`docs/THIRD-PARTY-NOTICES.md` 与本记录；测试更新为逐版本独立清单、原件矩阵、共享 blob 去重、无变体字段及新宿主声明。验证结果与最终包校验值在本预览交付时记录；未通过用户实机确认前不发布。
 
 ## v0.4.1-alpha.1 — 2026-12-31 第 2 版测试构建：移除 dsh-context、独立语言统计页签、直接采用 dsh-zh-yayan 1.2.4
 

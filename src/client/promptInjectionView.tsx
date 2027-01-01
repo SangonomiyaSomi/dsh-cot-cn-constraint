@@ -1,6 +1,6 @@
 // 提示词注入面板：控制项与模式文案直接改写自 ArthurZhu1992/dsh-zh-yayan@1.2.4 的 client.js（MIT）。
 // 本插件只改数据来源（自有 /settings 接口）与布局：左列由「注入控制」独占，「三层机制」移到右列。
-// 提示词注入全部设置默认关闭，需在总开关与子项中按需开启；保存即热生效，无需重启。
+// 提示词注入默认沿用上游 dsh-zh-yayan 1.2.4 的推荐设置（开启、auto、stream、maxPerTurn=3、stableAnchorEvery=3）；保存即热生效，无需重启。
 import { useEffect, useMemo, useState, useSyncExternalStore, type ReactElement } from 'react'
 
 type Mode = 'auto' | 'short' | 'full' | 'off'
@@ -14,7 +14,7 @@ type Settings = {
 type Field = keyof Settings
 
 const API = '/api/dsh-cot-cn-constraint'
-const DEFAULTS: Settings = Object.freeze({ promptInjection: 'off', trailingReminder: 'off', trailingNeutral: 'off', maxPerTurn: 0, stableAnchorEvery: 0 })
+const DEFAULTS: Settings = Object.freeze({ promptInjection: 'on', trailingReminder: 'stream', trailingNeutral: 'auto', maxPerTurn: 3, stableAnchorEvery: 3 })
 const FIELDS: Field[] = ['promptInjection', 'trailingReminder', 'trailingNeutral', 'maxPerTurn', 'stableAnchorEvery']
 const MODE_ORDER: Mode[] = ['auto', 'short', 'full', 'off']
 
@@ -89,7 +89,7 @@ const CSS = `
 .pi-pill{display:inline-flex;align-items:center;gap:5px;white-space:nowrap;border-radius:999px;padding:2px 10px;font-size:11.5px;line-height:20px;border:1px solid color-mix(in srgb,currentColor 18%,transparent);color:var(--dsw-alias-label-secondary)}
 .pi-pill-on{color:#25a244;border-color:color-mix(in srgb,#25a244 35%,transparent);background:color-mix(in srgb,#25a244 8%,transparent)}
 .pi-pill-off{color:var(--dsw-alias-label-tertiary)}
-.pi-callout{border:1px solid color-mix(in srgb,#c98a18 36%,transparent);border-radius:10px;background:color-mix(in srgb,#c98a18 8%,transparent);padding:10px 14px;font-size:12.5px;line-height:1.7;color:var(--dsw-alias-label-secondary)}
+.pi-callout{border:1px solid color-mix(in srgb,#4f8cff 32%,transparent);border-radius:10px;background:color-mix(in srgb,#4f8cff 7%,transparent);padding:10px 14px;font-size:12.5px;line-height:1.7;color:var(--dsw-alias-label-secondary)}
 .pi-callout strong{color:var(--dsw-alias-label-primary);font-weight:650}
 .pi-grid{display:grid;grid-template-columns:minmax(0,1.12fr) minmax(0,.88fr);gap:14px;align-items:start}
 @media (max-width:1040px){.pi-grid{grid-template-columns:minmax(0,1fr)}}
@@ -186,14 +186,14 @@ function makeSettingsStore() {
   const emit = (next: typeof snapshot): void => { snapshot = next; for (const fn of listeners) fn() }
   const normalize = (raw: unknown): Settings => {
     const o = raw && typeof raw === 'object' ? raw as Record<string, unknown> : {}
-    const mode = o.trailingNeutral === 'auto' || o.trailingNeutral === 'short' || o.trailingNeutral === 'full' || o.trailingNeutral === 'off' ? o.trailingNeutral : 'off'
-    const num = (v: unknown, max: number): number => Number.isFinite(Number(v)) ? Math.max(0, Math.min(max, Math.round(Number(v)))) : 0
+    const mode = o.trailingNeutral === 'auto' || o.trailingNeutral === 'short' || o.trailingNeutral === 'full' || o.trailingNeutral === 'off' ? o.trailingNeutral : DEFAULTS.trailingNeutral
+    const num = (v: unknown, max: number, fallback: number): number => Number.isFinite(Number(v)) ? Math.max(0, Math.min(max, Math.round(Number(v)))) : fallback
     return {
-      promptInjection: o.promptInjection === 'on' ? 'on' : 'off',
-      trailingReminder: o.trailingReminder === 'stream' ? 'stream' : 'off',
+      promptInjection: o.promptInjection === 'off' ? 'off' : 'on',
+      trailingReminder: o.trailingReminder === 'off' ? 'off' : 'stream',
       trailingNeutral: mode,
-      maxPerTurn: num(o.maxPerTurn, 50),
-      stableAnchorEvery: num(o.stableAnchorEvery, 20),
+      maxPerTurn: num(o.maxPerTurn, 50, DEFAULTS.maxPerTurn),
+      stableAnchorEvery: num(o.stableAnchorEvery, 20, DEFAULTS.stableAnchorEvery),
     }
   }
   let started = false
@@ -324,7 +324,7 @@ export function PromptInjectionView(): ReactElement {
   const [err, setErr] = useState('')
   useEffect(() => { store.ensureLoaded() }, [])
   useEffect(() => { if (!snap.loading && draft === null) setDraft(base) }, [snap.loading, base, draft])
-  const info = MODES[draft?.trailingNeutral ?? 'off']
+  const info = MODES[draft?.trailingNeutral ?? DEFAULTS.trailingNeutral]
   const writable = !snap.loading && snap.error === '' && draft !== null
   const dirty = draft !== null && !same(draft, base)
   const on = draft?.promptInjection === 'on'
@@ -335,7 +335,7 @@ export function PromptInjectionView(): ReactElement {
     setMsg(''); setErr('')
   }
   const discard = (): void => { setDraft(base); setMsg(''); setErr('') }
-  const reset = (): void => { if (!writable || busy) return; setDraft({ ...DEFAULTS }); setMsg('已恢复默认值（全部关闭，尚未保存）'); setErr('') }
+  const reset = (): void => { if (!writable || busy) return; setDraft({ ...DEFAULTS }); setMsg('已恢复默认值（推荐设置，尚未保存）'); setErr('') }
   const save = (): void => {
     if (!writable || busy || !dirty || !draft) return
     setBusy(true); setErr(''); setMsg('保存中…')
@@ -373,13 +373,13 @@ export function PromptInjectionView(): ReactElement {
           </div>
           <StatusPills state={draft ?? base} />
         </div>
-        <div className="pi-callout" role="note"><strong>默认全部关闭，请按需开启。</strong>「提示词注入」的全部设置（包括总开关）默认均为关闭，不会自动改动模型请求。请阅读右侧「三层机制」与检测说明，仅在确实需要时逐项开启；不确定时建议保持关闭。</div>
+        <div className="pi-callout" role="note"><strong>默认采用推荐设置。</strong>总开关默认开启，中性便签为 auto 自适应、尾部临时提醒为 stream，每轮最多纠正 3 次、稳定期短锚间隔 3 步。开启后会按左侧「注入控制」向模型请求加入三层输入侧提醒，可逐项调低或关闭后点「保存」；修改仅在保存后热生效、不修改既有会话日志。</div>
         {snap.error !== '' ? <div className="pi-card"><div className="pi-err" role="alert">设置读取失败：{snap.error} <button type="button" className="pi-btn" onClick={() => store.reload()}>重试</button></div></div> : null}
         {snap.loading || draft === null ? <div className="pi-card"><div className="pi-note">正在读取注入设置…</div></div> : (
           <div className="pi-grid">
             <div className="pi-stack">
               <section className="pi-card pi-control" aria-label="注入控制" data-testid="injection-control">
-                <div className="pi-cardhead"><h3 className="pi-cardtitle">注入控制</h3><button type="button" className="pi-btn" disabled={!writable || busy || same(draft, DEFAULTS)} onClick={reset}>恢复默认（全部关闭）</button></div>
+                <div className="pi-cardhead"><h3 className="pi-cardtitle">注入控制</h3><button type="button" className="pi-btn" disabled={!writable || busy || same(draft, DEFAULTS)} onClick={reset}>恢复默认</button></div>
                 <p className="pi-note">以下都是本插件的热设置：保存后立即生效并写回当前 profile，不需要重启，也不修改既有会话日志。{snap.error === '' ? '修改即生效' : '设置读取失败'}。</p>
                 <div className="pi-controlsec">
                   <div className="pi-row">

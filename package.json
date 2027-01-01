@@ -1,9 +1,9 @@
 {
   "name": "dsh-cot-cn-constraint",
-  "version": "1.4.9-alpha.1",
+  "version": "1.4.9",
   "private": false,
   "type": "module",
-  "description": "【alpha 测试线 1.4.9-alpha.1｜仅 GitHub Pre-release 手动分发】测试版使用插件自己的预发布 SemVer，不再与 DSH 版本号同步；从正式版 v1.4.8 起步，面向 DSH 0.4.1-alpha.1。已移除内嵌 dsh-context，仅保留独立「语言统计」会话页签（沿用 dsh-context 风格；安装了独立 dsh-context 时位于其「上下文」页左边，否则位于内置「轨迹」页右边）；提示词管理负责官方提示词与第三方说明自动翻译；「提示词注入」直接基于 dsh-zh-yayan@1.2.4 源码，全部设置默认关闭，左列为注入控制、右列为三层机制与预览。 · Alpha test line 1.4.9-alpha.1, distributed only as GitHub Pre-release. Test builds use the plugin's own prerelease SemVer and no longer follow DSH version numbers. Based on stable v1.4.8 for DSH 0.4.1-alpha.1; embedded dsh-context is removed, prompt injection uses dsh-zh-yayan 1.2.4 and is opt-in, off by default.",
+  "description": "【v1.4.9 测试预览｜仅 GitHub Pre-release 手动分发】测试版采用纯 SemVer 并由 GitHub Pre-release 标识。译文数据以官方原件逐版本建立完整逻辑清单，覆盖 DSH 0.3.0-alpha.1 至 0.4.0-alpha.1 全部官方发行及 0.4.0-rc.1、0.4.0-rc.2、0.4.1-alpha.1，共享按 SHA-256 内容寻址的 blob，不含跨版本变体。已移除内嵌 dsh-context，仅保留独立「语言统计」会话页签（沿用 dsh-context 风格；安装了独立 dsh-context 时位于其「上下文」页左边，否则位于内置「轨迹」页右边）；提示词管理负责官方提示词与第三方说明自动翻译；「提示词注入」直接采用 dsh-zh-yayan@1.2.4 源码并沿用其推荐默认设置（开启、auto、stream、每轮纠正 3 次、稳定期短锚间隔 3 步），左列为注入控制、右列为三层机制与预览。 · v1.4.9 test preview, distributed only as a GitHub Pre-release. The package uses plain SemVer. Versioned official source manifests cover DSH 0.3.0-alpha.1 through 0.4.0-alpha.1 plus 0.4.0-rc.1, 0.4.0-rc.2 and 0.4.1-alpha.1, sharing a SHA-256 content-addressed blob store with no cross-version variant records. Embedded dsh-context is removed; prompt injection uses dsh-zh-yayan 1.2.4 and follows its recommended defaults (enabled, auto, stream, maxPerTurn=3, stableAnchorEvery=3).",
   "keywords": [
     "dsh-plugin",
     "dsh",
@@ -63,11 +63,10 @@
     "build:client": "node tools/build-client.mjs"
   },
   "engines": {
-    "dsh": "0.4.1-alpha.1",
+    "dsh": ">=0.3.0-alpha.1 <0.4.0-0 || 0.4.0-alpha.1 || 0.4.0-rc.1 || 0.4.0-rc.2 || 0.4.1-alpha.1",
     "node": "^24.22.3 || >=26.13.1"
   },
   "dependencies": {
-    "@deepseek-ai/dsh-session": "0.4.1-alpha.1",
     "@deepseek-ai/schemastery": "^3.20.1",
     "zod": "^4.6.6"
   },
@@ -89,6 +88,11 @@
     },
     "compatibility": {
       "dshReleases": {
+        "0.3.0-alpha.1": "compatible",
+        "0.3.0-rc.1+": "compatible",
+        "0.4.0-alpha.1": "compatible",
+        "0.4.0-rc.1+": "compatible",
+        "0.4.0-rc.2+": "compatible",
         "0.4.1-alpha.1": "compatible"
       }
     }

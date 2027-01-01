@@ -1,4 +1,4 @@
-// 提示词注入自有热设置（v2）：全部默认关闭；字段跟随 dsh-zh-yayan@1.2.4 的四个参数。
+// 提示词注入自有热设置：默认沿用上游 dsh-zh-yayan@1.2.4 的推荐设置；字段仍只含白名单热配置。
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import fs from 'node:fs'
@@ -9,9 +9,9 @@ import {
   normalizeExperimentalSettings, normalizeExperimentalSetting, createExperimentalSettings, SETTINGS_FILE_NAME,
 } from '../lib/experimental-settings.mjs'
 
-test('注入热设置默认全部关闭：总开关/尾部通道/中性模式 off，两个数字参数为 0', () => {
+test('注入热设置默认采用上游推荐值：总开关 on、尾部 stream、auto 自适应、每轮纠正 3 次、稳定期短锚间隔 3 步', () => {
   assert.deepEqual({ ...DEFAULT_EXPERIMENTAL_SETTINGS }, {
-    promptInjection: 'off', trailingReminder: 'off', trailingNeutral: 'off', maxPerTurn: 0, stableAnchorEvery: 0,
+    promptInjection: 'on', trailingReminder: 'stream', trailingNeutral: 'auto', maxPerTurn: 3, stableAnchorEvery: 3,
   })
   assert.deepEqual([...EXPERIMENTAL_SETTING_FIELDS].sort(), ['maxPerTurn', 'promptInjection', 'stableAnchorEvery', 'trailingNeutral', 'trailingReminder'].sort())
   // 不再有 dsh-context 标签开关或旧实验字段。
@@ -41,8 +41,8 @@ test('热设置白名单归一化：枚举非法回退默认；数字裁剪到�
   // v1.4.5 旧 state 中的 correctionBudget 字符串映射到上游 maxPerTurn；显式 maxPerTurn 优先。
   const migrated = normalizeExperimentalSettings({ promptInjection: 'on', trailingNeutral: 'short', correctionBudget: '4', adaptiveBudget: 'on', tailGuard: 'on' })
   assert.equal(migrated.maxPerTurn, 4)
-  assert.equal(migrated.stableAnchorEvery, 0)
-  assert.equal(migrated.trailingReminder, 'off')
+  assert.equal(migrated.stableAnchorEvery, 3)
+  assert.equal(migrated.trailingReminder, 'stream')
   assert.equal(normalizeExperimentalSettings({ correctionBudget: '4', maxPerTurn: 2 }).maxPerTurn, 2)
   assert.equal(normalizeExperimentalSetting('stableAnchorEvery', 20), 20)
   assert.equal(normalizeExperimentalSetting('maxPerTurn', '12'), 12)
@@ -51,22 +51,22 @@ test('热设置白名单归一化：枚举非法回退默认；数字裁剪到�
   }
 })
 
-test('热设置原子写入独立 JSON，重载保留；损坏文件回退全关且不保存任何会话文本', () => {
+test('热设置原子写入独立 JSON，重载保留；损坏文件回退上游默认且不保存任何会话文本', () => {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'cot-v2-settings-'))
   try {
     const s = createExperimentalSettings(dir)
     assert.deepEqual(s.get(), { ...DEFAULT_EXPERIMENTAL_SETTINGS })
-    assert.equal(s.set('promptInjection', 'on').promptInjection, 'on')
-    s.set('trailingReminder', 'stream')
-    s.set('trailingNeutral', 'auto')
-    s.set('maxPerTurn', 3)
+    assert.equal(s.set('promptInjection', 'off').promptInjection, 'off')
+    s.set('trailingReminder', 'off')
+    s.set('trailingNeutral', 'off')
+    s.set('maxPerTurn', 7)
     s.set('stableAnchorEvery', 5)
     const file = path.join(dir, SETTINGS_FILE_NAME)
     assert.deepEqual(JSON.parse(fs.readFileSync(file, 'utf8')), {
-      promptInjection: 'on', trailingReminder: 'stream', trailingNeutral: 'auto', maxPerTurn: 3, stableAnchorEvery: 5,
+      promptInjection: 'off', trailingReminder: 'off', trailingNeutral: 'off', maxPerTurn: 7, stableAnchorEvery: 5,
     })
     assert.deepEqual({ ...createExperimentalSettings(dir).get() }, {
-      promptInjection: 'on', trailingReminder: 'stream', trailingNeutral: 'auto', maxPerTurn: 3, stableAnchorEvery: 5,
+      promptInjection: 'off', trailingReminder: 'off', trailingNeutral: 'off', maxPerTurn: 7, stableAnchorEvery: 5,
     })
     assert.equal(fs.readdirSync(dir).some((x) => x.includes('.tmp-')), false, '不应残留临时文件')
     // 只允许存储白名单短值，不含会话/思考文本。

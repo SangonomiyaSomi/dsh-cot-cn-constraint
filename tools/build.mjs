@@ -8,7 +8,7 @@ import { fileURLToPath } from 'node:url';
 import { verifyPatchFile } from './verify-patch.mjs';
 import {
   DATA_FORMAT_VERSION, makeBlobStorage, isContentAddressedManifest,
-  readBlob, writeBlob, blobExists, sha256,
+  readBlob, writeBlob, sha256,
 } from '../lib/storage.mjs';
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
@@ -143,24 +143,6 @@ function main() {
       }
       const zhSha = writeBlob(BLOBS, Buffer.from(out, 'utf8'));
       patchedCount++;
-      // alternates 只保存哈希；内容已在共享 blob 仓库中（若与已有译文/原文相同则拒绝）。
-      const sourceVariants = [];
-      for (const alt of it.alternates || []) {
-        if (typeof alt !== 'string' || !/^[0-9a-f]{64}$/.test(alt)) {
-          console.error(`补丁 ${pf} 文件 ${it.path}: alternates 含非法哈希 ${String(alt)}`);
-          process.exit(1);
-        }
-        if (!blobExists(DATA, existing, alt)) {
-          console.error(`缺少原版变体 blob: ${alt} (${it.path})`);
-          process.exit(1);
-        }
-        readBlob(DATA, existing, alt);
-        if (alt === srcSha || alt === zhSha) {
-          console.error(`原版变体哈希不能与主原版或译文相同: ${alt}`);
-          process.exit(1);
-        }
-        if (!sourceVariants.some((v) => v.sha256 === alt)) sourceVariants.push({ sha256: alt });
-      }
       items.set(key, {
         location: it.location, path: it.path, group, category,
         label: it.label || it.path.split('/').slice(-2).join('/'),
@@ -168,69 +150,12 @@ function main() {
         previousSha256: it.previousSha256,
         sourceSha256: srcSha,
         sha256: zhSha,
-        ...(sourceVariants.length ? { sourceVariants } : {}),
         segments: it.patches.map((p, i) => ({ label: p.label || `chunk ${i + 1}`, old: p.old, new: p.new })),
       });
     }
   }
 
-  // 3. editions：不同 rc 的专属译文只引用哈希；对应原文变体与译文必须在共享 blob 仓库中。
-  const editionsFile = path.join(DATA, 'editions.json');
-  if (fs.existsSync(editionsFile)) {
-    const editionDoc = JSON.parse(fs.readFileSync(editionsFile, 'utf8'));
-    if (!editionDoc || editionDoc.formatVersion !== 2 || !Array.isArray(editionDoc.variants)) {
-      console.error('data/editions.json 格式错误：需要 formatVersion=2 和 variants 数组（仅哈希，无 file 路径）');
-      process.exit(1);
-    }
-    const seenEditionSources = new Set();
-    for (const ed of editionDoc.variants) {
-      const key = ed.location + '\0' + ed.path;
-      const it = items.get(key);
-      if (!it || it.group !== 'official' || it.location !== 'asar') {
-        console.error(`版本译文只能引用已有官方 asar 条目: ${String(ed.path)}`);
-        process.exit(1);
-      }
-      if (!/^[0-9a-f]{64}$/.test(ed.sourceSha256) || !/^[0-9a-f]{64}$/.test(ed.sha256)) {
-        console.error(`版本译文哈希格式错误: ${ed.path}`);
-        process.exit(1);
-      }
-      if (!Array.isArray(ed.versions) || ed.versions.length === 0 || ed.versions.some((v) => typeof v !== 'string' || !/^0\.3\.0-rc\.[1-4]$/.test(v))) {
-        console.error(`版本译文 versions 只能列出 rc.1–rc.4: ${ed.path}`);
-        process.exit(1);
-      }
-      const mainSrc = readBlob(DATA, existing, it.sourceSha256);
-      if (ed.sourceSha256 === sha256(mainSrc)) {
-        console.error(`旧版原版变体不能与主原版相同: ${ed.path}`);
-        process.exit(1);
-      }
-      if (!blobExists(DATA, existing, ed.sourceSha256)) {
-        console.error(`缺少原版变体 blob: ${ed.sourceSha256} (${ed.path})`);
-        process.exit(1);
-      }
-      readBlob(DATA, existing, ed.sourceSha256);
-      if (!blobExists(DATA, existing, ed.sha256)) {
-        console.error(`缺少旧版译文 blob: ${ed.sha256} (${ed.path})`);
-        process.exit(1);
-      }
-      readBlob(DATA, existing, ed.sha256);
-      if (ed.sha256 === ed.sourceSha256 || ed.sha256 === it.sha256) {
-        console.error(`旧版译文不能与旧版原版或主译文相同: ${ed.path}`);
-        process.exit(1);
-      }
-      const dedupe = key + '\0' + ed.sourceSha256;
-      if (seenEditionSources.has(dedupe)) {
-        console.error(`同一原版变体重复登记译文: ${ed.path} ${ed.sourceSha256}`);
-        process.exit(1);
-      }
-      seenEditionSources.add(dedupe);
-      it.sourceVariants = it.sourceVariants || [];
-      if (!it.sourceVariants.some((v) => v.sha256 === ed.sourceSha256)) it.sourceVariants.push({ sha256: ed.sourceSha256 });
-      it.localizedVariants = it.localizedVariants || [];
-      it.localizedVariants.push({ sourceSha256: ed.sourceSha256, sha256: ed.sha256, versions: [...new Set(ed.versions)].sort() });
-    }
-  }
-
-  // 4. manifest + catalog（每条逻辑记录引用哈希，不保存按路径复制的原文/译文文件）。
+  // 3. manifest + catalog（每条逻辑记录引用哈希，不保存按路径复制的原文/译文文件，也不保存任何跨版本变体）。
   const manifestFiles = [];
   const catalog = new Map();
   for (const [key, it] of items) {
@@ -246,20 +171,6 @@ function main() {
       label: it.label, sourceSha256: it.sourceSha256, sha256: it.sha256,
     };
     if (it.previousSha256) mf.previousSha256 = it.previousSha256;
-    if (it.sourceVariants && it.sourceVariants.length) {
-      for (const v of it.sourceVariants) {
-        if (!blobExists(DATA, existing, v.sha256)) { console.error(`缺少原版变体 blob: ${v.sha256}`); process.exit(1); }
-        readBlob(DATA, existing, v.sha256);
-      }
-      mf.sourceVariants = it.sourceVariants;
-    }
-    if (it.localizedVariants && it.localizedVariants.length) {
-      for (const v of it.localizedVariants) {
-        if (!blobExists(DATA, existing, v.sha256)) { console.error(`缺少专属译文 blob: ${v.sha256}`); process.exit(1); }
-        readBlob(DATA, existing, v.sha256);
-      }
-      mf.localizedVariants = it.localizedVariants;
-    }
     manifestFiles.push(mf);
 
     const segments = it.segments || makeLineSegments(srcBuf.toString('utf8'), zhBuf.toString('utf8'));

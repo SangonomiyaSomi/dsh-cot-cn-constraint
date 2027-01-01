@@ -1,5 +1,5 @@
 // v2 提示词注入：引擎直接来自 src/prompt-injection/dsh-zh-yayan（上游 1.2.4）。
-// 覆盖上游原样行为（51 项自测）与本插件适配：函数式热设置、默认全关、打开后的三层注入。
+// 覆盖上游原样行为（51 项自测）与本插件适配：函数式热设置、默认沿用上游推荐配置、关闭后透传。
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import fs from 'node:fs'
@@ -66,28 +66,44 @@ function makeCtx() {
   return { ctx, reg }
 }
 
-test('本插件默认全部关闭：函数式热设置下固定层为空、llm/stream 原样 next，不产生提醒', () => {
+test('本插件默认启用上游推荐设置：固定强段生效，auto 首请求克隆 messages 追加短锚且不改原请求', () => {
   const state = { ...DEFAULT_EXPERIMENTAL_SETTINGS }
   const { ctx, reg } = makeCtx()
   applyPromptInjection(ctx, () => ({ ...state }))
   assert.ok(reg.handlers['llm/stream'] && reg.handlers['session/event'])
   assert.equal(reg.sections.length, 1)
   assert.equal(reg.sections[0].name, 'zh-yayan:strong')
-  assert.equal(reg.sections[0].text(), '')
+  assert.equal(reg.sections[0].text(), STRONG_TEXT)
   const original = { sessionId: 's-default', messages: [{ role: 'user', content: [{ type: 'text', text: 'hi' }] }] }
+  const before = structuredClone(original)
   let nextCount = 0
   const out = reg.handlers['llm/stream'](original, () => { nextCount += 1; return NEXT })
-  assert.equal(out, NEXT); assert.equal(nextCount, 1)
-  assert.equal(original.messages.length, 1)
-  assert.equal(reg.clones.length, 0)
+  assert.equal(typeof out?.[Symbol.asyncIterator], 'function')
+  assert.deepEqual(original, before, '原请求不可被修改')
+  assert.equal(reg.clones.length, 1)
+  const clone = reg.clones[0]
+  assert.ok(clone !== original)
+  assert.equal(clone.messages.length, original.messages.length + 1)
+  const reminder = clone.messages.at(-1)
+  assert.equal(reminder.role, 'system')
+  assert.match(reminder.id, /^zh-yayan-reminder-/)
+  assert.match(reminder.content[0].text, /【思考语言】/)
+  assert.equal(clone[ZH_SKIP], true)
+  assert.equal(nextCount, 0)
 })
 
-test('热开启后直接使用上游三层：固定强段 + 克隆 messages 末尾临时 system；关闭后立即恢复透传', () => {
+test('关闭即恢复透传，重新开启后使用上游三层：固定强段 + 克隆 messages 末尾临时 system；关闭后再次透传', () => {
   const state = { ...DEFAULT_EXPERIMENTAL_SETTINGS }
   const { ctx, reg } = makeCtx()
   applyPromptInjection(ctx, () => ({ ...state }))
-  // 只开总开关、尾部仍 off：仅固定强段生效，handler 不注入。
-  state.promptInjection = 'on'
+  // 关闭总开关：固定层为空，handler 原样 next。
+  state.promptInjection = 'off'
+  assert.equal(reg.sections[0].text(), '')
+  let offNext = 0
+  assert.equal(reg.handlers['llm/stream']({ sessionId: 's-off', messages: [] }, () => { offNext += 1; return NEXT }), NEXT)
+  assert.equal(offNext, 1); assert.equal(reg.clones.length, 0)
+  // 只开总开关、尾部 off：仅固定强段生效，handler 不注入。
+  state.promptInjection = 'on'; state.trailingReminder = 'off'
   assert.equal(reg.sections[0].text(), STRONG_TEXT)
   let fixedNext = 0
   assert.equal(reg.handlers['llm/stream']({ sessionId: 's-fixed', messages: [{ role: 'user', content: [] }] }, () => { fixedNext += 1; return NEXT }), NEXT)

@@ -14,7 +14,13 @@ const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..')
 const DATA = path.join(ROOT, 'data')
 const readJson = (file) => JSON.parse(fs.readFileSync(file, 'utf8'))
 const DATASETS = [
-  { name: '根清单（rc.1–rc.5）', dir: DATA, blobRoot: 'blobs', entries: 99, refs: 217 },
+  { name: '根清单（0.3.0-rc.5）', dir: DATA, blobRoot: 'blobs', entries: 99, refs: 198 },
+  { name: '0.3.0-alpha.1', dir: path.join(DATA, 'releases', '0.3.0-alpha.1'), blobRoot: '../../blobs', entries: 93, refs: 186 },
+  { name: '0.3.0-rc.1', dir: path.join(DATA, 'releases', '0.3.0-rc.1'), blobRoot: '../../blobs', entries: 99, refs: 198 },
+  { name: '0.3.0-rc.2', dir: path.join(DATA, 'releases', '0.3.0-rc.2'), blobRoot: '../../blobs', entries: 99, refs: 198 },
+  { name: '0.3.0-rc.3', dir: path.join(DATA, 'releases', '0.3.0-rc.3'), blobRoot: '../../blobs', entries: 99, refs: 198 },
+  { name: '0.3.0-rc.4', dir: path.join(DATA, 'releases', '0.3.0-rc.4'), blobRoot: '../../blobs', entries: 99, refs: 198 },
+  { name: '0.4.0-alpha.1', dir: path.join(DATA, 'releases', '0.4.0-alpha.1'), blobRoot: '../../blobs', entries: 92, refs: 184 },
   { name: '0.4.0-rc.1', dir: path.join(DATA, 'releases', '0.4.0-rc.1'), blobRoot: '../../blobs', entries: 98, refs: 196 },
   { name: '0.4.1-alpha.1', dir: path.join(DATA, 'releases', '0.4.1-alpha.1'), blobRoot: '../../blobs', entries: 96, refs: 192 },
 ]
@@ -41,44 +47,34 @@ test('所有随包提示词清单均使用内容寻址存储：共享 blob 精�
         referenced.add(digest)
         dsRefs++
       }
-      for (const v of f.sourceVariants || []) {
-        assert.deepEqual(Object.keys(v), ['sha256'], '原版变体只保存哈希引用')
-        const buf = readBlob(ds.dir, manifest, v.sha256)
-        assert.equal(sha256(buf), v.sha256)
-        referenced.add(v.sha256)
-        dsRefs++
-      }
-      for (const v of f.localizedVariants || []) {
-        assert.deepEqual(Object.keys(v).sort(), ['sha256', 'sourceSha256', 'versions'], '专属译文只保存哈希引用')
-        const buf = readBlob(ds.dir, manifest, v.sha256)
-        assert.equal(sha256(buf), v.sha256)
-        referenced.add(v.sha256)
-        dsRefs++
-      }
+      assert.equal(Object.hasOwn(f, 'sourceVariants'), false, '不得再保留跨版本原件变体: ' + f.path)
+      assert.equal(Object.hasOwn(f, 'localizedVariants'), false, '不得再保留跨版本译文变体: ' + f.path)
+      assert.equal(Object.hasOwn(f, 'editions'), false, ds.name + ' 不得再保留旧 editions 字段')
+      assert.equal(Object.hasOwn(f, 'file'), false, '清单不允许按路径复制内容: ' + f.path)
     }
     assert.equal(dsRefs, ds.refs, ds.name + ' 逻辑内容引用数')
     logicalRefs += dsRefs
   }
-  // 根数据、rc.1、alpha.1 三个数据代共 605 次逻辑内容引用，共享仓库只存 388 个不同内容；
-  // 38 项旧版未变更内容、两个 0.4 数据代之间相同的官方内容以及重复的选装文件都只存一份。
-  assert.equal(logicalRefs, 605)
-  assert.equal(referenced.size, 388)
+  // 十个 DSH 版本（rc.2 与 rc.1 原件逐项相同、共用清单）共 874 条逻辑条目、1748 次原文/译文引用，
+  // 在共享仓库中只有 421 份不同字节；跨版本重复原件、未变译文只物理存储一份。
+  assert.equal(logicalRefs, 1748)
+  assert.equal(referenced.size, 421)
   const store = inspectBlobStore(sharedBlobDir)
   assert.deepEqual(store.problems, [])
-  assert.equal(store.blobs.length, 388, 'blob 仓库只应包含被引用的唯一内容')
+  assert.equal(store.blobs.length, 421, 'blob 仓库只应包含被引用的唯一内容')
   assert.deepEqual(store.blobs, [...referenced].sort(), 'blob 仓库与全部清单引用应一一对应（无重复、无孤立 blob）')
   for (const dir of ['source', 'files', 'source-variants', 'localized-variants']) {
     assert.equal(fs.existsSync(path.join(DATA, dir)), false, '根数据旧目录应已移除: ' + dir)
   }
-  for (const rel of ['0.4.0-rc.1', '0.4.1-alpha.1']) {
+  for (const rel of ['0.3.0-alpha.1', '0.3.0-rc.1', '0.3.0-rc.2', '0.3.0-rc.3', '0.3.0-rc.4', '0.4.0-alpha.1', '0.4.0-rc.1', '0.4.1-alpha.1']) {
     for (const dir of ['source', 'files']) {
       assert.equal(fs.existsSync(path.join(DATA, 'releases', rel, dir)), false, '发布数据代不应再按路径存文件: ' + rel + '/' + dir)
     }
   }
-  // editions.json 也不再记录旧路径，仅保留哈希与适用版本元数据。
-  const editions = readJson(path.join(DATA, 'editions.json'))
-  assert.equal(editions.formatVersion, 2)
-  assert.ok(editions.variants.length === 9 && editions.variants.every((v) => !('file' in v) && referenced.has(v.sha256) && referenced.has(v.sourceSha256)))
+  // 旧 editions.json 与旧变体体系一并删除：每个 DSH 版本只读取自己的完整官方清单。
+  assert.equal(fs.existsSync(path.join(DATA, 'editions.json')), false, '旧 editions.json 应已删除')
+  const rootText = fs.readFileSync(path.join(DATA, 'manifest.json'), 'utf8')
+  for (const stale of ['sourceVariants', 'localizedVariants', 'editions.json', 'editions']) assert.equal(rootText.includes(stale), false, '根清单不应残留变体元数据: ' + stale)
   // 非提示词数据的运行时字典与迁移素材保留在原位，不属于冻结提示词内容。
   assert.ok(fs.existsSync(path.join(DATA, 'runtime', 'injected.json')))
   assert.ok(fs.existsSync(path.join(DATA, 'legacy-thirdparty', 'manifest.json')))

@@ -529,7 +529,7 @@ export function apply(ctx, config = {}) {
   const readSettings = () => (typeof config === 'function' ? (config() ?? {}) : (config && typeof config === 'object' ? config : {}));
   const sv = (key, fallback) => cfgVal(readSettings()[key], fallback);
   // 上游直接调用（普通配置对象且未提供 promptInjection）时维持上游的启用语义；
-  // 本插件经函数式读取器始终提供 promptInjection，缺省为 off，因此默认不注入。
+  // 本插件经函数式读取器始终提供 promptInjection，缺省为 on；其余参数沿用上游默认。
   const hotEnabled = () => sv('enabled', true) !== false && sv('promptInjection', 'on') === 'on';
   const settings = readSettings();
   // 上游直接调用（普通配置对象 enabled:false）保持「什么都不注册」的原始语义；

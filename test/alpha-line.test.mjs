@@ -1,4 +1,4 @@
-// alpha 测试线 v1.4.9-alpha.1：使用插件自有预发布 SemVer，从正式版 v1.4.8 起步；版本命名与 DSH 脱钩。
+// v1.4.9 测试预览：纯 SemVer + GitHub Pre-release；独立于正式版，覆盖多版本 DSH 官方数据。
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import fs from 'node:fs'
@@ -13,23 +13,23 @@ const readJson = (...p) => JSON.parse(read(...p))
 const exists = (...p) => fs.existsSync(path.join(ROOT, ...p))
 const sha256 = (p) => crypto.createHash('sha256').update(fs.readFileSync(p)).digest('hex')
 
-test('alpha v1.4.9-alpha.1 元数据与目录：使用插件自有预发布版本，继承 v1.4.8 架构且不随 DSH 版本号变化', () => {
+test('v1.4.9 元数据与目录：纯 SemVer 测试预览、多宿主声明、不含内嵌 dsh-context 与旧变体', () => {
   const pkg = readJson('package.json')
   assert.equal(pkg.name, 'dsh-cot-cn-constraint')
-  assert.equal(pkg.version, '1.4.9-alpha.1')
-  assert.equal(pkg.version.includes('0.4.1'), false, '测试版版本号不应再与 DSH 0.4.1 同步')
-  assert.equal(pkg.engines.dsh, '0.4.1-alpha.1')
+  assert.equal(pkg.version, '1.4.9')
+  assert.equal(/-(alpha|beta|rc)/i.test(pkg.version), false, '测试预览不再使用预发布后缀')
+  assert.equal(pkg.engines.dsh, '>=0.3.0-alpha.1 <0.4.0-0 || 0.4.0-alpha.1 || 0.4.0-rc.1 || 0.4.0-rc.2 || 0.4.1-alpha.1')
   assert.equal(pkg.engines.node, '^24.22.3 || >=26.13.1')
   assert.equal(pkg.private, false)
-  assert.equal(pkg.dependencies['@deepseek-ai/dsh-session'], '0.4.1-alpha.1')
+  assert.equal(pkg.dependencies['@deepseek-ai/dsh-session'], undefined)
   assert.equal(pkg.scripts['build:context-experiment'], undefined)
   assert.equal(pkg.scripts['build:client'], 'node tools/build-client.mjs')
   assert.ok(pkg.files.includes('src/client') && pkg.files.includes('src/prompt-injection'))
   assert.ok(pkg.files.every((f) => !f.includes('experimental') && !f.includes('context')))
-  assert.ok(pkg.description.includes('移除') && pkg.description.includes('dsh-context') && pkg.description.includes('dsh-zh-yayan@1.2.4') && pkg.description.includes('默认关闭'))
+  assert.ok(pkg.description.includes('移除') && pkg.description.includes('dsh-context') && pkg.description.includes('dsh-zh-yayan@1.2.4') && pkg.description.includes('推荐默认设置') && !pkg.description.includes('默认关闭'))
   assert.ok(pkg.keywords.includes('prerelease') && pkg.keywords.includes('测试版'))
   assert.equal(pkg.dsh.compatibility.dshReleases['0.4.1-alpha.1'], 'compatible')
-  assert.deepEqual(Object.keys(pkg.dsh.compatibility.dshReleases), ['0.4.1-alpha.1'])
+  assert.deepEqual(Object.keys(pkg.dsh.compatibility.dshReleases), ['0.3.0-alpha.1', '0.3.0-rc.1+', '0.4.0-alpha.1', '0.4.0-rc.1+', '0.4.0-rc.2+', '0.4.1-alpha.1'])
   assert.ok(pkg.files.includes('docs/CHANGELOG.md') && pkg.files.includes('docs/THIRD-PARTY-NOTICES.md'))
   assert.ok(pkg.files.includes('docs/PRERELEASE.md') && pkg.files.includes('docs/CHANGELOG-PRERELEASE.md'))
   for (const gone of ['experimental', 'lib/context', 'tools/build-context-experiment.mjs', 'src/context', 'lib/plugin-injection-old.mjs']) assert.equal(exists(...gone.split('/')), false, '不应再存在: ' + gone)
@@ -39,16 +39,17 @@ test('alpha v1.4.9-alpha.1 元数据与目录：使用插件自有预发布版�
 
 test('独立客户端 bundle：只外置 React，含提示词管理/提示词注入/语言统计，完全不含 dsh-context 或旧洞察界面', () => {
   const client = read('lib', 'client.js')
-  assert.ok(client.startsWith('/**\n * dsh-cot-cn-constraint v1.4.9-alpha.1\n'), '构建头应为 alpha 测试线 v1.4.9-alpha.1')
+  assert.ok(client.startsWith('/**\n * dsh-cot-cn-constraint v1.4.9\n'), '构建头应为纯 SemVer v1.4.9')
   assert.ok(!client.includes(' test build:'), '构建头不应再标注旧 test build 措辞')
   assert.ok(!client.includes('dsh-context'), '客户端产物不得含 dsh-context 字面或代码')
   assert.ok(!client.includes('上下文洞察') && !client.includes('fleetTab') && !client.includes('makeContextView') && !client.includes('dsfct-worktab-insights'))
   assert.ok(client.includes('window.__ModuleLoader__.load({ id: "dsh-cot-cn-constraint"'), '缺少 DSH 客户端模块加载标记')
-  for (const marker of ['cot-lang-stats', 'conversation.view', 'languageStatsOrder', '/placement', '提示词管理', '提示词注入', '语言统计', '注入控制', '三层机制', '默认全部关闭，请按需开启。', 'dcs-top', 'dcs-bar', 'dcs-legend', 'dsfct-topgrid', 'dsfct-detail-body', 'dsfct-fulltext', 'dsfct-draftbar']) {
+  for (const marker of ['cot-lang-stats', 'conversation.view', 'languageStatsOrder', '/placement', '提示词管理', '提示词注入', '语言统计', '注入控制', '三层机制', '默认采用推荐设置。', '恢复默认', '已恢复默认值（推荐设置，尚未保存）', 'dcs-top', 'dcs-bar', 'dcs-legend', 'dsfct-topgrid', 'dsfct-detail-body', 'dsfct-fulltext', 'dsfct-draftbar']) {
     assert.ok(client.includes(marker), '构建产物缺少标记: ' + marker)
   }
   // 提示词注入界面面向用户只说明机制与设置，不直接写明基于第三方引擎；来源仅在 README/第三方声明中说明。
   for (const internal of ['dsh-zh-yayan', 'zh-yayan:strong', 'ArthurZhu1992', '上游默认', '上游估算', '上游 1.2.4']) assert.ok(!client.includes(internal), '提示词注入界面不应显示内部来源标识: ' + internal)
+  for (const staleDefault of ['默认全部关闭', '默认全部为关闭', '恢复默认（全部关闭）', '全部关闭，请按需开启', '全部设置（包括总开关）默认均为关闭']) assert.ok(!client.includes(staleDefault), '不应残留旧默认全关文案: ' + staleDefault)
   for (const shared of ['固定强段 · system prompt 尾部', '尾部临时提醒 · 追加到本次请求克隆的 messages 末尾', '按需纠正 · 由每会话语言轨迹决定，不是每次都喊']) assert.ok(client.includes(shared), '三层机制界面缺少: ' + shared)
   // 旧实验版注入文案不得残留。
   for (const stale of ['尾部守卫', '长任务滚动预算', 'dsh-zh-yayan@1.2.0', 'token 守卫', '上下文洞察']) assert.ok(!client.includes(stale), '构建产物残留旧文案: ' + stale)
@@ -138,7 +139,7 @@ test('宿主移除 dsh-context 注入与 Config，仅声明自有服务；placem
   if (realDesktop && fs.existsSync(path.join(realDesktop, 'node_modules', 'dsh-cot-cn-constraint'))) assert.equal(mod.isExternalDshContextInstalled(realDesktop), false)
 })
 
-test('alpha 测试线文档与来源声明：使用插件自有版本命名、说明仅 Pre-release 分发且 docs 链接正确不含本机目录', () => {
+test('测试预览文档与来源声明：纯 SemVer、多版本数据与撤回记录一致，仅 Pre-release 分发且 docs 链接正确不含本机目录', () => {
   const readme = read('README.md')
   const log = read('docs', 'CHANGELOG.md')
   const notices = read('docs', 'THIRD-PARTY-NOTICES.md')
@@ -155,22 +156,24 @@ test('alpha 测试线文档与来源声明：使用插件自有版本命名、�
   }
   const pre = read('docs', 'PRERELEASE.md')
   const logPre = read('docs', 'CHANGELOG-PRERELEASE.md')
-  assert.ok(readme.includes('`alpha` 分支测试线起点 **v1.4.9-alpha.1**') && readme.includes('不再与 DSH 版本号同步'))
+  assert.ok(readme.includes('**v1.4.9 测试预览**') && readme.includes('不再使用 `alpha` 包版本后缀'))
   assert.ok(readme.includes('仅通过 GitHub Pre-release 手动分发，不发布 npm、不进入插件市场'))
-  assert.ok(pre.includes('当前测试线为 **`v1.4.9-alpha.1`**') && pre.includes('不再与 DSH 版本号同步') && pre.includes('v1.4.9-alpha.2'))
-  assert.ok(pre.includes('已于 2027-01-01 转正为正式版 **`v1.4.8`**') && pre.includes('只发 GitHub Pre-release') && pre.includes('不发布到 npm'))
-  assert.ok(logPre.includes('## v1.4.9-alpha.1 — 2027-01-01 新测试线启动：版本命名与 DSH 脱钩'))
+  assert.ok(pre.includes('**`v1.4.9`**') && pre.includes('测试版不再使用 `alpha` 后缀') && pre.includes('只发 GitHub Pre-release'))
+  assert.ok(pre.includes('误将') && pre.includes('v1.4.8') && pre.includes('撤回') && pre.includes('`main` 已恢复为 `v1.4.7`'))
+  assert.ok(pre.includes('0.3.0-alpha.1') && pre.includes('0.4.0-alpha.1') && pre.includes('421 个唯一 blob') && pre.includes('1748 次'))
+  assert.ok(logPre.includes('## v1.4.9 — 2027-01-01 纯 SemVer 测试预览'))
   assert.ok(logPre.includes('## v0.4.1-alpha.1 — 2026-12-31 第 2 版测试构建'))
   assert.ok(readme.includes('dsh-zh-yayan@1.2.4') && readme.includes('语言统计'))
   assert.ok(readme.includes('位于 dsh-context「上下文」页（`order = 20`）的左边') && readme.includes('位于系统内置「轨迹」页（`order = 10`）的右边'))
-  assert.ok(readme.includes('全部设置默认关闭') && readme.includes('src/prompt-injection/dsh-zh-yayan'))
+  assert.ok(readme.includes('默认与上游推荐一致') && readme.includes('src/prompt-injection/dsh-zh-yayan'))
   assert.ok(log.includes('正式移除内嵌 dsh-context') && log.includes('dsh-zh-yayan@1.2.4'))
   assert.ok(log.includes('## 1.4.8 — 2027-01-01') && log.includes('## 1.4.7 — 2026-12-30'))
   assert.ok(!log.includes('将在下个正式版发布后正式移除') && !readme.includes('将在下个正式版发布后正式移除'))
   assert.ok(notices.includes('ArthurZhu1992/dsh-zh-yayan 1.2.4') && notices.includes('2d23cc1f60eeab3706b7017731d686fc15dced39') && notices.includes('src/prompt-injection/dsh-zh-yayan/LICENSE'))
-  assert.ok(notices.includes('v1.4.8 已正式移除内嵌 dsh-context，本测试线继承该架构') && notices.includes('历史记录：bowenliang123/dsh-context'))
-  assert.ok(notices.includes('alpha` 测试线 `dsh-cot-cn-constraint@1.4.9-alpha.1`'))
-  assert.ok(notices.includes('当前插件包中不再包含 dsh-context 的源代码、编译产物、许可证文件或运行时依赖'))
+  assert.ok(notices.includes('误以 `v1.4.8` 发布的构建') && notices.includes('历史记录：bowenliang123/dsh-context'))
+  assert.ok(notices.includes('`alpha` 分支测试预览 `dsh-cot-cn-constraint@1.4.9`'))
+  assert.ok(notices.includes('测试预览不包含 dsh-context 的任何代码、构建产物、许可证文件或运行时依赖'))
+  assert.ok(notices.includes('计划在下一个正式版发布后完成正式移除'))
   for (const link of ['docs/CHANGELOG.md', 'docs/THIRD-PARTY-NOTICES.md', 'docs/PRERELEASE.md', 'docs/CHANGELOG-PRERELEASE.md']) assert.ok(readme.includes('](' + link + ')'), 'README 缺少 docs 链接: ' + link)
   for (const [textFile, base] of [[notices, 'docs'], [readme, '']]) {
     for (const m of textFile.matchAll(/\]\(([^)]+)\)/g)) {
