@@ -1,0 +1,75 @@
+{
+  "name": "dsh-zh-yayan",
+  "version": "1.2.4",
+  "description": "Thought and word, both in Chinese. DSH opens in Chinese, all the way down — Chinese reasoning, Chinese thinking and Chinese chain-of-thought for the main agent, subagents, teams and background tasks. What it claims, you can verify.",
+  "type": "module",
+  "main": "index.js",
+  "exports": {
+    ".": "./index.js",
+    "./package.json": "./package.json",
+    "./cordis.patch.yml": "./cordis.patch.yml",
+    "./tools/*": "./tools/*",
+    "./client": "./client.js",
+    "./locale/*.json": "./locale/*.json",
+    "./icon": "./icon.svg"
+  },
+  "icon": "./icon.svg",
+  "dsh": {
+    "bundle": {
+      "patch": "./cordis.patch.yml"
+    },
+    "client": {
+      "platform": "web",
+      "immediately": true,
+      "inject": [
+        "@deepseek-ai/dsh-client-ui-settings",
+        "@deepseek-ai/dsh-client-ui-plugin-manager",
+        "@deepseek-ai/dsh-client-ui-primitives"
+      ]
+    }
+  },
+  "files": [
+    "index.js",
+    "client.js",
+    "tools",
+    "README.md",
+    "docs",
+    "CHANGELOG.md",
+    "LICENSE",
+    "cordis.patch.yml",
+    "icon.svg",
+    "locale"
+  ],
+  "scripts": {
+    "test": "node tools/selftest.mjs"
+  },
+  "keywords": [
+    "dsh",
+    "dsh-plugin",
+    "deepseek-harness",
+    "deepseek",
+    "harness",
+    "cordis",
+    "chinese",
+    "zh",
+    "reasoning",
+    "thinking",
+    "language"
+  ],
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/ArthurZhu1992/dsh-zh-yayan.git"
+  },
+  "homepage": "https://github.com/ArthurZhu1992/dsh-zh-yayan#readme",
+  "bugs": {
+    "url": "https://github.com/ArthurZhu1992/dsh-zh-yayan/issues"
+  },
+  "engines": {
+    "node": ">=22.15",
+    "dsh": ">=0.3.0-rc.3 <0.5.0-0"
+  },
+  "dependencies": {
+    "@deepseek-ai/schemastery": "^3.18.1"
+  }
+}

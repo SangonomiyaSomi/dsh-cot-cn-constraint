@@ -7,6 +7,7 @@ import crypto from 'node:crypto'
 import vm from 'node:vm'
 import { fileURLToPath } from 'node:url'
 import { verifyPatchFile } from '../tools/verify-patch.mjs'
+import { DATA_FORMAT_VERSION, isContentAddressedManifest, readBlob, blobPath } from '../lib/storage.mjs'
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..')
 const DATA = path.join(ROOT, 'data')
@@ -20,7 +21,10 @@ const manifest = readJson(path.join(DATA, 'manifest.json'))
 const catalog = readJson(path.join(DATA, 'catalog.json'))
 
 test('manifest 格式与分组', () => {
-  assert.equal(manifest.formatVersion, 2)
+  assert.equal(manifest.formatVersion, DATA_FORMAT_VERSION)
+  assert.equal(manifest.formatVersion, 3)
+  assert.ok(isContentAddressedManifest(manifest), '根清单应使用内容寻址存储元数据')
+  assert.deepEqual(manifest.storage, { kind: 'content-addressed', algorithm: 'sha256', blobRoot: 'blobs' })
   assert.ok(Array.isArray(manifest.files))
   assert.ok(manifest.files.length > 0)
   for (const item of manifest.files) {
@@ -31,14 +35,16 @@ test('manifest 格式与分组', () => {
   }
 })
 
-test('manifest 中每个文件的原版与中文版存在且哈希一致', () => {
+test('manifest 中每个文件的原版与中文版都通过 SHA-256 从共享 blob 仓库读取且哈希一致', () => {
   for (const item of manifest.files) {
-    for (const side of ['source', 'files']) {
-      const filePath = path.join(DATA, side, item.location, ...item.path.split('/'))
-      assert.ok(fs.existsSync(filePath), `缺少文件：${filePath}`)
-      const expected = side === 'source' ? item.sourceSha256 : item.sha256
-      assert.equal(sha256(fs.readFileSync(filePath)), expected, `哈希不一致：${filePath}`)
+    for (const [label, expected] of [['原版', item.sourceSha256], ['中文版', item.sha256]]) {
+      const filePath = blobPath(DATA, manifest, expected)
+      assert.ok(fs.existsSync(filePath), `缺少 ${label} blob：${filePath}`)
+      assert.equal(sha256(readBlob(DATA, manifest, expected)), expected, `${label}哈希不一致：${filePath}`)
     }
+  }
+  for (const dir of ['source', 'files', 'source-variants', 'localized-variants']) {
+    assert.equal(fs.existsSync(path.join(DATA, dir)), false, '旧按路径复制目录应已移除: ' + dir)
   }
 })
 
@@ -80,8 +86,8 @@ test('PTC 运行时 bundle（Agent 预设 PTC 模式）已完整纳入内置译�
   const item = manifest.files.find((f) => f.location === 'asar' && f.path === rel)
   assert.ok(item, 'manifest 缺少 PTC 运行时 bundle')
   assert.equal(item.group, 'official')
-  const src = fs.readFileSync(path.join(DATA, 'source', 'asar', ...rel.split('/')), 'utf8')
-  const zh = fs.readFileSync(path.join(DATA, 'files', 'asar', ...rel.split('/')), 'utf8')
+  const src = readBlob(DATA, manifest, item.sourceSha256).toString('utf8')
+  const zh = readBlob(DATA, manifest, item.sha256).toString('utf8')
 
   // 原版快照必须是纯英文运行时原文，不能再被部分中文污染。
   assert.ok(src.includes('This session has a fresh persistent PTC environment for'), '原版应包含英文状态重置提示')
@@ -101,18 +107,10 @@ test('PTC 运行时 bundle（Agent 预设 PTC 模式）已完整纳入内置译�
   assert.ok(zh.includes('以毫秒为单位的正数耗时预算'), '缺少 timeoutMs 参数说明译文')
   assert.ok(!zh.includes('Execute a ${language} program against'), '工具描述英文残留')
 
-  // 另一台电脑的 rc.4 安装已有早期本地中文化的 SDK 指令（11 行），它是合法的原版变体而非“已变化”。
-  assert.equal(Array.isArray(item.sourceVariants) && item.sourceVariants.length, 1, '应声明 1 个原版变体')
-  const alt = item.sourceVariants[0]
-  assert.equal(alt.sha256, 'edcbbdcf2db189d0acfc4b23ed67acf646ed85747e1ad521d7ada2aa19f20416')
-  assert.notEqual(alt.sha256, item.sourceSha256)
-  assert.notEqual(alt.sha256, item.sha256)
-  const altBuf = fs.readFileSync(path.join(DATA, ...alt.file.split('/')))
-  assert.equal(sha256(altBuf), alt.sha256, '原版变体文件哈希不一致')
-  const altText = altBuf.toString('utf8')
-  assert.ok(altText.includes('## 为 run_code 编写代码'), '变体应包含已中文化的 SDK 指令')
-  assert.ok(altText.includes('fresh persistent PTC environment'), '变体的状态重置提示仍是英文')
-  assert.ok(!altText.includes('此会话已获得全新的持久化 PTC 环境'), '变体不应已包含 v1.1.1 才加入的状态重置译文')
+  // 旧数据里被误当作 sourceVariants 的已中文化 PTC 文件已删除；活动清单只保留官方的英文原件和对应中文译文。
+  assert.equal(Object.hasOwn(item, 'sourceVariants'), false, '不应再保留 PTC 变体记录')
+  assert.equal(Object.hasOwn(item, 'localizedVariants'), false, '不应再保留跨版本译文变体')
+  assert.equal(fs.existsSync(path.join(DATA, 'blobs', 'edcbbdcf2db189d0acfc4b23ed67acf646ed85747e1ad521d7ada2aa19f20416')), false, '旧的中文变体 blob 应作为孤立内容清理')
 })
 
 test('官方选装插件单独归入「子智能体工具与连接器」分类，核心官方为 93 项', () => {
@@ -153,10 +151,11 @@ test('插件安装显示元数据：中文 locale 标题为「模型思维链中
   const pkg = readJson(path.join(ROOT, 'package.json'))
   assert.equal(pkg.name, 'dsh-cot-cn-constraint', '正式包身份应与仓库、bundle 行和发布包一致')
   assert.equal(pkg.private, false)
-  assert.equal(pkg.version, '1.4.7')
-  for (const runtimeDep of ['@deepseek-ai/dsh-session', '@deepseek-ai/schemastery', 'zod']) {
+  assert.equal(pkg.version, '1.4.9')
+  for (const runtimeDep of ['@deepseek-ai/schemastery', 'zod']) {
     assert.ok(typeof pkg.dependencies?.[runtimeDep] === 'string', `发布包须直接声明运行时依赖 ${runtimeDep}`)
   }
+  assert.equal(pkg.dependencies['@deepseek-ai/dsh-session'], undefined, '不再把某一代的 dsh-session 固定为运行时依赖，以兼容多个 DSH 版本')
   const patch = fs.readFileSync(path.join(ROOT, 'cordis.patch.yml'), 'utf8')
   assert.match(patch, /id:\s*dsh-cot-cn-constraint\b/)
   assert.match(patch, /name:\s*dsh-cot-cn-constraint\b/)
@@ -174,8 +173,14 @@ test('插件安装显示元数据：中文 locale 标题为「模型思维链中
 })
 
 test('运行时执行请求与提醒已中文化：自动化任务、会话续跑、目标续轮、后台任务、时间线、重复提醒、操作卡片', () => {
-  const zhOf = (pkg) => fs.readFileSync(path.join(DATA, 'files', 'asar', 'dsh', 'node_modules', '@deepseek-ai', pkg, 'lib', 'index.js'), 'utf8')
-  const srcOf = (pkg) => fs.readFileSync(path.join(DATA, 'source', 'asar', 'dsh', 'node_modules', '@deepseek-ai', pkg, 'lib', 'index.js'), 'utf8')
+  const entryOf = (pkg) => {
+    const suffix = '/@deepseek-ai/' + pkg + '/lib/index.js'
+    const item = manifest.files.find((f) => f.location === 'asar' && f.path.endsWith(suffix))
+    assert.ok(item, '缺少根清单条目: ' + pkg)
+    return item
+  }
+  const zhOf = (pkg) => readBlob(DATA, manifest, entryOf(pkg).sha256).toString('utf8')
+  const srcOf = (pkg) => readBlob(DATA, manifest, entryOf(pkg).sourceSha256).toString('utf8')
 
   // 1) 会话续跑：模型收到的续跑指令正文
   const auto = zhOf('dsh-session-auto-resume')
@@ -296,5 +301,9 @@ test('旧硬编码第三方精翻只保留迁移素材，不再进入活动数�
   for (const p of ['source/profile/node_modules/billion-context', 'files/profile/node_modules/billion-context', 'source/profile/node_modules/dsh-pet', 'files/profile/node_modules/dsh-pet', 'source/profile/node_modules/dsh-win-pwsh7', 'files/profile/node_modules/dsh-win-pwsh7']) {
     assert.equal(fs.existsSync(path.join(DATA, ...p.split('/'))), false, '旧静态第三方目录应已移除: ' + p)
   }
-  assert.equal(fs.existsSync(path.join(DATA, 'releases', '0.4.0-alpha.1')), false, 'alpha.1 冻结数据代应已移除')
+  const oldAlpha = readJson(path.join(DATA, 'releases', '0.4.0-alpha.1', 'manifest.json'))
+  assert.equal(oldAlpha.builtFor, '0.4.0-alpha.1')
+  assert.equal(oldAlpha.files.length, 92, '0.4.0-alpha.1 官方逐版本清单应为 92 项核心官方提示词')
+  assert.ok(oldAlpha.files.every((f) => f.group === 'official'), '0.4.0-alpha.1 清单只保留官方条目')
+  assert.equal(oldAlpha.files.some((f) => /billion-context|dsh-pet|dsh-win-pwsh7/.test(f.path)), false, '旧静态第三方精翻不得随新数据代恢复')
 })

@@ -4,12 +4,26 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { isContentAddressedManifest, readBlob } from '../lib/storage.mjs';
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 const ROOT = path.resolve(HERE, '..');
 const DATA = path.join(ROOT, 'data');
 
 function sourceFor(item) {
+  // 新格式：从根清单的逻辑条目解析 sourceSha256，再从内容寻址 blob 仓库读取原文。
+  try {
+    const manifest = JSON.parse(fs.readFileSync(path.join(DATA, 'manifest.json'), 'utf8'));
+    if (isContentAddressedManifest(manifest)) {
+      const entry = manifest.files.find((f) => f.location === item.location && f.path === item.path);
+      if (entry && typeof entry.sourceSha256 === 'string') {
+        try {
+          const buf = readBlob(DATA, manifest, entry.sourceSha256);
+          return { text: buf.toString('utf8'), from: 'blobs/' + entry.sourceSha256 };
+        } catch { /* 继续尝试旧格式或 profile 原件 */ }
+      }
+    }
+  } catch { /* 清单不存在时回退旧布局 */ }
   const p = path.join(DATA, 'source', item.location, ...item.path.split('/'));
   if (fs.existsSync(p)) return { text: fs.readFileSync(p, 'utf8'), from: p };
   if (item.location === 'profile') {

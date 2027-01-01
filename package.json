@@ -1,9 +1,9 @@
 {
   "name": "dsh-cot-cn-constraint",
-  "version": "1.4.7",
+  "version": "1.4.9",
   "private": false,
   "type": "module",
-  "description": "提示词中文约束与上下文洞察整合版：把 DeepSeek Harness 的官方提示词、动态注入的上下文、工具/技能说明与运行时提醒中文化并自动翻译运行时注入内容；第三方插件说明不再提供静态硬编码开关，统一由「自动检测并翻译」检测、翻译并应用；提示词开关支持先暂存多项修改，再点「应用并重启」一次提交或点「取消」撤销；提示词注入层全部设置默认关闭，请在「提示词注入」中按需开启；合入 dsh-context@0.101.3 的上下文洞察、时间线、浏览器、编队与自定义插件设置，并新增按步骤/轮次的字符占比统计。提高模型推理保持中文的概率，但不能保证全程不转英文。 · Integrated prompt localization and context insights for DeepSeek Harness: official prompt, context, skill and runtime translation, third-party descriptions translated exclusively through opt-in automatic translation, and batched prompt switches applied together with one restart or cancelled as a group. The opt-in prompt-injection layer is off by default. Includes dsh-context 0.101.3 insights, timelines, browsers, fleet view, consolidated settings, and character-script statistics. Raises the likelihood of Chinese reasoning but cannot guarantee it.",
+  "description": "面向 DeepSeek Harness 的中文提示词约束、翻译与语言统计插件。以官方原件逐版本建立完整逻辑清单，覆盖 DSH 0.3.0-alpha.1 至 0.4.1-alpha.1 间 10 个已列出的官方发行版，共享按 SHA-256 内容寻址的 blob 存储，不含跨版本变体。已正式移除内嵌 dsh-context，仅保留 dsh-context 风格的独立「语言统计」会话页签（检测到独立 dsh-context 时位于其「上下文」页左侧，否则位于「轨迹」页右侧）；提示词管理支持官方提示词中文化、暂存批量应用与第三方说明自动翻译；提示词注入直接采用 dsh-zh-yayan@1.2.4 源码并沿用推荐默认设置（开启、auto、stream、每轮纠正 3 次、稳定期短锚间隔 3 步）。 · Chinese prompt constraint, translation and language-statistics plugin for DeepSeek Harness. It ships complete versioned logical manifests for 10 official DSH releases from 0.3.0-alpha.1 through 0.4.1-alpha.1, backed by a shared SHA-256 content-addressed blob store without cross-version variants. Embedded dsh-context has been removed; a standalone dsh-context-style Language Statistics tab remains. Prompt injection uses dsh-zh-yayan 1.2.4 source with its recommended defaults (enabled, auto, stream, maxPerTurn=3, stableAnchorEvery=3).",
   "keywords": [
     "dsh-plugin",
     "dsh",
@@ -17,14 +17,13 @@
     "partial-apply",
     "提示词",
     "思维链",
-    "context-insights",
     "language-statistics",
     "prompt-injection",
-    "上下文洞察",
     "语言统计",
-    "提示词注入"
+    "提示词注入",
+    "dsh-zh-yayan"
   ],
-  "license": "MIT AND Apache-2.0",
+  "license": "MIT",
   "repository": {
     "type": "git",
     "url": "git+https://github.com/SangonomiyaSomi/dsh-cot-cn-constraint.git"
@@ -50,20 +49,20 @@
     "LICENSE",
     "docs/CHANGELOG.md",
     "docs/THIRD-PARTY-NOTICES.md",
-    "experimental/dsh-zh-yayan/LICENSE"
+    "src/client",
+    "src/prompt-injection"
   ],
   "scripts": {
     "build": "node tools/build.mjs",
-    "check": "node --check index.js && node --check lib/host.js && node --check lib/client.js && node --check lib/apply.mjs && node --check lib/dataset.mjs && node --check lib/autotranslate.mjs && node --check lib/third-party.mjs && node --check lib/runtime-translate.mjs && node --check lib/lang-stats.mjs && node --check lib/prompt-injection.mjs && node --check lib/experimental-settings.mjs && node --check lib/context/index.js && node --check lib/helper.cjs",
+    "check": "node --check index.js && node --check lib/host.js && node --check lib/client.js && node --check lib/apply.mjs && node --check lib/dataset.mjs && node --check lib/storage.mjs && node --check lib/autotranslate.mjs && node --check lib/third-party.mjs && node --check lib/runtime-translate.mjs && node --check lib/lang-stats.mjs && node --check lib/prompt-injection.mjs && node --check lib/experimental-settings.mjs && node --check src/prompt-injection/dsh-zh-yayan/index.js && node --check lib/helper.cjs && node --check tools/build.mjs && node --check tools/build-rc1-release.mjs && node --check tools/build-client.mjs && node --check tools/verify-patch.mjs",
     "test": "node --test test/*.test.mjs",
-    "build:context-experiment": "node tools/build-context-experiment.mjs"
+    "build:client": "node tools/build-client.mjs"
   },
   "engines": {
-    "dsh": ">=0.3.0-rc.1 <0.4.0-0 || 0.4.0-rc.1 || 0.4.0-rc.2",
-    "node": ">=22"
+    "dsh": ">=0.3.0-alpha.1 <0.4.0-0 || 0.4.0-alpha.1 || 0.4.0-rc.1 || 0.4.0-rc.2 || 0.4.1-alpha.1",
+    "node": "^24.22.3 || >=26.13.1"
   },
   "dependencies": {
-    "@deepseek-ai/dsh-session": "0.4.0-rc.2",
     "@deepseek-ai/schemastery": "^3.20.1",
     "zod": "^4.6.6"
   },
@@ -85,12 +84,12 @@
     },
     "compatibility": {
       "dshReleases": {
-        "0.2.0-rc.2+": "compatible",
-        "0.2.1-rc.2+": "compatible",
-        "0.2.2-rc.1+": "compatible",
+        "0.3.0-alpha.1": "compatible",
         "0.3.0-rc.1+": "compatible",
+        "0.4.0-alpha.1": "compatible",
         "0.4.0-rc.1+": "compatible",
-        "0.4.0-rc.2+": "compatible"
+        "0.4.0-rc.2+": "compatible",
+        "0.4.1-alpha.1": "compatible"
       }
     }
   }

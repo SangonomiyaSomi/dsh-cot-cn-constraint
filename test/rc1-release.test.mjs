@@ -1,15 +1,17 @@
-// DSH 0.4.0-rc.1 冻结数据代：与旧 rc 根数据隔离；原件/译文哈希、分类覆盖、rc.1 变更文案与代际路由；alpha.1 数据代已移除。
+// 逐版本官方数据路由与 rc.1 清单：原件/译文哈希、分类覆盖、rc.1 变更文案；0.3.0-alpha.1–0.4.0-alpha.1 与后续 rc 均独立路由。
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import fs from 'node:fs'
 import path from 'node:path'
 import crypto from 'node:crypto'
 import { fileURLToPath } from 'node:url'
-import { RC1_RUNTIME, RC2_RUNTIME, RC1_RELEASE, RELEASE_DATASETS, detectRuntimeVersion, resolveDataset, resolveResources } from '../lib/dataset.mjs'
+import { DATASET_VERSIONS, RC1_RUNTIME, RC1_RELEASE, PRERELEASE_RUNTIME, PRERELEASE_RELEASE, RELEASE_DATASETS, detectRuntimeVersion, detectRuntimeLayout, findNpmRuntimePackagesRoot, resolveDataset, resolveNpmPackagesRoot, resolveResources } from '../lib/dataset.mjs'
+import { DATA_FORMAT_VERSION, isContentAddressedManifest, readBlob } from '../lib/storage.mjs'
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..')
 const DATA = path.join(ROOT, 'data')
 const RELEASE = path.join(DATA, 'releases', '0.4.0-rc.1')
+const RELEASE_ALPHA = path.join(DATA, 'releases', '0.4.1-alpha.1')
 const PREVIOUS = path.join(DATA, 'releases', '0.4.0-alpha.1')
 const sha256 = (buf) => crypto.createHash('sha256').update(buf).digest('hex')
 const readJson = (file) => JSON.parse(fs.readFileSync(file, 'utf8'))
@@ -19,19 +21,31 @@ const official = manifest.files.filter((f) => f.group === 'official')
 const optionalOfficial = official.filter((f) => f.category === 'subagent-connectors')
 const coreOfficial = official.filter((f) => f.category !== 'subagent-connectors')
 const byPath = (suffix) => official.find((f) => f.path.endsWith(suffix))
+const releaseBlob = (digest) => readBlob(RELEASE, manifest, digest)
 const zhOf = (suffix) => {
   const f = byPath(suffix)
   assert.ok(f, '缺少官方条目: ' + suffix)
-  return fs.readFileSync(path.join(RELEASE, 'files', 'asar', ...f.path.split('/')), 'utf8')
+  return releaseBlob(f.sha256).toString('utf8')
 }
 
-test('rc.1 与 rc.2 共用独立冻结数据代，alpha.1 已移除，旧 rc 根清单保留且未知版本不回退到冻结代', () => {
+test('每个受支持官方 DSH 版本路由到自己的完整清单：0.3.0-alpha.1 至 0.4.0-alpha.1、旧 rc 根清单与后续 rc 全部保留', () => {
   assert.equal(RC1_RUNTIME, '0.4.0-rc.1')
   assert.equal(RC1_RELEASE, '0.4.0-rc.1')
-  assert.equal(RC2_RUNTIME, '0.4.0-rc.2')
-  assert.deepEqual(RELEASE_DATASETS, { '0.4.0-rc.1': '0.4.0-rc.1', '0.4.0-rc.2': '0.4.0-rc.1' })
-  assert.equal(fs.existsSync(PREVIOUS), false, 'alpha.1 冻结数据代必须已删除')
-  assert.equal(manifest.formatVersion, 2)
+  assert.equal(PRERELEASE_RUNTIME, '0.4.1-alpha.1')
+  assert.equal(PRERELEASE_RELEASE, '0.4.1-alpha.1')
+  assert.deepEqual(RELEASE_DATASETS, {
+    '0.3.0-alpha.1': '0.3.0-alpha.1', '0.3.0-rc.1': '0.3.0-rc.1', '0.3.0-rc.2': '0.3.0-rc.2',
+    '0.3.0-rc.3': '0.3.0-rc.3', '0.3.0-rc.4': '0.3.0-rc.4', '0.4.0-alpha.1': '0.4.0-alpha.1',
+    '0.4.0-rc.1': '0.4.0-rc.1', '0.4.0-rc.2': '0.4.0-rc.1', '0.4.1-alpha.1': '0.4.1-alpha.1',
+  })
+  assert.deepEqual([...DATASET_VERSIONS], ['0.3.0-alpha.1', '0.3.0-rc.1', '0.3.0-rc.2', '0.3.0-rc.3', '0.3.0-rc.4', '0.3.0-rc.5', '0.4.0-alpha.1', '0.4.0-rc.1', '0.4.0-rc.2', '0.4.1-alpha.1'])
+  assert.equal(fs.existsSync(PREVIOUS), true, '0.4.0-alpha.1 的官方逐版本清单应恢复')
+  assert.equal(readJson(path.join(PREVIOUS, 'manifest.json')).builtFor, '0.4.0-alpha.1')
+  assert.equal(fs.existsSync(RELEASE_ALPHA), true, '测试版 0.4.1-alpha.1 应使用独立冻结目录')
+  assert.equal(manifest.formatVersion, DATA_FORMAT_VERSION)
+  assert.equal(manifest.formatVersion, 3)
+  assert.ok(isContentAddressedManifest(manifest))
+  assert.deepEqual(manifest.storage, { kind: 'content-addressed', algorithm: 'sha256', blobRoot: '../../blobs' })
   assert.equal(manifest.builtFor, '0.4.0-rc.1')
   assert.equal(coreOfficial.length, 92, '核心官方提示保持 92 项')
   assert.equal(optionalOfficial.length, 6, '官方选装分类恢复 6 项')
@@ -41,11 +55,15 @@ test('rc.1 与 rc.2 共用独立冻结数据代，alpha.1 已移除，旧 rc 根
   assert.deepEqual(Object.keys(manifest.groups), ['official'])
   assert.deepEqual(catalog.groups.map((g) => g.id), ['official'])
   assert.equal(resolveDataset(DATA, '0.4.0-rc.1'), RELEASE)
-  assert.equal(resolveDataset(DATA, '0.4.0-alpha.1'), DATA, '已移除的 alpha.1 不应再路由到任何冻结目录')
+  assert.equal(resolveDataset(DATA, '0.4.1-alpha.1'), RELEASE_ALPHA)
+  for (const v of ['0.3.0-alpha.1', '0.3.0-rc.1', '0.3.0-rc.2', '0.3.0-rc.3', '0.3.0-rc.4', '0.4.0-alpha.1']) {
+    assert.equal(resolveDataset(DATA, v), path.join(DATA, 'releases', v), v + ' 应使用自己的完整清单')
+    assert.equal(readJson(path.join(DATA, 'releases', v, 'manifest.json')).builtFor, v)
+  }
   assert.equal(resolveDataset(DATA, '0.3.0-rc.5'), DATA)
-  assert.equal(resolveDataset(DATA, '0.4.0-rc.2'), RELEASE, 'rc.2 的提示原件与 rc.1 逐字节相同，应复用同一冻结数据代')
-  assert.equal(resolveDataset(DATA, '0.4.0-rc.3'), DATA, '未冻结的后续 rc 不得套用 rc.1 译文')
+  assert.equal(resolveDataset(DATA, '0.4.0-rc.2'), RELEASE, 'rc.2 官方原件与 rc.1 逐项相同，共用已验证的 rc.1 清单')
   assert.equal(resolveDataset(DATA, '0.4.0'), DATA)
+  assert.equal(resolveDataset(DATA, '0.4.0-alpha.2'), DATA, '范围外的 alpha 不路由到已冻结清单')
   assert.equal(resolveDataset(DATA, null), DATA)
   assert.equal(resolveDataset(DATA, '__proto__'), DATA)
   const legacy = readJson(path.join(DATA, 'manifest.json'))
@@ -54,6 +72,9 @@ test('rc.1 与 rc.2 共用独立冻结数据代，alpha.1 已移除，旧 rc 根
   assert.equal(legacy.files.filter((f) => f.group === 'third-party').length, 0)
   assert.equal(typeof resolveResources, 'function')
   assert.equal(typeof detectRuntimeVersion, 'function')
+  assert.equal(typeof detectRuntimeLayout, 'function')
+  assert.equal(typeof resolveNpmPackagesRoot, 'function')
+  assert.equal(typeof findNpmRuntimePackagesRoot, 'function')
 })
 
 test('rc.1 核心官方清单分类稳定，并保留带独立开关标记的官方选装分类', () => {
@@ -85,8 +106,8 @@ test('rc.1 每个官方条目绑定冻结原件与译文哈希；第三方插件
     assert.ok(f.group === 'official')
     assert.match(f.sourceSha256, /^[0-9a-f]{64}$/)
     assert.match(f.sha256, /^[0-9a-f]{64}$/)
-    const source = fs.readFileSync(path.join(RELEASE, 'source', f.location, ...f.path.split('/')))
-    const zh = fs.readFileSync(path.join(RELEASE, 'files', f.location, ...f.path.split('/')))
+    const source = releaseBlob(f.sourceSha256)
+    const zh = releaseBlob(f.sha256)
     assert.equal(sha256(source), f.sourceSha256, 'rc.1 原件哈希: ' + f.path)
     assert.equal(sha256(zh), f.sha256, 'rc.1 译文哈希: ' + f.path)
     assert.notEqual(f.sha256, f.sourceSha256, '译文不得等于英文原版: ' + f.path)
@@ -113,8 +134,8 @@ test('rc.1 官方选装分类已恢复：profile 位置、同版本官方包原�
   for (const f of optionalOfficial) {
     assert.equal(f.location, 'profile')
     assert.equal(f.category, 'subagent-connectors')
-    const src = fs.readFileSync(path.join(RELEASE, 'source', 'profile', ...f.path.split('/')))
-    const zh = fs.readFileSync(path.join(RELEASE, 'files', 'profile', ...f.path.split('/')))
+    const src = releaseBlob(f.sourceSha256)
+    const zh = releaseBlob(f.sha256)
     assert.equal(sha256(src), f.sourceSha256)
     assert.equal(sha256(zh), f.sha256)
     assert.notEqual(f.sha256, f.sourceSha256)
@@ -138,7 +159,7 @@ test('rc.1 官方选装分类已恢复：profile 位置、同版本官方包原�
   const profileZh = (suffix) => {
     const item = optionalOfficial.find((f) => f.path.endsWith(suffix))
     assert.ok(item, '缺少官方选装条目: ' + suffix)
-    return fs.readFileSync(path.join(RELEASE, 'files', 'profile', ...item.path.split('/')), 'utf8')
+    return releaseBlob(item.sha256).toString('utf8')
   }
   const feishu = profileZh('/dsh-feishu/lib/index.js')
   assert.ok(feishu.includes('内嵌的 lark-cli 指南'))
@@ -231,21 +252,30 @@ test('时间线可自定义的「任务编写提示词」与「所有层级报�
   assert.ok(timeline.includes('在进行实质性的多步工作之前，复用目标的任务树，或使用 timeline_tree 启动一个任务树。'))
 })
 
-test('宿主声明与依赖覆盖 rc.1，明确排除 alpha.1，并继续保留旧 rc 范围；dsh-context 未声明任何已被 rc.1 移除的表面', () => {
+test('v1.4.9 宿主声明覆盖逐版本目标且不再绑定单一 dsh-session；不含内嵌 dsh-context', () => {
   const pkg = readJson(path.join(ROOT, 'package.json'))
-  assert.equal(pkg.version, '1.4.7')
-  assert.equal(pkg.engines.dsh, '>=0.3.0-rc.1 <0.4.0-0 || 0.4.0-rc.1 || 0.4.0-rc.2')
-  assert.equal(pkg.engines.node, '>=22')
-  assert.equal(pkg.dependencies['@deepseek-ai/dsh-session'], '0.4.0-rc.2')
-  assert.equal(pkg.dsh.compatibility.dshReleases['0.4.0-alpha.1+'], undefined)
+  assert.equal(pkg.version, '1.4.9')
+  assert.equal(pkg.engines.dsh, '>=0.3.0-alpha.1 <0.4.0-0 || 0.4.0-alpha.1 || 0.4.0-rc.1 || 0.4.0-rc.2 || 0.4.1-alpha.1')
+  assert.equal(pkg.engines.node, '^24.22.3 || >=26.13.1')
+  assert.equal(pkg.dependencies['@deepseek-ai/dsh-session'], undefined)
+  assert.equal(pkg.dsh.compatibility.dshReleases['0.3.0-alpha.1'], 'compatible')
+  assert.equal(pkg.dsh.compatibility.dshReleases['0.3.0-rc.1+'], 'compatible')
+  assert.equal(pkg.dsh.compatibility.dshReleases['0.4.0-alpha.1'], 'compatible')
   assert.equal(pkg.dsh.compatibility.dshReleases['0.4.0-rc.1+'], 'compatible')
   assert.equal(pkg.dsh.compatibility.dshReleases['0.4.0-rc.2+'], 'compatible')
-  // 嵌入的 dsh-context 0.101.3 以 rc.1 为稳定基线，继续使用 rc.1/rc.2 仍提供的系统提示/历史/关联服务表面。
-  const embeddedPkg = readJson(path.join(ROOT, 'experimental', 'dsh-context', 'package.json'))
-  assert.equal(embeddedPkg.version, '0.101.3')
+  assert.equal(pkg.dsh.compatibility.dshReleases['0.4.1-alpha.1'], 'compatible')
+  assert.equal(pkg.dsh.compatibility.dshReleases['0.4.0-alpha.1+'], undefined)
+  // v1.4.8 已正式移除 dsh-context：不再携带实验源码、编译后的宿主或旧原生环境依赖。
+  assert.equal(fs.existsSync(path.join(ROOT, 'experimental')), false)
+  assert.equal(fs.existsSync(path.join(ROOT, 'lib', 'context')), false)
   const host = fs.readFileSync(path.join(ROOT, 'lib', 'host.js'), 'utf8')
+  assert.equal(host.includes('ContextFeature'), false)
+  assert.equal(host.includes("from './context/"), false)
+  assert.ok(host.includes("export const inject = ['connection', 'systemPrompt', 'llm']"))
   assert.ok(host.includes("'systemPrompt'") && host.includes('ctx.inject([\'systemPrompt\']'))
   const dataset = fs.readFileSync(path.join(ROOT, 'lib', 'dataset.mjs'), 'utf8')
+  assert.ok(dataset.includes("'0.3.0-alpha.1'") && dataset.includes("'0.4.0-alpha.1'"))
   assert.ok(dataset.includes("'0.4.0-rc.1'"))
-  assert.ok(dataset.includes("'0.4.0-rc.2'"))
+  assert.ok(dataset.includes("'0.4.0-rc.2': RC1_RELEASE"))
+  assert.ok(dataset.includes("'0.4.1-alpha.1'"))
 })
