@@ -1,7 +1,62 @@
 # Changelog
 
-> **dsh-context 移除计划**：正式版当前仍内嵌 `dsh-context`（截至 `1.4.7`）；按维护计划，**正式版中的 dsh-context 将在下个正式版发布后正式移除**。测试分支 `alpha` 的 `v0.4.1-alpha.1` 第 2 版测试构建已先行移除。本文件及测试版说明、第三方声明现已移至 `docs/`。
+> **dsh-context 已正式移除**：自 `v1.4.8` 起，正式版不再内嵌 `dsh-context`，不再携带其源码、构建产物、许可证或运行时依赖；需要上下文洞察等功能的用户请单独安装官方 `dsh-context`。`v1.4.7` 及更早版本的历史记录保留在下方。
 
+## 1.4.8 — 2027-01-01
+
+将已验证的测试版 `v0.4.1-alpha.1`（第 2 版测试构建）转正为正式版 `v1.4.8`。本版正式移除内嵌 `dsh-context`，保留独立的「语言统计」页签；提示词注入直接采用上游 `dsh-zh-yayan@1.2.4` 源码；测试分支 `alpha` 从此使用插件自己的预发布 SemVer，不再与 DSH 版本号同步。
+
+### 正式移除内嵌 dsh-context
+- 删除 `experimental/`、`lib/context/`、`tools/build-context-experiment.mjs` 及全部 dsh-context 客户端/宿主/依赖；包内不再含 dsh-context 源码、产物、许可证或运行时依赖，也不再注册上下文洞察、仪表板、编队或上游侧栏入口。
+- 「语言统计」改为独立 `conversation.view` 页签（`src/client/charStatsView.tsx`）：视觉重做为 dsh-context 仪表板风格——紧凑卡片、概览指标、分段构成条、图例、统计口径与细粒度表格；窄窗使用容器查询切换为 2×2 指标卡片式明细，宽窗固定紧凑的轮次/总字符列，修复文字重叠、缺字与大片空白。
+- 宿主新增 `GET /api/dsh-cot-cn-constraint/placement` 与实际安装检测：检测到 profile 已安装并启用独立 `dsh-context` 时页签 `order=19`，位于其「上下文」页（`order=20`）左边；否则 `order=11`，位于内置「轨迹」页（`order=10`）右边；检测异常回退 `15`。独立 dsh-context 需由用户自行安装，本插件不内置其代码。
+
+### 提示词注入：直接采用 dsh-zh-yayan@1.2.4 源码
+- 源码、LICENSE、上游自测与原版语料放入 `src/prompt-injection/dsh-zh-yayan/`，宿主直接导入上游 `index.js`；本地只增加函数式热设置读取器与总开关（默认关闭），其余沿用上游 `detectV2`/`detectV4`、`auto` 状态机、临时 system 尾部提醒与显式英文请求暂停。上游原始自测 51 项全部通过。
+- 「提示词注入」面板重做：顶部保留「默认全部关闭，请按需开启」提示，左侧由「注入控制」独占，右侧为「三层机制」与「检测与生效预览」；支持草稿保存、放弃、恢复默认全关。来源与署名只在 README 与第三方声明说明，面板内不显示第三方项目名或版本。
+- 自有设置改为 `promptInjection`、`trailingReminder`、`trailingNeutral`、`maxPerTurn`、`stableAnchorEvery`，全部默认关闭/0；旧 `correctionBudget` 迁移为 `maxPerTurn`，旧 `tailGuard`、`adaptiveBudget` 等字段不再使用。上游 `auto` 不受每轮上限限制；`short/full/off` 保留每轮上限。
+
+### 提示词管理、存储与构建
+- 提示词管理顶部四区块并排（官方提示词中文化、子智能体工具与连接器、自动检测并翻译、操作说明）；多项开关修改先暂存为草稿，点「应用并重启」一次提交（单次退出、备份、写入与重启）或点「取消」全部撤销；第三方插件说明统一只由「自动检测并翻译」接管，界面无旧第三方总开关或硬编码分插件开关。
+- 客户端源码迁至 `src/client/`（`index.tsx`、`cotPromptManager.ts`、`promptInjectionView.tsx`、`charStatsView.tsx`），由 `tools/build-client.mjs` 调用 Bun 打包为独立 `lib/client.js`，仅外置 React/ReactDOM；包 `files` 不再包含 `experimental`。
+- 提示词数据存储升级为内容寻址（`formatVersion: 3`）：共享 `data/blobs/<sha256>`，各数据代保留完整逻辑清单与 catalog；旧 rc 根数据（`builtFor 0.3.0-rc.5`，99 项）与独立 `0.4.1-alpha.1`（96 项）共用 blob 仓库。构建/提取/校验工具与运行时均改从 blob 读取；写入仍先校验清单哈希。
+
+### 宿主、版本命名与文档
+- `v1.4.8` 适配 DSH `0.4.1-alpha.1`：`engines.dsh`、`dsh.compatibility.dshReleases` 与 `@deepseek-ai/dsh-session` 固定为 `0.4.1-alpha.1`，Node.js 要求 `^24.22.3 || >=26.13.1`；不再声明旧的 `0.4.0-rc.*`/`0.3.x` 宿主范围，使用旧 DSH 的用户可继续安装 `v1.4.7`。
+- 测试分支 `alpha` 不再与 DSH 版本同步：下一测试线使用插件自有预发布 SemVer `1.4.9-alpha.1`（后续为 `alpha.2` 等），仅以 GitHub Pre-release 手动分发，不发布 npm、不进入市场；`main` 只发布正式版。测试版开发与更新记录继续维护在 `alpha` 分支的 `docs/PRERELEASE.md` 与 `docs/CHANGELOG-PRERELEASE.md`。
+- 维护文档统一位于 `docs/`：正式版保留 `docs/CHANGELOG.md`、`docs/THIRD-PARTY-NOTICES.md`，`docs/THIRD-PARTY-NOTICES.md` 记录当前随包使用的 yayan 1.2.4，并保留已移除 dsh-context 的历史归档；根目录仅保留本 README 入口。
+
+### 验证
+- 正式版 `main` 基于 `alpha` 的最终测试构建（`v0.4.1-alpha.1` 第 2 版）；客户端重新以正式版名称/版本打包，`lib/client.js` 为 100,515 字节，SHA-256 `08f68d0fdbeda430d15302a019461936e123a30d858af0f56a8aa512faac6239`（构建头 `dsh-cot-cn-constraint v1.4.8`）。
+- 系统 Node.js v26.12.1 与隔离 Node.js v24.22.3 下 `npm test` 均 **67 / 67** 通过（含上游 yayan 51 项原始自测），`npm run check` 与 `git diff --check` 通过。`npm pack` 共 438 个文件，只随包附带 `README.md`、`LICENSE`、`docs/CHANGELOG.md`、`docs/THIRD-PARTY-NOTICES.md`，不含测试版专属文档或 dsh-context 产物。
+- 在隔离版本槽 `VENV\0.4.1` 的官方 DSH `0.4.1-alpha.1` 桌面安装版中，从隔离 desktop profile 卸载旧 `0.4.1-alpha.1` 测试插件后安装 `dsh-cot-cn-constraint-1.4.8.tgz`，无版本豁免，安装版本为 `1.4.8` 且宿主依赖 `@deepseek-ai/dsh-session@0.4.1-alpha.1`；安装副本 `package.json`、`lib/client.js`、`lib/host.js`、`lib/dataset.mjs`、`src/client/index.tsx`、README 与 docs 哈希与工作区一致。
+- 在真实隔离桌面 GUI（`runtimeLayout=asar`、`desktop=true`、`readOnlyOfficial=false`、`runtimeVersion=0.4.1-alpha.1`）实测：`/status` 官方核心 `source=90, changed=0, missing=6`（6 项未安装的官方选装为预期缺失），数据代指向隔离安装副本的 `data/releases/0.4.1-alpha.1`；默认 `/settings` 为 `promptInjection=off, trailingReminder=off, trailingNeutral=off, maxPerTurn=0, stableAnchorEvery=0`；`/placement` 返回 `dshContextInstalled=false, languageStatsOrder=11`，实际会话页签为「对话、轨迹、语言统计」且侧栏不再有上下文洞察入口；「语言统计」页面在 1282×821 窗口完整显示概览、图例、口径与逐轮明细；「思维链管理」显示「提示词管理 / 提示词注入」两个页签，提示词管理四栏并排、无旧第三方静态开关，提示词注入左列只有「注入控制」、右列为「三层机制」与预览，状态均显示为关闭。测试过程中保留原有隔离 profile 的其他插件与设置，未写入真实用户 profile。
+
+## 1.4.7 — 2026-12-30
+
+将正式版内置的 `dsh-context` 从 `0.101.2` 升级至 `0.101.3`，并将稳定线宿主声明扩展到 DSH `0.4.0-rc.2`。保留全部本地整合定制；不恢复任何 alpha 冻结数据。
+
+### 上游更新（dsh-context 0.101.3）
+- **文件活动跟踪 `apply_patch`**：DSH 内置 `apply_patch` 与 `write`／`edit` 一样纳入文件活动，按补丁的 Add、Update、Move to destination、Delete、heredoc、CRLF、`@@`、End of File 等片段解析为逐段文件写入记录（覆盖直接调用、客户端回退与 PTC 路径）；停止或不完整的补丁按渲染后的补丁头与完成行校验，溢出或计数不匹配的模糊片段按失败闭合，不伪造写入行数。待处理代码操作上限由 200 提高至 10,000，大型多文件批次不再被丢弃。
+- **嵌套 PTC 文件操作折叠补齐 `meta`**：宿主 PTC 分发与客户端子调用折叠都向 `opsOfCall` 传递结果 `meta`，恢复嵌套 `grep`／`glob` 的逐命中文件行与内层 `read` 的精确窗口元数据。
+- **上下文洞察统计联动与界面**：跨会话概览的 Token 与耗时卡片采用 `lc-stat-pop` 悬停层级，并在两卡片间联动高亮对应的语义配对；事件类型筛选 chip 再次点击回到“全部”，已选 chip 使用实心色块与高对比文字，筛选切换不再交叉淡入；Token／耗时横条高度由 8px 收细至 6px（悬停分段 10px → 8px）；指针移入空白区域清除统计悬停；中文 `timing.blockTimes` 改为 `{n}块`。
+- **来源与版本**：上游标签 `v0.101.3`（发布提交 `e2bcb390af34a375c0e459e5aa499907748b6977`）；npm 官方包 `dsh-context@0.101.3` 的 integrity `sha512-snPRdr37t4VXeWjHR0ng0jmtWVA3sFSQA27fUNfn3gfjDbryuZLsAmWO8rIWCES0ESx6nviuSYcmj98iFFLglA==` 与 shasum `3bcd8d22ed7d44ad414a4b57d9df924fb3037873` 均校验通过。
+
+### 整合与构建
+- **语义合并保留本地定制**：以上游 `0.101.3` 的 `src/` 为新底座，保留本地新增的 `cotPromptManager.ts`（提示词管理／批量暂存／自动翻译统一接管）、`charStatsView.tsx`（语言统计）、`pluginSettingsDialog.tsx`（自定义设置弹层）、`promptInjectionView.tsx`（提示词注入，全部默认关闭），以及 8 个语言包、`settings.ts`、`placement.ts`、`client/index.ts`、`host/catalog.ts`、`host/version.ts`、`shared/types.ts`、`contextJump.tsx`、`contextPanel.tsx`、`fleetView.tsx`、`settingsCard.tsx`、`styles/settings.css` 等本地修改。
+- **四处双方同时改动逐项合并**：`contextView.tsx` 保留上游事件类型筛选重复点击清除与本地「编队标签只受 `fleetTab` 控制」；`overviewPanel.tsx` 在 `0.101.3` 基础上叠加本地 `ContextSettingsDialog`／`settingsOpen` 设置弹层，同时保留上游 `useStatsCardLink` 的 Token／耗时跨卡片联动和 `--color-slate-400`；`zh.json` 采用上游 `timing.blockTimes: "{n}块"` 并保留本地 `tab.dashboard`、`settings.contextTab`、`settings.languageStatsTab` 三个键；`package.json` 保留本地包名 `dsh-cot-cn-constraint` 与上游版本 `0.101.3`。
+- **其余上游变更同步**：直接同步 15 个变更的 `src/` 文件（`donut.tsx`、`overviewTokens.tsx`、`sliceList.tsx`、`statsTiming.tsx`、`fileActivity.ts`、`styles/base.css`、`browser.css`、`commandPanel.css`、`events.css`、`fileCard.css`、`overview.css`、`pulse.css`、`stats.css`、`host/fold.ts`、`shared/fileOps.ts`）。上游 `docs/compatibility.md`、`tests/` 与 `scripts/test.mjs` 不在本整合目录范围，未复制。
+- **重建产物**：由 `tools/build-context-experiment.mjs` 用嵌入的 Bun 1.5.0 重新生成并同步 `lib/client.js`（1,677,915 字节，SHA-256 `011b91c281766fcc536ab9f4d8592e7929b334714813edb4ce8a8209f839a6e9`）与 `lib/context/index.js`（268,488 字节，SHA-256 `4f7a92a31d2c0e4c5079f410e6586622a64875a6cd909a6331eee05d4b760dc6`），文件头均为 `dsh-cot-cn-constraint v0.101.3`。
+
+### DSH 0.4.0-rc.2 宿主声明与数据代
+- **宿主范围**：`package.json` 版本升至 `1.4.7`；`engines.dsh` 扩为 `>=0.3.0-rc.1 <0.4.0-0 || 0.4.0-rc.1 || 0.4.0-rc.2`（仅列出受支持的旧 rc 与 `0.4.0-rc.1`／`0.4.0-rc.2`，不包含任何 alpha 或其他未冻结版本）；`dsh.compatibility.dshReleases` 新增 `0.4.0-rc.2+`，保留 `0.4.0-rc.1+` 及旧 rc 条目，仍无 alpha 条目。
+- **运行时依赖**：`@deepseek-ai/dsh-session` 从 `0.4.0-rc.1` 升至 `0.4.0-rc.2`（使用官方 npm 同版本依赖）。
+- **数据代路由复用**：`lib/dataset.mjs` 新增 `RC2_RUNTIME = "0.4.0-rc.2"`，`RELEASE_DATASETS` 将 `0.4.0-rc.2` 映射到既有的 `0.4.0-rc.1` 冻结数据代。`0.4.0-rc.2` 仅修复两个小问题，其 92 项核心官方提示原件与 6 项官方选装包同 `0.4.0-rc.1` 冻结源逐项哈希一致，因此不重复打包数据目录；状态报告的 `dataset` 指向 `data/releases/0.4.0-rc.1/`，内容与 rc.1 完全相同。未冻结的 `0.4.0-rc.3` 等版本仍回退包根旧数据，不被误判为受支持数据代。`0.4.0-rc.1`、`0.3.0-rc.1`～`rc.5`、根数据 99 项、rc.1 冻结 98 项与 `data/legacy-thirdparty` 迁移素材均保持不动，不恢复任何 alpha 数据或声明。
+- **文档同步**：README 更新当前版本、安装命令、宿主范围、数据代表格、`dsh-context@0.101.3` 上游说明、已知限制与测试覆盖；`THIRD-PARTY-NOTICES.md` 更新上游 0.101.3 来源与新合并说明；package 描述中的 `dsh-context` 版本改为 `0.101.3`。
+
+### 验证
+- 隔离 Node.js v24.22.3 与系统 Node.js v26.12.1：`npm run check` 通过，`npm test` **81 / 81** 通过；`git diff --check` 通过。新增 `test/v147-release.test.mjs` 3 项，覆盖 `0.4.0-rc.2` 宿主声明与数据代复用、嵌入 `dsh-context@0.101.3` 上游行为与本地定制同时保留、构建产物指纹与文档。
+- 隔离环境：独立的 `0.4.0` 隔离版本槽使用官方 `deepseek-harness-0.4.0-rc.2-win-x64.exe` 安装程序重置并部署 DSH `0.4.0-rc.2`；安装最终 `1.4.7` 包到全新隔离 `web` profile 无兼容豁免；`/status` 返回 `runtimeVersion=0.4.0-rc.2`、`dataset` 指向隔离安装副本的 `data/releases/0.4.0-rc.1`，核心官方 92 项全部匹配原版、0 变化、0 缺失，第三方动态清单无静态条目，默认 `/settings` 仍为提示词注入六项全关；无头 Edge 打开提示词管理面板，确认三个标签入口、统一自动翻译卡片、只读自动管理提示与旧总开关移除可见，并实测暂存式多选（官方主开关 92 项 → 自动翻译 93 项）与取消恢复，控制台错误 0。未覆盖 `app.asar` 应用/还原流程、真实模型会话；旧 rc 与 `0.4.0-rc.1` 运行未在本轮重测（`0.4.0-rc.2` 的提示原件与 rc.1 同哈希由数据与测试核对）。
 ## 1.4.6 — 2026-12-29
 
 提示词管理改为「先暂存多项修改，再点一次应用并重启或取消」的批量交互；第三方插件说明不再提供静态精翻与分插件开关，统一由「自动检测并翻译」接管；删除全部 alpha 测试版冻结数据与相关声明，仅保留 rc 正式版数据。内置上下文洞察保持 `dsh-context@0.101.2`，提示词注入全部设置（含总开关）默认关闭并提醒按需开启保持不变。

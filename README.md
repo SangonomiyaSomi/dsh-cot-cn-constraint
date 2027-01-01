@@ -1,14 +1,12 @@
 # dsh-cot-cn-constraint
 
-面向 DeepSeek Harness 的中文提示词约束与翻译插件。本分支是 **DSH `0.4.1-alpha.1` 专用测试版（第 2 版测试构建，版本号 `0.4.1-alpha.1`）**，只通过 GitHub Pre-release 手动分发；正式版 `1.4.x` 独立维护在 `main` 分支，不受本测试版影响。
+面向 DeepSeek Harness 的中文提示词约束、翻译与语言统计插件。当前稳定版：**v1.4.8**，适配 **DSH `0.4.1-alpha.1`**（Node `^24.22.3 || >=26.13.1`）。
 
-> 本版从插件内**移除 dsh-context**：不再附带上下文洞察仪表板、编队、上下文浏览器等上游界面与宿主，也不再携带 `experimental/` 源码目录。插件只保留自己的提示词管理、提示词注入与独立的「语言统计」会话页签。
-
-> **dsh-context 正式移除计划**：测试版（`alpha`）已先行移除内嵌的 dsh-context。按维护计划，**正式版中的 dsh-context 将在下个正式版发布后正式移除**；届时正式版同样不再内嵌上下文洞察等上游界面，如需相关功能请单独安装官方 `dsh-context`。本测试版的「语言统计」已独立于 dsh-context，可在其单独安装时与「上下文」页共存。
+> **v1.4.8 已正式移除内嵌 dsh-context**：自本版起，正式版不再附带上下文洞察仪表板、编队、上下文浏览器等上游界面与宿主，也不再携带 `experimental/` 源码目录或 `lib/context/` 构建产物。插件只保留自己的提示词管理、提示词注入与独立的「语言统计」会话页签。
 >
-> 完整更新记录、测试版说明与第三方声明已移至 [`docs/`](docs/)：见 [更新日志](docs/CHANGELOG.md)、[测试版更新记录](docs/CHANGELOG-PRERELEASE.md)、[测试版开发与更新说明](docs/PRERELEASE.md)、[第三方说明](docs/THIRD-PARTY-NOTICES.md)。
+> 如需跨会话上下文洞察、时间线、编队等功能，请在对应 profile 单独安装官方 `dsh-context`；本插件检测到它会自动把「语言统计」放在其「上下文」页左边。完整历史、第三方来源与升级记录见 [`docs/`](docs/)：[更新日志](docs/CHANGELOG.md)、[第三方说明](docs/THIRD-PARTY-NOTICES.md)。
 
-## 本版组成
+## 功能总览
 
 | 模块 | 位置 | 说明 |
 |---|---|---|
@@ -51,7 +49,7 @@
 - 提示词注入只作用于发给模型的推理输入语境，不改采样、不拦截、不改写输出；检测仅保留内存计数与最近状态，不保存 reasoning 正文，也没有启用上游开发者用的 `traceFile`。
 - 提示词注入与提示词管理中文化、第三方说明自动翻译互不替代；固定强段可提高中文续写概率，但不能保证模型全程不转英文，代码、术语密集或超长会话仍可能漂移。上游原始自测 **51 passed / 0 failed**，可用 `node src/prompt-injection/dsh-zh-yayan/tools/selftest.mjs` 重新运行。
 
-## 提示词管理（相对正式版的测试版特性）
+## 提示词管理
 
 - 顶部四栏并排：官方提示词中文化、子智能体工具与连接器、自动检测并翻译、操作说明。
 - 修改任意多个官方提示词或自动翻译开关后，底部出现草稿栏；点「应用并重启」一次提交，或点「取消」撤销所有未应用修改。应用时退出 DSH，助手在退出后一次校验/替换（替换前备份）并重启一次。
@@ -63,7 +61,7 @@
 ```
 src/
   client/                     独立客户端 TypeScript/TSX 源码（入口 index.tsx）
-    cotPromptManager.ts       提示词管理面板（来自本插件原客户端）
+    cotPromptManager.ts       提示词管理面板
     promptInjectionView.tsx   提示词注入面板（改写自 yayan 1.2.4 客户端模式/文案）
     charStatsView.tsx         语言统计页（dsh-context 风格，独立实现）
   prompt-injection/
@@ -83,7 +81,7 @@ tools/
   build.mjs / build-rc1-release.mjs / verify-patch.mjs   数据与校验工具
 ```
 
-- 本测试版已**没有** `experimental/`、`lib/context/` 或 `tools/build-context-experiment.mjs`；客户端构建需要 Bun（`BUN_EXECUTABLE` 指向 Bun 可执行文件，或 PATH 中可找到 `bun`/`bun.exe`）：
+- 本版已**没有** `experimental/`、`lib/context/` 或 `tools/build-context-experiment.mjs`；客户端构建需要 Bun（`BUN_EXECUTABLE` 指向 Bun 可执行文件，或 PATH 中可找到 `bun`/`bun.exe`）：
 
 ```powershell
 $env:BUN_EXECUTABLE = '<本机 Bun 可执行文件>'
@@ -93,24 +91,34 @@ node tools/build-client.mjs
 - 构建只打包 React/ReactDOM（由 DSH 客户端模块表提供），产物中不含 dsh-context 或其它第三方 UI 库。
 - 源码目录 `src/prompt-injection/dsh-zh-yayan/tools/` 保存上游原版自测与 fixtures，供核对直接使用的引擎行为；它们不参与 DSH 运行时。
 
-## 安装与验证（测试版）
+## 安装与升级
 
-- 本测试版仅通过 GitHub Pre-release 的 `dsh-cot-cn-constraint-0.4.1-alpha.1.tgz` 手动分发，**不发布 npm**；正式版插件仍在 `main` 分支与正式 `1.4.x` 渠道。
-- 仅支持 DSH `0.4.1-alpha.1`（Node `^24.22.3 || >=26.13.1`）。建议使用独立测试 profile，不要将测试版安装进正式版 `1.4.x` 所在 profile。
-- 有官方桌面安装程序时：在隔离桌面实例中安装测试版 tgz，重启后打开任一已有会话即可在「轨迹」右边看到「语言统计」；侧栏「思维链管理」有「提示词管理 / 提示词注入」两个标签。若同一 profile 同时安装并启用了独立的 `dsh-context`，「语言统计」会出现在其「上下文」页左边。
-- 官方仅提供 npm 运行时（无桌面安装程序）时：提示词管理为只读校验模式；提示词注入热设置、语言统计页仍可使用。
-- 测试提示词注入时：打开侧栏「思维链管理 → 提示词注入」，左列选择总开关/模式/尾部通道/参数并点「保存」，右列可对照「三层机制」与当前生效预览；全部默认关闭，不确定时保持关闭即可。
+- 在 DSH 中：打开「插件页」→「添加插件」→ 输入 `dsh-cot-cn-constraint` → 安装。
+- 在 PowerShell 安装或升级（推荐明确版本）：
 
-## 已知限制
+```powershell
+dsh plugin --profile desktop add dsh-cot-cn-constraint@1.4.8
+```
 
-- 仅适配 DSH `0.4.1-alpha.1`；不适用于正式版 `0.4.0-rc.1`/`0.4.0-rc.2` 或其它版本。
-- 提示词注入是启发式输入侧引导：上游 `auto` 的 V4 检测、句级证据和状态机仍可能误判或漏判；临时提醒不写入会话日志，重放/重建请求不包含它们，也可能影响尾部提示缓存。
-- 提示词管理写官方 `app.asar` 的「应用并重启」仅在桌面安装版布局可用；npm 运行时只读。应用前请确认自己的运行布局与备份目录。
-- 本测试版未内置 dsh-context；若需要上下文洞察、时间线、编队等请在该测试 profile 另行安装独立 `dsh-context@0.101.3`，本插件的语言统计会按检测结果排在它的「上下文」页左边。
-- 详细测试版定位、版本号规则、分支约定、第 2 版变更与验证记录见 [测试版开发与更新说明](docs/PRERELEASE.md) 与 [测试版更新记录](docs/CHANGELOG-PRERELEASE.md)。
+- 或直接安装 GitHub Release 附件：
+
+```powershell
+dsh plugin --profile desktop add https://github.com/SangonomiyaSomi/dsh-cot-cn-constraint/releases/download/v1.4.8/dsh-cot-cn-constraint-1.4.8.tgz
+```
+
+将 `desktop` 换成你实际使用的 DSH profile 名称。安装或更新后按提示重启 DSH；涉及提示词文件切换后新建会话，使新系统提示进入模型上下文。本版仅支持 DSH `0.4.1-alpha.1`，不适用于旧的 `0.4.0-rc.1`、`0.4.0-rc.2` 或 `0.3.x`；旧版 `v1.4.7` 仍可在 GitHub Release 获取。使用官方 `0.4.1-alpha.1` 桌面安装程序时，提示词管理可读写 `app.asar`；npm 运行时为只读校验模式，提示词注入热设置与语言统计仍可使用。
+
+## 升级到 v1.4.8 的变化
+
+- **移除内嵌 dsh-context**：正式版不再提供上下文洞察、仪表板、编队或上游快捷键，也不再携带其源码与产物；原有提示词管理与语言统计独立保留。需要上下文洞察等请在该 profile 另行安装官方 `dsh-context`。「语言统计」在独立 dsh-context 存在时自动排在其「上下文」页左边，否则排在内置「轨迹」右边。
+- **提示词注入直接采用上游 `dsh-zh-yayan@1.2.4`**：弃用早期基于 `1.2.0` 的改写引擎与 `tailGuard`/`adaptiveBudget` 字段，接入上游 `auto`、`detectV4`、句级 hard/soft 状态机与用户明确要求英文时的暂停。当前界面左侧只有「注入控制」，右侧为「三层机制」与预览；全部设置仍默认关闭，按需开启。旧 `correctionBudget` 自动迁移为 `maxPerTurn`，其余不再使用的旧字段忽略。
+- **提示词管理与存储**：四栏并排、草稿式多选后「应用并重启」或「取消」、第三方说明由自动翻译统一接管；提示词数据和译文改为共享 `data/blobs/<sha256>` 内容寻址，每版本只保留逻辑清单。
+- **版本命名约定**：`main` 承载正式版，使用 `v1.4.x` 等正式 SemVer；`alpha` 承载测试版，今后使用插件自己的预发布 SemVer（如 `v1.4.9-alpha.1`），不再与 DSH 版本号同步。测试版本仅通过 GitHub Pre-release 手动分发，不发布 npm、不进入插件市场。
+- **已知限制**：提示词注入是启发式输入侧引导；上游 `auto` 的 V4 检测、句级证据和状态机仍可能误判或漏判；临时提醒不写入会话日志，重放/重建请求不包含它们，也可能影响尾部提示缓存。提示词管理写官方 `app.asar` 的「应用并重启」仅在桌面安装版布局可用；npm 运行时只读。应用前请确认运行布局与备份目录。
 
 ## 许可证与致谢
 
-- 本插件 MIT，原项目版权见 `LICENSE`。
-- 提示词注入引擎直接使用 [ArthurZhu1992/dsh-zh-yayan](https://github.com/ArthurZhu1992/dsh-zh-yayan) `1.2.4`（MIT，© 2026 ArthurZhu1992），源代码随 [`src/prompt-injection/dsh-zh-yayan/`](src/prompt-injection/dsh-zh-yayan/) 提供并保留原始 `LICENSE`；本地只做热设置读取器和默认关闭总开关的适配，详细修改声明见 [THIRD-PARTY-NOTICES.md](docs/THIRD-PARTY-NOTICES.md)。
-- 正式版 `1.4.x` 的 dsh-context 集成历史与第三方声明见 `main` 分支；本测试版不含 dsh-context 代码。
+- 本插件原有代码以 MIT 许可证发布，原项目版权见 [`LICENSE`](LICENSE)。
+- 提示词注入引擎直接使用 [ArthurZhu1992/dsh-zh-yayan](https://github.com/ArthurZhu1992/dsh-zh-yayan) `1.2.4`（MIT，© 2026 ArthurZhu1992），源代码随 [`src/prompt-injection/dsh-zh-yayan/`](src/prompt-injection/dsh-zh-yayan/) 提供并保留原始 `LICENSE`；本地只做热设置读取器和默认关闭总开关的适配，详细修改声明见 [第三方说明](docs/THIRD-PARTY-NOTICES.md)。
+- 感谢 bowenliang123/dsh-context 在 v1.4.0–v1.4.7 期间为插件提供的上下文洞察基础实现；当前版本已不再包含其代码或构建产物。历史来源、许可与版本记录保留在 [第三方说明](docs/THIRD-PARTY-NOTICES.md)。
+- 仓库更新日志见 [`docs/CHANGELOG.md`](docs/CHANGELOG.md)；问题反馈请附 DSH 版本、插件版本、模型名称与复现步骤，不要公开敏感会话日志。

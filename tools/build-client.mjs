@@ -45,7 +45,7 @@ const iso = `${now.getFullYear()}-${pad(now.getMonth() + 1)}-${pad(now.getDate()
 const banner = [
   '/**',
   ` * ${pkg.name} v${pkg.version}`,
-  ' * Standalone client for the DSH 0.4.1-alpha.1 test build: prompt manager, prompt injection panel, language statistics tab.',
+  ' * Standalone client for DSH 0.4.1-alpha.1: prompt manager, prompt injection panel, language statistics tab.',
   ` * license: ${pkg.license}`,
   ` * @built ${iso}`,
   ' */',

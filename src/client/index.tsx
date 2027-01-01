@@ -1,4 +1,4 @@
-// dsh-cot-cn-constraint 测试版独立客户端入口（不依赖 dsh-context）。
+// dsh-cot-cn-constraint 独立客户端入口（不依赖 dsh-context）。
 // 提供两个入口：① 侧栏「思维链管理」→ 提示词管理 / 提示词注入；② 会话页签「语言统计」。
 import { createElement as h } from 'react'
 import { makeCharStatsView } from './charStatsView'
