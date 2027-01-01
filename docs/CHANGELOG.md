@@ -1,36 +1,6 @@
 # Changelog
 
-> **dsh-context 已正式移除**：自 `v1.4.8` 起，正式版不再内嵌 `dsh-context`，不再携带其源码、构建产物、许可证或运行时依赖；需要上下文洞察等功能的用户请单独安装官方 `dsh-context`。`v1.4.7` 及更早版本的历史记录保留在下方。
-
-## 1.4.8 — 2027-01-01
-
-将已验证的测试版 `v0.4.1-alpha.1`（第 2 版测试构建）转正为正式版 `v1.4.8`。本版正式移除内嵌 `dsh-context`，保留独立的「语言统计」页签；提示词注入直接采用上游 `dsh-zh-yayan@1.2.4` 源码；测试分支 `alpha` 从此使用插件自己的预发布 SemVer，不再与 DSH 版本号同步。
-
-### 正式移除内嵌 dsh-context
-- 删除 `experimental/`、`lib/context/`、`tools/build-context-experiment.mjs` 及全部 dsh-context 客户端/宿主/依赖；包内不再含 dsh-context 源码、产物、许可证或运行时依赖，也不再注册上下文洞察、仪表板、编队或上游侧栏入口。
-- 「语言统计」改为独立 `conversation.view` 页签（`src/client/charStatsView.tsx`）：视觉重做为 dsh-context 仪表板风格——紧凑卡片、概览指标、分段构成条、图例、统计口径与细粒度表格；窄窗使用容器查询切换为 2×2 指标卡片式明细，宽窗固定紧凑的轮次/总字符列，修复文字重叠、缺字与大片空白。
-- 宿主新增 `GET /api/dsh-cot-cn-constraint/placement` 与实际安装检测：检测到 profile 已安装并启用独立 `dsh-context` 时页签 `order=19`，位于其「上下文」页（`order=20`）左边；否则 `order=11`，位于内置「轨迹」页（`order=10`）右边；检测异常回退 `15`。独立 dsh-context 需由用户自行安装，本插件不内置其代码。
-
-### 提示词注入：直接采用 dsh-zh-yayan@1.2.4 源码
-- 源码、LICENSE、上游自测与原版语料放入 `src/prompt-injection/dsh-zh-yayan/`，宿主直接导入上游 `index.js`；本地只增加函数式热设置读取器与总开关（默认关闭），其余沿用上游 `detectV2`/`detectV4`、`auto` 状态机、临时 system 尾部提醒与显式英文请求暂停。上游原始自测 51 项全部通过。
-- 「提示词注入」面板重做：顶部保留「默认全部关闭，请按需开启」提示，左侧由「注入控制」独占，右侧为「三层机制」与「检测与生效预览」；支持草稿保存、放弃、恢复默认全关。来源与署名只在 README 与第三方声明说明，面板内不显示第三方项目名或版本。
-- 自有设置改为 `promptInjection`、`trailingReminder`、`trailingNeutral`、`maxPerTurn`、`stableAnchorEvery`，全部默认关闭/0；旧 `correctionBudget` 迁移为 `maxPerTurn`，旧 `tailGuard`、`adaptiveBudget` 等字段不再使用。上游 `auto` 不受每轮上限限制；`short/full/off` 保留每轮上限。
-
-### 提示词管理、存储与构建
-- 提示词管理顶部四区块并排（官方提示词中文化、子智能体工具与连接器、自动检测并翻译、操作说明）；多项开关修改先暂存为草稿，点「应用并重启」一次提交（单次退出、备份、写入与重启）或点「取消」全部撤销；第三方插件说明统一只由「自动检测并翻译」接管，界面无旧第三方总开关或硬编码分插件开关。
-- 客户端源码迁至 `src/client/`（`index.tsx`、`cotPromptManager.ts`、`promptInjectionView.tsx`、`charStatsView.tsx`），由 `tools/build-client.mjs` 调用 Bun 打包为独立 `lib/client.js`，仅外置 React/ReactDOM；包 `files` 不再包含 `experimental`。
-- 提示词数据存储升级为内容寻址（`formatVersion: 3`）：共享 `data/blobs/<sha256>`，各数据代保留完整逻辑清单与 catalog；旧 rc 根数据（`builtFor 0.3.0-rc.5`，99 项）与独立 `0.4.1-alpha.1`（96 项）共用 blob 仓库。构建/提取/校验工具与运行时均改从 blob 读取；写入仍先校验清单哈希。
-
-### 宿主、版本命名与文档
-- `v1.4.8` 适配 DSH `0.4.1-alpha.1`：`engines.dsh`、`dsh.compatibility.dshReleases` 与 `@deepseek-ai/dsh-session` 固定为 `0.4.1-alpha.1`，Node.js 要求 `^24.22.3 || >=26.13.1`；不再声明旧的 `0.4.0-rc.*`/`0.3.x` 宿主范围，使用旧 DSH 的用户可继续安装 `v1.4.7`。
-- 测试分支 `alpha` 不再与 DSH 版本同步：下一测试线使用插件自有预发布 SemVer `1.4.9-alpha.1`（后续为 `alpha.2` 等），仅以 GitHub Pre-release 手动分发，不发布 npm、不进入市场；`main` 只发布正式版。测试版开发与更新记录继续维护在 `alpha` 分支的 `docs/PRERELEASE.md` 与 `docs/CHANGELOG-PRERELEASE.md`。
-- 维护文档统一位于 `docs/`：正式版保留 `docs/CHANGELOG.md`、`docs/THIRD-PARTY-NOTICES.md`，`docs/THIRD-PARTY-NOTICES.md` 记录当前随包使用的 yayan 1.2.4，并保留已移除 dsh-context 的历史归档；根目录仅保留本 README 入口。
-
-### 验证
-- 正式版 `main` 基于 `alpha` 的最终测试构建（`v0.4.1-alpha.1` 第 2 版）；客户端重新以正式版名称/版本打包，`lib/client.js` 为 100,515 字节，SHA-256 `08f68d0fdbeda430d15302a019461936e123a30d858af0f56a8aa512faac6239`（构建头 `dsh-cot-cn-constraint v1.4.8`）。
-- 系统 Node.js v26.12.1 与隔离 Node.js v24.22.3 下 `npm test` 均 **67 / 67** 通过（含上游 yayan 51 项原始自测），`npm run check` 与 `git diff --check` 通过。`npm pack` 共 438 个文件，只随包附带 `README.md`、`LICENSE`、`docs/CHANGELOG.md`、`docs/THIRD-PARTY-NOTICES.md`，不含测试版专属文档或 dsh-context 产物。
-- 在隔离版本槽 `VENV\0.4.1` 的官方 DSH `0.4.1-alpha.1` 桌面安装版中，从隔离 desktop profile 卸载旧 `0.4.1-alpha.1` 测试插件后安装 `dsh-cot-cn-constraint-1.4.8.tgz`，无版本豁免，安装版本为 `1.4.8` 且宿主依赖 `@deepseek-ai/dsh-session@0.4.1-alpha.1`；安装副本 `package.json`、`lib/client.js`、`lib/host.js`、`lib/dataset.mjs`、`src/client/index.tsx`、README 与 docs 哈希与工作区一致。
-- 在真实隔离桌面 GUI（`runtimeLayout=asar`、`desktop=true`、`readOnlyOfficial=false`、`runtimeVersion=0.4.1-alpha.1`）实测：`/status` 官方核心 `source=90, changed=0, missing=6`（6 项未安装的官方选装为预期缺失），数据代指向隔离安装副本的 `data/releases/0.4.1-alpha.1`；默认 `/settings` 为 `promptInjection=off, trailingReminder=off, trailingNeutral=off, maxPerTurn=0, stableAnchorEvery=0`；`/placement` 返回 `dshContextInstalled=false, languageStatsOrder=11`，实际会话页签为「对话、轨迹、语言统计」且侧栏不再有上下文洞察入口；「语言统计」页面在 1282×821 窗口完整显示概览、图例、口径与逐轮明细；「思维链管理」显示「提示词管理 / 提示词注入」两个页签，提示词管理四栏并排、无旧第三方静态开关，提示词注入左列只有「注入控制」、右列为「三层机制」与预览，状态均显示为关闭。测试过程中保留原有隔离 profile 的其他插件与设置，未写入真实用户 profile。
+> **dsh-context 移除计划**：正式版当前仍内嵌 `dsh-context`（截至 `1.4.7` 为 `0.101.3`）；按维护计划，**正式版中的 dsh-context 将在下个正式版发布后正式移除**。测试分支 `alpha` 的 `v0.4.1-alpha.1` 第 2 版测试构建已先行移除。更新日志与第三方声明现统一位于 `docs/`。
 
 ## 1.4.7 — 2026-12-30
 

@@ -109,11 +109,6 @@ $category = ''
 $excludeCategory = ''
 $skipChanged = $false
 $disableAuto = $false
-$resourcesDir = ''
-$dataDir = ''
-$profileDir = ''
-$stateDir = ''
-$backupRoot = ''
 
 try {
   $handoff = Get-Content -LiteralPath $HandoffPath -Raw -Encoding UTF8 | ConvertFrom-Json
@@ -132,11 +127,6 @@ try {
   if ($null -ne $handoff.excludeCategory) { $excludeCategory = [string]$handoff.excludeCategory }
   if ($handoff.skipChanged -eq $true) { $skipChanged = $true }
   if ($handoff.disableAuto -eq $true) { $disableAuto = $true }
-  if ($null -ne $handoff.resourcesDir) { $resourcesDir = [string]$handoff.resourcesDir }
-  if ($null -ne $handoff.dataDir) { $dataDir = [string]$handoff.dataDir }
-  if ($null -ne $handoff.profileDir) { $profileDir = [string]$handoff.profileDir }
-  if ($null -ne $handoff.stateDir) { $stateDir = [string]$handoff.stateDir }
-  if ($null -ne $handoff.backupRoot) { $backupRoot = [string]$handoff.backupRoot }
   $delayMs = 1500
   if ($null -ne $handoff.delayMs) { $delayMs = [int]$handoff.delayMs }
 } catch {
@@ -263,12 +253,6 @@ $applyOut = @()
 $exitCode = 1
 $applyScript = [string]$handoff.applyScript
 $applyArgs = @($applyScript)
-# Use the paths resolved by the scheduling Host; older handoffs without these fields keep the default behavior.
-if ($resourcesDir) { $applyArgs += @('--resources', $resourcesDir) }
-if ($dataDir) { $applyArgs += @('--data', $dataDir) }
-if ($profileDir) { $applyArgs += @('--profile', $profileDir) }
-if ($stateDir) { $applyArgs += @('--state-dir', $stateDir) }
-if ($backupRoot) { $applyArgs += @('--backup-root', $backupRoot) }
 if ($operation -eq 'set-one') {
   $applyArgs += @('--mode', 'set-one', '--target', $target, '--location', $fileLocation, '--path', $filePath, '--json')
 } elseif ($operation -eq 'batch') {

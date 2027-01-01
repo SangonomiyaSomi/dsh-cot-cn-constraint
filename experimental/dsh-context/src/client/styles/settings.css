@@ -1,0 +1,35 @@
+.lc-settings-prefs { padding: 4px 0; }
+.lc-settings-row { display: flex; align-items: center; gap: 8px; padding: 8px 0; }
+.lc-settings-label { flex: 1; min-width: 0; font-size: 14px; font-weight: 400; color: var(--dsw-alias-label-primary); display: flex; flex-direction: column; gap: 2px; }
+.lc-settings-desc { display: block; color: var(--dsw-alias-label-secondary); font-size: 12px; line-height: 1.55; font-weight: 400; }
+.lc-settings-select { display: inline-flex; align-items: center; gap: 12px; height: 36px; padding: 0 14px; border: none; border-radius: 18px; background: var(--dsw-alias-bg-module-platform); font: inherit; font-size: 14px; line-height: 22px; color: var(--dsw-alias-label-primary); cursor: pointer; transition: background-color var(--ds-transition-duration, 0.2s) var(--ds-ease-in-out, ease-in-out); }
+.lc-settings-select:focus-visible { outline: 2px solid var(--dsw-alias-state-business-primary); outline-offset: 1px; }
+.lc-settings-note { color: var(--dsw-alias-label-tertiary); font-size: 12px; line-height: 1.5; margin: 12px 0 4px; }
+.lc-settings-group .lc-settings-note { margin: 4px 0 0; }
+.lc-settings-group + .lc-settings-group { margin-top: 18px; padding-top: 18px; border-top: var(--lc-line-strong, 0.5px solid var(--dsw-alias-border-l2)); }
+.lc-settings-group-title { font-size: 16px; font-weight: 600; line-height: 24px; letter-spacing: 0.01em; color: var(--dsw-alias-label-primary); }
+.lc-settings-textrow { flex-direction: column; align-items: stretch; }
+.lc-settings-textwrap { position: relative; display: flex; }
+.lc-settings-textwrap > .lc-settings-textarea { flex: 1; min-width: 0; padding-right: 30px; }
+.lc-settings-textx { top: 8px; right: 8px; transform: none; }
+.lc-settings-textarea { width: 100%; box-sizing: border-box; padding: 6px 12px; border: var(--lc-line-strong, 1px solid var(--dsw-alias-border-l2)); border-radius: var(--dsw-radius-md); background: var(--dsw-alias-bg-layer-3); color: var(--dsw-alias-label-primary); font: inherit; font-size: 13px; line-height: 1.5; outline: none; resize: vertical; transition: border-color var(--ds-transition-duration, 0.2s) var(--ds-ease-in-out, ease-in-out); }
+.lc-settings-textarea:focus { border-color: var(--dsw-alias-state-business-primary); }
+.lc-settings-textarea:disabled { opacity: 0.5; cursor: default; }
+.lc-settings-textarea::placeholder { color: var(--dsw-alias-label-dimmed); }
+
+/* 上下文洞察 → 插件设置：从原生插件详情页移出的自定义弹层。 */
+.lc-plugin-settings-backdrop { position: fixed; inset: 0; z-index: 2147483300; display: flex; align-items: center; justify-content: center; padding: 28px; box-sizing: border-box; background: rgba(8, 10, 16, 0.52); backdrop-filter: blur(3px); -webkit-backdrop-filter: blur(3px); }
+.lc-plugin-settings-dialog { width: min(760px, 100%); max-height: min(780px, calc(100vh - 56px)); display: flex; flex-direction: column; overflow: hidden; box-sizing: border-box; border: var(--lc-line-strong, 1px solid var(--dsw-alias-border-l2)); border-radius: 16px; background: var(--dsw-alias-bg-base, var(--dsw-alias-bg-layer-2)); color: var(--dsw-alias-label-primary); box-shadow: 0 24px 70px rgba(0, 0, 0, 0.42); }
+.lc-plugin-settings-head { flex: none; display: flex; align-items: flex-start; justify-content: space-between; gap: 20px; padding: 20px 24px 16px; border-bottom: var(--lc-line-strong, 0.5px solid var(--dsw-alias-border-l2)); }
+.lc-plugin-settings-title { margin: 0; font: inherit; font-size: 19px; line-height: 26px; font-weight: 650; }
+.lc-plugin-settings-sub { margin: 4px 0 0; color: var(--dsw-alias-label-secondary); font-size: 12.5px; line-height: 1.6; }
+.lc-plugin-settings-close { flex: none; width: 30px; height: 30px; display: inline-flex; align-items: center; justify-content: center; border: 0; border-radius: 8px; background: transparent; color: var(--dsw-alias-label-secondary); font: inherit; font-size: 22px; line-height: 1; cursor: pointer; }
+.lc-plugin-settings-close:hover { background: var(--dsw-alias-interactive-bg-hover); color: var(--dsw-alias-label-primary); }
+.lc-plugin-settings-body { flex: 1 1 auto; min-height: 0; overflow-y: auto; padding: 16px 24px 12px; }
+.lc-plugin-settings-body .lc-settings-group + .lc-settings-group { margin-top: 16px; padding-top: 16px; }
+.lc-plugin-settings-foot { flex: none; display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 13px 24px; border-top: var(--lc-line-strong, 0.5px solid var(--dsw-alias-border-l2)); background: color-mix(in srgb, currentColor 3%, transparent); }
+.lc-plugin-settings-hint { color: var(--dsw-alias-label-tertiary); font-size: 12px; line-height: 1.5; }
+.lc-plugin-settings-done { flex: none; border: 0; border-radius: 999px; padding: 7px 20px; background: var(--dsw-alias-brand-primary, #4d6bfe); color: #fff; font: inherit; font-size: 13px; font-weight: 550; cursor: pointer; }
+.lc-plugin-settings-done:hover { filter: brightness(1.06); }
+.lc-plugin-settings-done:focus-visible, .lc-plugin-settings-close:focus-visible { outline: 2px solid var(--dsw-alias-state-business-primary, #4d6bfe); outline-offset: 2px; }
+@media (max-width: 640px) { .lc-plugin-settings-backdrop { padding: 12px; } .lc-plugin-settings-dialog { max-height: calc(100vh - 24px); } .lc-plugin-settings-head, .lc-plugin-settings-body, .lc-plugin-settings-foot { padding-left: 16px; padding-right: 16px; } }

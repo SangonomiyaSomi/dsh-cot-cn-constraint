@@ -1,12 +1,7 @@
 {
-  "formatVersion": 3,
+  "formatVersion": 2,
   "builtFor": "0.3.0-rc.5",
-  "storage": {
-    "kind": "content-addressed",
-    "algorithm": "sha256",
-    "blobRoot": "blobs"
-  },
-  "generatedAt": "2026-12-30T05:37:32.846Z",
+  "generatedAt": "2026-12-29T12:44:02.189Z",
   "groups": {
     "official": {
       "label": "官方提示词"
@@ -64,13 +59,15 @@
       "previousSha256": "041de32ebb0d43427f7cc5e76e4b6bcb627b84ac2e8c86d7d0f46605784cce25",
       "sourceVariants": [
         {
-          "sha256": "fe32d4826a6760a87cb9ed18eb431f1db9e6cafba271d7ff5cf1237c24d43153"
+          "sha256": "fe32d4826a6760a87cb9ed18eb431f1db9e6cafba271d7ff5cf1237c24d43153",
+          "file": "source-variants/fe32d4826a6760a87cb9ed18eb431f1db9e6cafba271d7ff5cf1237c24d43153/asar/dsh/node_modules/@deepseek-ai/dsh-base/cordis.patch.yml"
         }
       ],
       "localizedVariants": [
         {
           "sourceSha256": "fe32d4826a6760a87cb9ed18eb431f1db9e6cafba271d7ff5cf1237c24d43153",
           "sha256": "5d148e0112e14c786e1a02ee464ceeb469adb488204902b16770dc9210829459",
+          "file": "localized-variants/5d148e0112e14c786e1a02ee464ceeb469adb488204902b16770dc9210829459/asar/dsh/node_modules/@deepseek-ai/dsh-base/cordis.patch.yml",
           "versions": [
             "0.3.0-rc.1"
           ]
@@ -188,13 +185,15 @@
       "previousSha256": "aaa383763a5cb2a4a9b6688622f1daca2b508fc8d9ccc3a1c7559290a0ea1904",
       "sourceVariants": [
         {
-          "sha256": "112895a8c7db4162a5adcc717e8200fd6d4b12caf1cf8fe3df3aaa40999de492"
+          "sha256": "112895a8c7db4162a5adcc717e8200fd6d4b12caf1cf8fe3df3aaa40999de492",
+          "file": "source-variants/112895a8c7db4162a5adcc717e8200fd6d4b12caf1cf8fe3df3aaa40999de492/asar/dsh/node_modules/@deepseek-ai/dsh-tool-pwsh/lib/index.js"
         }
       ],
       "localizedVariants": [
         {
           "sourceSha256": "112895a8c7db4162a5adcc717e8200fd6d4b12caf1cf8fe3df3aaa40999de492",
           "sha256": "aaa383763a5cb2a4a9b6688622f1daca2b508fc8d9ccc3a1c7559290a0ea1904",
+          "file": "localized-variants/aaa383763a5cb2a4a9b6688622f1daca2b508fc8d9ccc3a1c7559290a0ea1904/asar/dsh/node_modules/@deepseek-ai/dsh-tool-pwsh/lib/index.js",
           "versions": [
             "0.3.0-rc.1",
             "0.3.0-rc.2",
@@ -305,16 +304,19 @@
       "previousSha256": "44b0d963393be01e015b28a87f01fd96105b16043feca2704744b19bfb26e65d",
       "sourceVariants": [
         {
-          "sha256": "4a5f1e71912a620ea4a4a8ec2ac92e99507cca802c007a84d66e6b9f95fcbc8b"
+          "sha256": "4a5f1e71912a620ea4a4a8ec2ac92e99507cca802c007a84d66e6b9f95fcbc8b",
+          "file": "source-variants/4a5f1e71912a620ea4a4a8ec2ac92e99507cca802c007a84d66e6b9f95fcbc8b/asar/dsh/node_modules/@deepseek-ai/dsh-cua/lib/index.js"
         },
         {
-          "sha256": "ccf867252dc48a05be67e92b2f670a8dc75fe90d5168391d62d18ebbf9478172"
+          "sha256": "ccf867252dc48a05be67e92b2f670a8dc75fe90d5168391d62d18ebbf9478172",
+          "file": "source-variants/ccf867252dc48a05be67e92b2f670a8dc75fe90d5168391d62d18ebbf9478172/asar/dsh/node_modules/@deepseek-ai/dsh-cua/lib/index.js"
         }
       ],
       "localizedVariants": [
         {
           "sourceSha256": "4a5f1e71912a620ea4a4a8ec2ac92e99507cca802c007a84d66e6b9f95fcbc8b",
           "sha256": "8c4561a23386500eafae9c4575ca8e2d02dfc4923afe00670204126923d83471",
+          "file": "localized-variants/8c4561a23386500eafae9c4575ca8e2d02dfc4923afe00670204126923d83471/asar/dsh/node_modules/@deepseek-ai/dsh-cua/lib/index.js",
           "versions": [
             "0.3.0-rc.1"
           ]
@@ -322,6 +324,7 @@
         {
           "sourceSha256": "ccf867252dc48a05be67e92b2f670a8dc75fe90d5168391d62d18ebbf9478172",
           "sha256": "46ea68b89376f1e97c80ea975f1fd5c70e49d411110173f11c646ce14e23e871",
+          "file": "localized-variants/46ea68b89376f1e97c80ea975f1fd5c70e49d411110173f11c646ce14e23e871/asar/dsh/node_modules/@deepseek-ai/dsh-cua/lib/index.js",
           "versions": [
             "0.3.0-rc.2"
           ]
@@ -339,13 +342,15 @@
       "previousSha256": "dc212148abd335a210fb7d0b72841cb19ef816e487cba6bad20b93183be6c54c",
       "sourceVariants": [
         {
-          "sha256": "d70a77095fd41a4aa13b1ad2682f2e9e9752331164bc27c47b273683babbdcb4"
+          "sha256": "d70a77095fd41a4aa13b1ad2682f2e9e9752331164bc27c47b273683babbdcb4",
+          "file": "source-variants/d70a77095fd41a4aa13b1ad2682f2e9e9752331164bc27c47b273683babbdcb4/asar/dsh/node_modules/@deepseek-ai/dsh-cua-windows/lib/index.js"
         }
       ],
       "localizedVariants": [
         {
           "sourceSha256": "d70a77095fd41a4aa13b1ad2682f2e9e9752331164bc27c47b273683babbdcb4",
           "sha256": "bc182b5c587ce4c135b4711740663480bffbc847f01377c92fdd0192e699123a",
+          "file": "localized-variants/bc182b5c587ce4c135b4711740663480bffbc847f01377c92fdd0192e699123a/asar/dsh/node_modules/@deepseek-ai/dsh-cua-windows/lib/index.js",
           "versions": [
             "0.3.0-rc.1"
           ]
@@ -371,13 +376,15 @@
       "sha256": "0e327c69e4d0a758b0d644ebc5498d033113e015a00467887a616cebe471e18f",
       "sourceVariants": [
         {
-          "sha256": "07e844c0740a06bda2e6d5decab2fa65326d8b4e4bfd14ebe5f4dfa7300018e6"
+          "sha256": "07e844c0740a06bda2e6d5decab2fa65326d8b4e4bfd14ebe5f4dfa7300018e6",
+          "file": "source-variants/07e844c0740a06bda2e6d5decab2fa65326d8b4e4bfd14ebe5f4dfa7300018e6/asar/dsh/node_modules/@deepseek-ai/dsh-agent-loop/lib/index.js"
         }
       ],
       "localizedVariants": [
         {
           "sourceSha256": "07e844c0740a06bda2e6d5decab2fa65326d8b4e4bfd14ebe5f4dfa7300018e6",
           "sha256": "a379dbc31737b78d2973f236a0a62b36ba274340d80201afe3ab24f39bcfd015",
+          "file": "localized-variants/a379dbc31737b78d2973f236a0a62b36ba274340d80201afe3ab24f39bcfd015/asar/dsh/node_modules/@deepseek-ai/dsh-agent-loop/lib/index.js",
           "versions": [
             "0.3.0-rc.1"
           ]
@@ -394,13 +401,15 @@
       "sha256": "ca2856d58760469580df895d62cb37bb13dbf9c16fb5c85b784323cfed0b3cbb",
       "sourceVariants": [
         {
-          "sha256": "42374c06a72917f6754ecce46096d6e1d44d8cdb2a4f4fb335d59ef8b1b624c9"
+          "sha256": "42374c06a72917f6754ecce46096d6e1d44d8cdb2a4f4fb335d59ef8b1b624c9",
+          "file": "source-variants/42374c06a72917f6754ecce46096d6e1d44d8cdb2a4f4fb335d59ef8b1b624c9/asar/dsh/node_modules/@deepseek-ai/dsh-working-directory-context/lib/index.js"
         }
       ],
       "localizedVariants": [
         {
           "sourceSha256": "42374c06a72917f6754ecce46096d6e1d44d8cdb2a4f4fb335d59ef8b1b624c9",
           "sha256": "91755842311dac71d9cedd13c0588ab1002b1c886acb46735c8446579c9b9cdf",
+          "file": "localized-variants/91755842311dac71d9cedd13c0588ab1002b1c886acb46735c8446579c9b9cdf/asar/dsh/node_modules/@deepseek-ai/dsh-working-directory-context/lib/index.js",
           "versions": [
             "0.3.0-rc.1",
             "0.3.0-rc.2"
@@ -499,13 +508,15 @@
       "sha256": "74ddbdf3ce08accf4ec024f872827376af2951ffff928546dac2c0a93d999178",
       "sourceVariants": [
         {
-          "sha256": "e2f1daf5450ea5a5c0ba0aa5a5f7a672910c3a05e861ae4383ebfcc5053e6ac0"
+          "sha256": "e2f1daf5450ea5a5c0ba0aa5a5f7a672910c3a05e861ae4383ebfcc5053e6ac0",
+          "file": "source-variants/e2f1daf5450ea5a5c0ba0aa5a5f7a672910c3a05e861ae4383ebfcc5053e6ac0/asar/dsh/node_modules/@deepseek-ai/dsh-cua/assets/computer-use.md"
         }
       ],
       "localizedVariants": [
         {
           "sourceSha256": "e2f1daf5450ea5a5c0ba0aa5a5f7a672910c3a05e861ae4383ebfcc5053e6ac0",
           "sha256": "a31fcb89f154e23d844bf4357cbdfdc833d999f7b40bb08ba1c7e32d672e3cb2",
+          "file": "localized-variants/a31fcb89f154e23d844bf4357cbdfdc833d999f7b40bb08ba1c7e32d672e3cb2/asar/dsh/node_modules/@deepseek-ai/dsh-cua/assets/computer-use.md",
           "versions": [
             "0.3.0-rc.1",
             "0.3.0-rc.2"
@@ -550,13 +561,15 @@
       "sha256": "e048138bae87f2121d2a3b279865a1d7cac334680867cb480c0f47480f3cbbd2",
       "sourceVariants": [
         {
-          "sha256": "2327fb5282a574cee7e6bad849b45a8b21de49c5531e7984986547cf8661ecf0"
+          "sha256": "2327fb5282a574cee7e6bad849b45a8b21de49c5531e7984986547cf8661ecf0",
+          "file": "source-variants/2327fb5282a574cee7e6bad849b45a8b21de49c5531e7984986547cf8661ecf0/asar/dsh/node_modules/@deepseek-ai/dsh-tool-bash/lib/index.js"
         }
       ],
       "localizedVariants": [
         {
           "sourceSha256": "2327fb5282a574cee7e6bad849b45a8b21de49c5531e7984986547cf8661ecf0",
           "sha256": "3fb997fd208558aa876e9999296fb8b2761982a032ab8fd183fb426514e73e14",
+          "file": "localized-variants/3fb997fd208558aa876e9999296fb8b2761982a032ab8fd183fb426514e73e14/asar/dsh/node_modules/@deepseek-ai/dsh-tool-bash/lib/index.js",
           "versions": [
             "0.3.0-rc.1",
             "0.3.0-rc.2",
@@ -728,7 +741,8 @@
       "sha256": "3c5a4d0dfc30cb41087085cbf75470ac2dfcba48e2291acb335974c452c0a289",
       "sourceVariants": [
         {
-          "sha256": "edcbbdcf2db189d0acfc4b23ed67acf646ed85747e1ad521d7ada2aa19f20416"
+          "sha256": "edcbbdcf2db189d0acfc4b23ed67acf646ed85747e1ad521d7ada2aa19f20416",
+          "file": "source-variants/edcbbdcf2db189d0acfc4b23ed67acf646ed85747e1ad521d7ada2aa19f20416/asar/dsh/node_modules/@deepseek-ai/dsh-tool-registry-ptc/lib/index.js"
         }
       ]
     },

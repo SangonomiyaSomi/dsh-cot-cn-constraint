@@ -7,7 +7,6 @@ import crypto from 'node:crypto'
 import vm from 'node:vm'
 import { fileURLToPath } from 'node:url'
 import { verifyPatchFile } from '../tools/verify-patch.mjs'
-import { DATA_FORMAT_VERSION, isContentAddressedManifest, readBlob, blobPath } from '../lib/storage.mjs'
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..')
 const DATA = path.join(ROOT, 'data')
@@ -21,10 +20,7 @@ const manifest = readJson(path.join(DATA, 'manifest.json'))
 const catalog = readJson(path.join(DATA, 'catalog.json'))
 
 test('manifest 格式与分组', () => {
-  assert.equal(manifest.formatVersion, DATA_FORMAT_VERSION)
-  assert.equal(manifest.formatVersion, 3)
-  assert.ok(isContentAddressedManifest(manifest), '根清单应使用内容寻址存储元数据')
-  assert.deepEqual(manifest.storage, { kind: 'content-addressed', algorithm: 'sha256', blobRoot: 'blobs' })
+  assert.equal(manifest.formatVersion, 2)
   assert.ok(Array.isArray(manifest.files))
   assert.ok(manifest.files.length > 0)
   for (const item of manifest.files) {
@@ -35,16 +31,14 @@ test('manifest 格式与分组', () => {
   }
 })
 
-test('manifest 中每个文件的原版与中文版都通过 SHA-256 从共享 blob 仓库读取且哈希一致', () => {
+test('manifest 中每个文件的原版与中文版存在且哈希一致', () => {
   for (const item of manifest.files) {
-    for (const [label, expected] of [['原版', item.sourceSha256], ['中文版', item.sha256]]) {
-      const filePath = blobPath(DATA, manifest, expected)
-      assert.ok(fs.existsSync(filePath), `缺少 ${label} blob：${filePath}`)
-      assert.equal(sha256(readBlob(DATA, manifest, expected)), expected, `${label}哈希不一致：${filePath}`)
+    for (const side of ['source', 'files']) {
+      const filePath = path.join(DATA, side, item.location, ...item.path.split('/'))
+      assert.ok(fs.existsSync(filePath), `缺少文件：${filePath}`)
+      const expected = side === 'source' ? item.sourceSha256 : item.sha256
+      assert.equal(sha256(fs.readFileSync(filePath)), expected, `哈希不一致：${filePath}`)
     }
-  }
-  for (const dir of ['source', 'files', 'source-variants', 'localized-variants']) {
-    assert.equal(fs.existsSync(path.join(DATA, dir)), false, '旧按路径复制目录应已移除: ' + dir)
   }
 })
 
@@ -86,8 +80,8 @@ test('PTC 运行时 bundle（Agent 预设 PTC 模式）已完整纳入内置译�
   const item = manifest.files.find((f) => f.location === 'asar' && f.path === rel)
   assert.ok(item, 'manifest 缺少 PTC 运行时 bundle')
   assert.equal(item.group, 'official')
-  const src = readBlob(DATA, manifest, item.sourceSha256).toString('utf8')
-  const zh = readBlob(DATA, manifest, item.sha256).toString('utf8')
+  const src = fs.readFileSync(path.join(DATA, 'source', 'asar', ...rel.split('/')), 'utf8')
+  const zh = fs.readFileSync(path.join(DATA, 'files', 'asar', ...rel.split('/')), 'utf8')
 
   // 原版快照必须是纯英文运行时原文，不能再被部分中文污染。
   assert.ok(src.includes('This session has a fresh persistent PTC environment for'), '原版应包含英文状态重置提示')
@@ -113,8 +107,7 @@ test('PTC 运行时 bundle（Agent 预设 PTC 模式）已完整纳入内置译�
   assert.equal(alt.sha256, 'edcbbdcf2db189d0acfc4b23ed67acf646ed85747e1ad521d7ada2aa19f20416')
   assert.notEqual(alt.sha256, item.sourceSha256)
   assert.notEqual(alt.sha256, item.sha256)
-  assert.deepEqual(Object.keys(alt), ['sha256'], '原版变体只保存哈希引用')
-  const altBuf = readBlob(DATA, manifest, alt.sha256)
+  const altBuf = fs.readFileSync(path.join(DATA, ...alt.file.split('/')))
   assert.equal(sha256(altBuf), alt.sha256, '原版变体文件哈希不一致')
   const altText = altBuf.toString('utf8')
   assert.ok(altText.includes('## 为 run_code 编写代码'), '变体应包含已中文化的 SDK 指令')
@@ -160,7 +153,7 @@ test('插件安装显示元数据：中文 locale 标题为「模型思维链中
   const pkg = readJson(path.join(ROOT, 'package.json'))
   assert.equal(pkg.name, 'dsh-cot-cn-constraint', '正式包身份应与仓库、bundle 行和发布包一致')
   assert.equal(pkg.private, false)
-  assert.equal(pkg.version, '1.4.8')
+  assert.equal(pkg.version, '1.4.7')
   for (const runtimeDep of ['@deepseek-ai/dsh-session', '@deepseek-ai/schemastery', 'zod']) {
     assert.ok(typeof pkg.dependencies?.[runtimeDep] === 'string', `发布包须直接声明运行时依赖 ${runtimeDep}`)
   }
@@ -181,14 +174,8 @@ test('插件安装显示元数据：中文 locale 标题为「模型思维链中
 })
 
 test('运行时执行请求与提醒已中文化：自动化任务、会话续跑、目标续轮、后台任务、时间线、重复提醒、操作卡片', () => {
-  const entryOf = (pkg) => {
-    const suffix = '/@deepseek-ai/' + pkg + '/lib/index.js'
-    const item = manifest.files.find((f) => f.location === 'asar' && f.path.endsWith(suffix))
-    assert.ok(item, '缺少根清单条目: ' + pkg)
-    return item
-  }
-  const zhOf = (pkg) => readBlob(DATA, manifest, entryOf(pkg).sha256).toString('utf8')
-  const srcOf = (pkg) => readBlob(DATA, manifest, entryOf(pkg).sourceSha256).toString('utf8')
+  const zhOf = (pkg) => fs.readFileSync(path.join(DATA, 'files', 'asar', 'dsh', 'node_modules', '@deepseek-ai', pkg, 'lib', 'index.js'), 'utf8')
+  const srcOf = (pkg) => fs.readFileSync(path.join(DATA, 'source', 'asar', 'dsh', 'node_modules', '@deepseek-ai', pkg, 'lib', 'index.js'), 'utf8')
 
   // 1) 会话续跑：模型收到的续跑指令正文
   const auto = zhOf('dsh-session-auto-resume')

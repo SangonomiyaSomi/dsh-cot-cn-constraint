@@ -1,23 +1,24 @@
-// 校验并重建已冻结的 DSH 0.4.0-rc.1 提示词逻辑清单（data/releases/0.4.0-rc.1/manifest.json 与 catalog.json）。
-// 数据采用内容寻址存储（formatVersion 3）：清单的官方条目是完整逻辑描述（路径 -> sourceSha256 / sha256），
-// 原文/译文字节都在共享 data/blobs/<sha256> 中；本脚本只核对哈希、分段并重建清单与 catalog，不联网、不写安装。
-// 0.4.0-alpha.1 冻结数据代已移除；旧 rc.1–rc.5 继续使用包根 data/ 清单。
+// 校验并重建已冻结的 DSH 0.4.0-rc.1 提示词数据代（data/releases/0.4.0-rc.1）。
+// 当前 manifest.json 中的官方条目作为冻结描述清单（官方核心提示词 + 官方选装「子智能体工具与连接器」）；
+// 本脚本只核对冻结原件/译文与哈希并重建 manifest.json 与 catalog.json，不联网、不改安装。
+// 0.4.0-alpha.1 冻结数据代已移除；旧 rc.1–rc.5 继续使用包根 data/。
 // 第三方插件说明不再提供静态精翻或独立开关，统一由运行时“自动检测并翻译”接管。
 // 用法：node tools/build-rc1-release.mjs
 import fs from 'node:fs'
 import path from 'node:path'
+import crypto from 'node:crypto'
 import { fileURLToPath } from 'node:url'
-import {
-  DATA_FORMAT_VERSION, makeBlobStorage, isContentAddressedManifest, readBlob, sha256,
-} from '../lib/storage.mjs'
 
 const HERE = path.dirname(fileURLToPath(import.meta.url))
 const ROOT = path.resolve(HERE, '..')
 const DATA = path.join(ROOT, 'data')
 const RELEASE = path.join(DATA, 'releases', '0.4.0-rc.1')
+const SOURCE = path.join(RELEASE, 'source')
+const FILES = path.join(RELEASE, 'files')
 const MANIFEST = path.join(RELEASE, 'manifest.json')
 const CATALOG = path.join(RELEASE, 'catalog.json')
 const RUNTIME = '0.4.0-rc.1'
+const sha256 = (buf) => crypto.createHash('sha256').update(buf).digest('hex')
 const exists = (p) => fs.existsSync(p)
 const readJson = (p) => JSON.parse(fs.readFileSync(p, 'utf8'))
 const writeJson = (p, v) => fs.writeFileSync(p, JSON.stringify(v, null, 2) + '\n', 'utf8')
@@ -57,8 +58,8 @@ function makeLineSegments(aStr, bStr) {
 
 function main() {
   if (!exists(MANIFEST)) throw new Error('缺少 rc.1 冻结描述清单 manifest.json')
+  if (!exists(SOURCE) || !exists(FILES)) throw new Error('缺少 rc.1 冻结原件/译文')
   const frozen = readJson(MANIFEST)
-  if (!isContentAddressedManifest(frozen)) throw new Error('rc.1 manifest.json 不是 formatVersion 3 内容寻址清单')
   if (!Array.isArray(frozen.files)) throw new Error('rc.1 manifest.json 缺少 files')
   const descriptors = frozen.files
   if (descriptors.some((f) => f.group !== 'official')) throw new Error('rc.1 活动数据代只能包含官方条目；第三方说明由自动翻译运行时接管')
@@ -73,8 +74,12 @@ function main() {
   const catalog = []
   for (const f of descriptors) {
     if (f.group !== 'official') continue
-    const sb = readBlob(RELEASE, frozen, f.sourceSha256)
-    const zb = readBlob(RELEASE, frozen, f.sha256)
+    const rel = path.join(f.location, ...f.path.split('/'))
+    const srcPath = path.join(SOURCE, rel)
+    const zhPath = path.join(FILES, rel)
+    if (!exists(srcPath) || !exists(zhPath)) throw new Error(`缺少 rc.1 原版或译文: ${f.path}`)
+    const sb = fs.readFileSync(srcPath)
+    const zb = fs.readFileSync(zhPath)
     if (sha256(sb) === sha256(zb)) throw new Error(`rc.1 条目仍是未翻译的英文原文: ${f.path}`)
     const segments = makeLineSegments(sb.toString('utf8'), zb.toString('utf8')).filter((s) => s.old !== s.new)
     catalog.push({ location: f.location, path: f.path, label: f.label, category: f.category, sourceSize: sb.length, zhSize: zb.length, segments })
@@ -100,9 +105,8 @@ function main() {
     categories.push({ id, label: id, files: catalog.filter((x) => x.category === id) })
   }
   const manifest = {
-    formatVersion: DATA_FORMAT_VERSION,
+    formatVersion: 2,
     builtFor: RUNTIME,
-    storage: frozen.storage || makeBlobStorage('../../blobs'),
     generatedAt: new Date().toISOString(),
     groups: { official: frozen.groups?.official || { label: officialGroup.label || '官方提示词' } },
     files,
@@ -114,7 +118,7 @@ function main() {
   }
   writeJson(MANIFEST, manifest)
   writeJson(CATALOG, catalogDoc)
-  console.log(`rc.1 release data ok: official=${files.length}, thirdparty=0, total=${files.length}, storage=content-addressed`)
+  console.log(`rc.1 release data ok: official=${files.length}, thirdparty=0, total=${files.length}`)
   for (const c of categories) console.log(`  ${c.label}: ${c.files.length}${c.optional ? ' (optional)' : ''}${c.excludeFromAll ? ' (excludeFromAll)' : ''}`)
 }
 
